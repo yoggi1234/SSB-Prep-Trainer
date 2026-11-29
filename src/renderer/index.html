@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SSB Prep Trainer</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="notices.css" />
   </head>
   <body>
     <!-- The app opens on this sheet while the store, TAT library, lecturette
@@ -16,7 +17,7 @@
          the app; app.js updates the label and the bar, then fades it out. -->
     <div id="bootScreen" class="boot" role="status" aria-live="polite">
       <div class="boot-card">
-        <div class="boot-mark" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="boot-scene" id="bootScene" aria-hidden="true"></div>
         <div class="boot-credit">MADE BY 110 &middot; if you like it, do thank Him</div>
         <div class="boot-name">SSB Prep Trainer</div>
         <div class="boot-note" id="bootNote">Starting…</div>
@@ -26,8 +27,11 @@
     </div>
     <div id="app" class="app"></div>
     <div id="toast" class="toast" hidden></div>
+    <script src="boot-anim.js"></script>
     <script src="paper.js"></script>
     <script src="tour.js"></script>
+    <script src="icons.js"></script>
+    <script src="notices.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

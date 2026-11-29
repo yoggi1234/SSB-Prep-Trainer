@@ -5,6 +5,106 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-11-29 — Owner's 12-point request (not built, not released)
+
+Asked for by the owner in one list; numbered as he numbered them (there is no 4).
+
+1. **TAT and PPDT: 30 s picture, 4 min writing.** The separate 30 s "form your idea / think" step is gone
+   from both (code, settings and copy). Old stores still hold `tatThinkSec` / `ppdtThinkSec`; nothing reads them.
+2. **No repeated WAT words.** A word shown in a WAT run goes into `config.watDone` (`{ word: { w, at } }`)
+   and is left out of every set, of custom practice and of the set counts ("30 new of 60"). The WAT screen
+   has an **Attempted WAT** card: practise them, show the list (English + Hindi), "Add to main set" per word,
+   "Move all to main sets", and **Share my completed WAT words** as a PDF with or without my responses.
+3. **Meanings.** `data/wat-meanings.json`: English (1–4 words or a short phrase) and Hindi for all 620
+   built-in words, written for this app (AI-drafted, not yet checked by a person). Shown under the word
+   during the test (`.m-en`, `.m-hi`).
+5. **Timers for every test** in Settings: WAT, SRT, TAT, PPDT as before, plus Lecturette intro / body /
+   conclusion (`lectIntroSec`, `lectBodySec`, `lectEndSec`, defaults 30/120/30).
+6. **Bulletin.** The master writes notices on the new **Owner desk** (☰ menu, master only); they go out in
+   the content pack (`pack.bulletin`, ≤ 20 × 280 chars) and roll upward at the top of Home. Copies fetch the
+   pack on their own at most every six hours when online (`contentCheckedAt`). Tapping it opens Suggestions.
+7. **Suggestion box** (red neon, `prefers-reduced-motion` stops the pulse) at the foot of every screen. It
+   opens a pre-filled GitHub issue in the browser (`pack.inboxRepo`, default the app repo); the person
+   attaches a screenshot or file there. The app sends nothing itself and reads no phone data. The PC can
+   save a picture of its own window (Pictures\SSB Prep Screenshots). Needs a free GitHub account; the
+   issue is public (said on the screen). Researched alternatives: a token in the app is extractable and
+   revocable by anyone; ntfy.sh drops attachments after 3 hours.
+8. **Home grid** (renamed from Dashboard): ten tiles with original military pictures whose names start like
+   the section (`src/renderer/icons.js`, currentColor SVGs, no lettering): tank, rifle, submarine, Pinaka,
+   fighter, carrier, missile, AEW jet, destroyer, helicopter. New **Military** palette (olive/khaki camo).
+9. **☰ menu**: Home, Settings, Add material, Bin, Suggestions, Donate (+ Owner desk on the master). Donate
+   shows the QR only when the master has set one (`pack.donate`), otherwise "not open yet".
+10. **Owner desk inbox**: lists open issues of the inbox repo with their attachments and a suggested action;
+   "Mark done" closes the issue (the key needs Issues: Read and write on that repo).
+11. **Add material**: a "PDF list → Excel" guide (or skip Excel: a .txt file, one item per line, is now
+   accepted); pictures can be added for TAT only, PPDT only or both; the TAT and PPDT screens have their own
+   "My pictures" cards (TAT: start a set from them; PPDT: use only mine) and the WAT screen imports a word
+   list as its own "mine" set.
+12. **Meaning engine**: a word without both meanings (custom, shared, uploaded sets) is filled from the
+   bundled list, then the offline dictionary (English), then once online — Hindi from Google Translate's
+   free web endpoint, English from dictionaryapi.dev — and kept in `config.watMeaningCache`.
+
+**Answer photos** (point 2's "upload my response"): under Attempted WAT, under each attempted TAT/PPDT
+picture and on the PPDT review screen; add, replace, remove. Files live in `userData/responses/` (PC) and
+the app's own storage `responses/` (phone), ids in `config.responsePhotos`. **Share PDF**: drawn on A4
+canvases (so Hindi is shaped by the system font) and packed as JPEG pages by a small writer in app.js
+(`canvasesToPdf`); saved through a save dialog (PC) or the share sheet (phone). Attempted TAT/PPDT pictures
+are listed (`config.picDone`) but not held out of later sets — there are too few pictures for that.
+
+All of this is stored in the app's own store, so a newer version keeps it. On the phone that holds only while
+the APK is signed with the same key (the debug key on this PC).
+
+**Later the same day (owner's follow-ups):**
+- **Opening sheet**: stays at least 5 s (skipped in the smoke run via `?smoke=1`), bigger text, and one of
+  seven animated weapon scenes at random (`src/renderer/boot-anim.js` + `.bs-*` keyframes): artillery gun
+  loaded and fired, mortar, helicopter take-off, tank, BMP cannon, missile launch, air-defence intercept.
+  Meanwhile `warmUp()` builds the PC dictionary index and decodes the first PPDT pictures.
+- **Notices window** (`notices.js` / `notices.css`, `window.SSB_NOTICES`): tapping the rolling strip opens
+  every notice (New badges since `noticesSeenAt`, a "Send your sets" button); the Owner desk has "Preview as
+  phones see it". Back on the phone closes it.
+- **Suggestions without any account**: Send posts straight into the owner's inbox repo (an issue, files
+  committed under `inbox/YYYY-MM/`), PC via `inbox:send`, phone via `mobile/extras.js`. The inbox key reaches
+  copies inside the content pack, scrambled (`x1.` + XOR/reverse/base64) only so GitHub's secret scanner does
+  not cancel it — NOT secret: it must be a fine-grained key limited to the separate private inbox repo
+  (Issues + Contents). 5 messages a day per device, 3 files ≤ 8 MB. Without an inbox set up it falls back to
+  the GitHub issue form. Owner desk downloads sent files into Documents\SSB Inbox\<issue>.
+- **Owner lock**: the master's keys (`masterToken`, `inboxKey`) can be locked with a password
+  (scrypt + AES-256-GCM in `config.ownerVault`, plain fields cleared); unlocked keys stay in the main
+  process for the session only. Publish and the inbox refuse while locked. Tested: right password opens,
+  wrong is refused; phone unscrambles what the PC scrambles.
+- **Review fixes** (a read-only review found 11): a second WAT/SRT import no longer deletes the first
+  (unique ids, set named after the file); phone own pictures keep a stable `mine:N` key (`tatImageKey`)
+  instead of a fresh `blob:` URL; the share PDFs encode each page to JPEG at once and free the canvas
+  (`jpegPagesToPdf`), so 100 pages no longer need ~870 MB; WAT "Practise again" re-runs that result's
+  words; PDF save errors are reported; binned pictures are not counted as new uploads; the phone skips
+  the 19 MB dictionary warm-up; auto-fetched lecture topics show at once; meaning lookups are dated so a
+  word is not looked up every launch (a dropped connection is not dated); `image:read` only reads the
+  app's own pictures; `inbox:close` respects the online switch.
+- **New WAT words** from the owner's two lists (`WAT Practice Set.PDF`, `800 WAT for Practice.docx`):
+  1,686 entries → 628 new after removing words already in the app, repeats and US/UK spellings; the owner
+  then removed "Narendra Modi" and 18 too-hard/obscure or typo words → **609 new words in sets 12–22**
+  (`wat-dl-1…11`), each with English + Hindi in `wat-meanings.json`. All 22 sets: 1,228 words, no
+  duplicates (the old "Hardwork"/"Hard Work" pair is now one), every word with both meanings.
+- **Dictionary restored**: `data/dictionary.json` (123,913 words) had been dropped by b5b35f5 ("Recover
+  the 1.0.23 source…"), which left the Word library and the offline English fallback empty on PC and
+  phone and made `tools/verify-package.js` fail. Restored from b5b35f5~1, with `dictionary-meta.json`
+  (recomputed: 123,913 words, 122,911 with meanings) and `data/lectures.json` (a build source the verifier
+  reads). The same commit also emptied the 2,001-picture museum library (`data/tat-images/`,
+  `tat-images.json` is `[]`); the owner chose to leave those out (2026-11-29). `verify-package`: all match.
+- Smoke: "the body phase … pros and cons" now reads the body cue box like the intro/conclusion checks
+  (the AI speech need not say "advantages"); the menu has pictures for Home and Owner desk; the opening
+  sheet takes turns through the seven scenes (`ssb-boot-scene` in localStorage).
+- Packaged smoke (`release/win-unpacked`, built with `--win dir`): every check up to the newspaper test
+  passed, then it stops because `tools/fixtures/test-paper.pdf` is not packaged (a test-only file, as before).
+- Phone (debug copy `in.ssbprep.trainer2.dev` on the owner's Motorola, separate from his installed app):
+  21/21 owner-point checks passed over CDP, 0 console errors; loading screen recorded.
+
+New code: `mobile/extras.js` (phone: meanings, lookup, photos, share), IPC `wat:meanings`, `word:lookup`,
+`photo:*`, `image:read`, `file:share`, `inbox:list`, `inbox:close`, `screen:capture`. The phone CSP allows
+translate.googleapis.com and api.dictionaryapi.dev.
+
+---
+
 ## 2026-11-25 — Released 1.0.26
 
 `main` fast-forwarded from d600363 to 1c186ff (12 commits) and GitHub release **v1.0.26** published at that

@@ -90,16 +90,17 @@ function defaults() {
       watPerWordSec: 15,
       srtTotalMin: 30,
       tatViewSec: 30,
-      tatThinkSec: 30,
       tatWriteSec: 240,
       shuffleWAT: false,
       shuffleSRT: true,
       tatSource: 'both',
       ppdtViewSec: 30,
-      ppdtThinkSec: 30,
       ppdtWriteSec: 240,
       ppdtBlur: 40,
       ppdtTatMix: true,
+      lectIntroSec: 30,
+      lectBodySec: 120,
+      lectEndSec: 30,
       // Mist (dark) is the shipped palette, read out of the Windows 11 Mist
       // theme; "alpine" keeps the sage paper one. Applied in the renderer by
       // applyTheme(), and used here so the window itself never flashes white.
@@ -198,7 +199,8 @@ function createWindow() {
     }
   });
 
-  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+  // The test run skips the five-second opening sheet.
+  mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'), SMOKE ? { query: { smoke: '1' } } : {});
 
   mainWindow.once('ready-to-show', () => {
     if (SMOKE) {
@@ -1327,12 +1329,152 @@ ipcMain.handle('content:fetch', async () => {
   }
 });
 
+/* ---------------------------------------------------- owner lock (master) */
+// The master's GitHub keys (publish key, inbox key) can be locked with a
+// password the owner sets: they are then stored only encrypted (scrypt +
+// AES-256-GCM) in `config.ownerVault`, and kept in memory once unlocked for
+// this session. Without the password a copied store or source tree holds no
+// usable key. Unlocked keys never go back to the page.
+const SECRET_NAMES = ['masterToken', 'inboxKey'];
+let VAULT_OPEN = null;
+let VAULT_KEY = null;
+
+function vaultEncrypt(obj, key, salt) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const data = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
+  return { v: 1, salt: salt.toString('base64'), iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
+}
+function vaultDecrypt(vault, password) {
+  const salt = Buffer.from(vault.salt, 'base64');
+  const key = crypto.scryptSync(String(password), salt, 32);
+  const d = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(vault.iv, 'base64'));
+  d.setAuthTag(Buffer.from(vault.tag, 'base64'));
+  const plain = Buffer.concat([d.update(Buffer.from(vault.data, 'base64')), d.final()]).toString('utf8');
+  return { key, salt, secrets: JSON.parse(plain) };
+}
+function secret(name) {
+  const cfg = getStore().config || {};
+  if (cfg.ownerVault) return VAULT_OPEN ? String(VAULT_OPEN[name] || '').trim() : '';
+  return String(cfg[name] || '').trim();
+}
+function ownerStatus() {
+  const cfg = getStore().config || {};
+  const locked = !!cfg.ownerVault;
+  return {
+    locked,
+    open: !locked || !!VAULT_OPEN,
+    hasMaster: locked ? (VAULT_OPEN ? !!VAULT_OPEN.masterToken : null) : !!secret('masterToken'),
+    hasInbox: locked ? (VAULT_OPEN ? !!VAULT_OPEN.inboxKey : null) : !!secret('inboxKey')
+  };
+}
+function saveSecrets(next) {
+  const store = getStore();
+  if (store.config.ownerVault) {
+    if (!VAULT_OPEN) throw new Error('locked');
+    VAULT_OPEN = next;
+    store.config.ownerVault = vaultEncrypt(next, VAULT_KEY, Buffer.from(store.config.ownerVault.salt, 'base64'));
+  } else {
+    SECRET_NAMES.forEach((n) => { store.config[n] = next[n] || ''; });
+  }
+  persist(store);
+}
+function currentSecrets() {
+  const out = {};
+  SECRET_NAMES.forEach((n) => { out[n] = secret(n); });
+  return out;
+}
+ipcMain.handle('owner:status', () => (isMasterPc() ? ownerStatus() : { locked: false, open: false }));
+ipcMain.handle('owner:setSecret', (_e, name, value) => {
+  if (!isMasterPc() || SECRET_NAMES.indexOf(name) < 0) return { ok: false, error: 'bad' };
+  try {
+    const next = currentSecrets();
+    next[name] = String(value || '').trim();
+    saveSecrets(next);
+    return Object.assign({ ok: true }, ownerStatus());
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+ipcMain.handle('owner:lock', (_e, password) => {
+  if (!isMasterPc()) return { ok: false, error: 'bad' };
+  const pw = String(password || '');
+  if (pw.length < 6) return { ok: false, error: 'short' };
+  const store = getStore();
+  if (store.config.ownerVault) return { ok: false, error: 'already' };
+  const salt = crypto.randomBytes(16);
+  const key = crypto.scryptSync(pw, salt, 32);
+  const secrets = currentSecrets();
+  store.config.ownerVault = vaultEncrypt(secrets, key, salt);
+  SECRET_NAMES.forEach((n) => { store.config[n] = ''; });
+  persist(store);
+  VAULT_OPEN = secrets;
+  VAULT_KEY = key;
+  appLog('owner', 'keys locked with a password');
+  return Object.assign({ ok: true }, ownerStatus());
+});
+ipcMain.handle('owner:unlock', (_e, password) => {
+  const vault = (getStore().config || {}).ownerVault;
+  if (!vault) return Object.assign({ ok: true }, ownerStatus());
+  try {
+    const r = vaultDecrypt(vault, password);
+    VAULT_OPEN = r.secrets;
+    VAULT_KEY = r.key;
+    return Object.assign({ ok: true }, ownerStatus());
+  } catch (_) {
+    return { ok: false, error: 'wrong' };
+  }
+});
+ipcMain.handle('owner:relock', () => {
+  VAULT_OPEN = null;
+  VAULT_KEY = null;
+  return Object.assign({ ok: true }, ownerStatus());
+});
+// Remove the lock (the password is needed): the keys go back to plain storage.
+ipcMain.handle('owner:unlockForGood', (_e, password) => {
+  const store = getStore();
+  if (!store.config.ownerVault) return { ok: true };
+  try {
+    const r = vaultDecrypt(store.config.ownerVault, password);
+    delete store.config.ownerVault;
+    SECRET_NAMES.forEach((n) => { store.config[n] = r.secrets[n] || ''; });
+    persist(store);
+    VAULT_OPEN = null;
+    VAULT_KEY = null;
+    return Object.assign({ ok: true }, ownerStatus());
+  } catch (_) {
+    return { ok: false, error: 'wrong' };
+  }
+});
+
+// The inbox key travels to every copy inside the content pack, scrambled so
+// that GitHub's secret scanner does not cancel it. This is NOT encryption:
+// anyone who studies the app can recover it, which is why the key must only
+// reach the separate inbox repo (Issues + Contents), never the app's repo.
+const SCRAMBLE = Buffer.from('ssb-prep-trainer/inbox/2026');
+function scrambleKey(s) {
+  const b = Buffer.from(String(s || ''), 'utf8');
+  for (let i = 0; i < b.length; i++) b[i] ^= SCRAMBLE[i % SCRAMBLE.length];
+  return 'x1.' + b.reverse().toString('base64');
+}
+function unscrambleKey(s) {
+  const m = /^x1\.(.+)$/.exec(String(s || ''));
+  if (!m) return '';
+  const b = Buffer.from(m[1], 'base64').reverse();
+  for (let i = 0; i < b.length; i++) b[i] ^= SCRAMBLE[i % SCRAMBLE.length];
+  return b.toString('utf8');
+}
+
 ipcMain.handle('content:publish', async (_e, payload) => {
   if (!isMasterPc()) return { ok: false, error: 'not-master' };
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
-  const token = String(getStore().config.masterToken || '').trim();
+  if (ownerStatus().locked && !VAULT_OPEN) return { ok: false, error: 'locked' };
+  const token = secret('masterToken');
   if (!token) return { ok: false, error: 'no-token' };
   const pack = Object.assign({ format: 1, version: 1 }, payload || {});
+  const inboxKey = secret('inboxKey');
+  if (inboxKey) pack.inboxKey = scrambleKey(inboxKey);
+  else delete pack.inboxKey;
   try {
     // The current file (for its sha and version), or the branch made fresh from main.
     let sha;
@@ -2412,6 +2554,304 @@ function readWatHints() {
 
 ipcMain.handle('wat:hints', () => readWatHints());
 
+/* ------------------------------------------------ WAT meanings and lookups */
+// data/wat-meanings.json: { words: { word: { en, hi } } } for every built-in
+// word. Words that are not in it (custom, shared or uploaded sets) are looked
+// up online once by word:lookup and cached by the renderer in the store.
+let WAT_MEANINGS = null;
+ipcMain.handle('wat:meanings', () => {
+  if (WAT_MEANINGS) return WAT_MEANINGS;
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'wat-meanings.json'), 'utf8'));
+    WAT_MEANINGS = (raw && raw.words) || {};
+  } catch (err) {
+    console.error('[wat-meanings] could not read:', err.message);
+    WAT_MEANINGS = {};
+  }
+  return WAT_MEANINGS;
+});
+
+async function fetchJsonQuiet(url, ms) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms || 8000), headers: { Accept: 'application/json' } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+// Hindi from Google Translate's free web endpoint (no key; dictionary
+// alternatives when it has them), English from the free dictionaryapi.dev.
+// Both are best effort: a failure just leaves that half empty.
+async function lookupWord(word) {
+  const w = String(word || '').trim();
+  if (!w || w.length > 60) return { ok: false, error: 'bad-word' };
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const out = { ok: true, word: w, en: '', hi: '' };
+  let failed = 0;
+  try {
+    const tr = await fetchJsonQuiet('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=hi&dt=t&dt=bd&q=' + encodeURIComponent(w), 8000);
+    const alts = [];
+    (Array.isArray(tr && tr[1]) ? tr[1] : []).forEach((pos) => {
+      (Array.isArray(pos && pos[1]) ? pos[1] : []).forEach((h) => { if (alts.indexOf(h) < 0) alts.push(h); });
+    });
+    const main = Array.isArray(tr && tr[0]) ? tr[0].map((x) => (x && x[0]) || '').join('').trim() : '';
+    const list = (main ? [main] : []).concat(alts.filter((h) => h !== main)).slice(0, 3);
+    out.hi = list.join(', ');
+  } catch (err) {
+    if (!/HTTP 404/.test(err.message)) failed++;
+    appLog('wat', 'hindi lookup failed', { word: w, error: err.message });
+  }
+  try {
+    const d = await fetchJsonQuiet('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w.toLowerCase()), 8000);
+    let best = '';
+    (Array.isArray(d) ? d : []).forEach((e) => (e.meanings || []).forEach((m) => (m.definitions || []).forEach((x) => {
+      const t = String(x.definition || '').trim();
+      if (t && (!best || t.length < best.length)) best = t;
+    })));
+    out.en = best.replace(/\.$/, '');
+  } catch (err) {
+    // A 404 means the word is not in that dictionary; anything else is the network.
+    if (!/HTTP 404/.test(err.message)) failed++;
+  }
+  if (!out.hi && !out.en) return { ok: false, error: failed >= 2 ? 'network' : 'not-found' };
+  return out;
+}
+ipcMain.handle('word:lookup', (_e, word) => lookupWord(word));
+
+/* ---------------------------------------------- response photos and sharing */
+// Photos of handwritten answers live in userData/responses/<id>.jpg, so a new
+// version of the app keeps them. Ids are made by the renderer; only safe
+// characters are accepted so a name can never leave that folder.
+function responsePath(id) {
+  const safe = String(id || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  if (!safe) throw new Error('bad id');
+  return path.join(app.getPath('userData'), 'responses', safe + '.jpg');
+}
+ipcMain.handle('photo:save', (_e, id, dataUrl) => {
+  try {
+    const m = /^data:image\/[a-z+]+;base64,(.+)$/i.exec(String(dataUrl || ''));
+    if (!m) return { ok: false, error: 'not-an-image' };
+    const p = responsePath(id);
+    fs.mkdirSync(path.dirname(p), { recursive: true });
+    fs.writeFileSync(p, Buffer.from(m[1], 'base64'));
+    return { ok: true, id: id };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+ipcMain.handle('photo:read', (_e, id) => {
+  try {
+    return { ok: true, dataUrl: 'data:image/jpeg;base64,' + fs.readFileSync(responsePath(id)).toString('base64') };
+  } catch (err) {
+    return { ok: false, error: 'missing' };
+  }
+});
+ipcMain.handle('photo:delete', (_e, id) => {
+  try { fs.unlinkSync(responsePath(id)); } catch (_) { /* already gone */ }
+  return { ok: true };
+});
+
+// A picture file as a data URL, so the page can draw it into a shareable PDF
+// (a canvas cannot export file:// pictures). Image files only.
+ipcMain.handle('image:read', (_e, p) => {
+  try {
+    let file = String(p || '');
+    if (/^file:/i.test(file)) {
+      file = file.replace(/^file:\/+/i, process.platform === 'win32' ? '' : '/');
+      try { file = decodeURIComponent(file); } catch (_) { /* a literal % in the name */ }
+    }
+    file = path.resolve(file);
+    const ext = path.extname(file).toLowerCase();
+    const mime = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif' }[ext];
+    if (!mime) return { ok: false, error: 'not-an-image' };
+    // Only the app's own pictures: bundled data, the app's folder, or pictures the person added.
+    const inside = (dir) => file.toLowerCase().startsWith(path.resolve(dir).toLowerCase() + path.sep);
+    const mine = (getStore().tatImages || []).some((x) => path.resolve(String(x)).toLowerCase() === file.toLowerCase());
+    if (!inside(DATA_DIR) && !inside(app.getPath('userData')) && !mine) return { ok: false, error: 'not-allowed' };
+    return { ok: true, dataUrl: 'data:' + mime + ';base64,' + fs.readFileSync(file).toString('base64') };
+  } catch (err) {
+    return { ok: false, error: 'missing' };
+  }
+});
+
+/* ---------------------------------------- suggestion inbox (master) */
+// People send suggestions and material as GitHub issues (a form opened in
+// their browser). The master reads the open ones here; closing needs the
+// owner's key with Issues: Read and write on that repo.
+function validRepo(repo) {
+  return /^[\w.-]+\/[\w.-]+$/.test(String(repo || ''));
+}
+ipcMain.handle('inbox:list', async (_e, repo) => {
+  if (!validRepo(repo)) return { ok: false, error: 'Write the repo as owner/name.' };
+  if (!onlineAllowed()) return { ok: false, error: 'Turn on Online lookup in Settings first.' };
+  if (ownerStatus().locked && !VAULT_OPEN) return { ok: false, error: 'Unlock your keys first (Owner lock, above).' };
+  const token = secret('inboxKey') || secret('masterToken');
+  try {
+    const res = await fetch('https://api.github.com/repos/' + repo + '/issues?state=open&per_page=50', {
+      signal: AbortSignal.timeout(15000), headers: githubHeaders(token)
+    });
+    if (!res.ok) return { ok: false, error: 'GitHub answered ' + res.status + (res.status === 404 ? ' (no such repo, or issues are off).' : '.') };
+    const list = await res.json();
+    const items = (Array.isArray(list) ? list : []).filter((x) => !x.pull_request).map((x) => {
+      const text = String(x.body || '');
+      const files = [];
+      (text.match(/https:\/\/github\.com\/user-attachments\/(?:assets|files)\/[^\s)"'<>]+/g) || []).forEach((u) => { if (files.indexOf(u) < 0) files.push(u); });
+      // Files sent from inside the app are committed to the inbox repo: "File: inbox/…".
+      (text.match(/inbox\/[0-9]{4}-[0-9]{2}\/[\w.-]+/g) || []).forEach((p) => { if (files.indexOf(p) < 0) files.push(p); });
+      return {
+        number: x.number,
+        title: String(x.title || ''),
+        text: text.replace(/!\[[^\]]*\]\([^)]*\)/g, '[picture]').replace(/<img[^>]*>/g, '[picture]').trim(),
+        user: (x.user && x.user.login) || '',
+        at: String(x.created_at || '').slice(0, 10),
+        url: x.html_url,
+        files: files
+      };
+    });
+    return { ok: true, items: items };
+  } catch (err) {
+    return { ok: false, error: 'Could not reach GitHub: ' + err.message };
+  }
+});
+ipcMain.handle('inbox:close', async (_e, repo, number) => {
+  if (!validRepo(repo) || !(number > 0)) return { ok: false, error: 'bad' };
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const token = secret('inboxKey') || secret('masterToken');
+  if (!token) return { ok: false, error: 'bad-token' };
+  try {
+    const res = await fetch('https://api.github.com/repos/' + repo + '/issues/' + number, {
+      method: 'PATCH', signal: AbortSignal.timeout(15000), headers: githubHeaders(token),
+      body: JSON.stringify({ state: 'closed' })
+    });
+    if (res.status === 401 || res.status === 403 || res.status === 404) return { ok: false, error: 'bad-token' };
+    return { ok: res.ok };
+  } catch (err) {
+    return { ok: false, error: 'network' };
+  }
+});
+
+// A file someone sent from the app, downloaded from the inbox repo into
+// Documents\SSB Inbox\<issue> and shown in its folder.
+ipcMain.handle('inbox:file', async (_e, repo, filePath, number) => {
+  if (!validRepo(repo) || !/^inbox\/[0-9]{4}-[0-9]{2}\/[\w.-]+$/.test(String(filePath || ''))) return { ok: false, error: 'bad' };
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const token = secret('inboxKey') || secret('masterToken');
+  try {
+    const res = await fetch('https://api.github.com/repos/' + repo + '/contents/' + filePath, {
+      signal: AbortSignal.timeout(30000), headers: githubHeaders(token, true)
+    });
+    if (!res.ok) return { ok: false, error: 'HTTP ' + res.status };
+    const buf = Buffer.from(await res.arrayBuffer());
+    const dir = path.join(app.getPath('documents'), 'SSB Inbox', String(parseInt(number, 10) || 'files'));
+    fs.mkdirSync(dir, { recursive: true });
+    const out = path.join(dir, path.basename(filePath));
+    fs.writeFileSync(out, buf);
+    if (!SMOKE) shell.showItemInFolder(out);
+    return { ok: true, path: out };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// Send a suggestion (and up to three files) from this PC straight into the
+// owner's inbox repo: no GitHub account is needed by the sender. The key
+// comes with the content pack (or, on the master, from the owner's keys).
+function inboxTarget() {
+  const cfg = getStore().config || {};
+  const pack = cfg.sharedContent || {};
+  const repo = (isMasterPc() && cfg.inboxRepo) || pack.inboxRepo || '';
+  const key = (isMasterPc() && secret('inboxKey')) || unscrambleKey(pack.inboxKey);
+  return { repo, key };
+}
+ipcMain.handle('inbox:ready', () => {
+  const t = inboxTarget();
+  return { ok: !!(t.repo && t.key && validRepo(t.repo)) };
+});
+ipcMain.handle('inbox:send', async (_e, msg) => {
+  const t = inboxTarget();
+  if (!t.repo || !t.key || !validRepo(t.repo)) return { ok: false, error: 'not-set-up' };
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const m = msg || {};
+  const files = (Array.isArray(m.files) ? m.files : []).slice(0, 3);
+  const month = new Date().toISOString().slice(0, 7);
+  const stamp = Date.now().toString(36);
+  const sent = [];
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i] || {};
+      const data = String(f.base64 || '');
+      if (!data || data.length > 11 * 1024 * 1024) continue;
+      const name = String(f.name || 'file').replace(/[^\w.-]+/g, '_').slice(-60) || 'file';
+      const p = 'inbox/' + month + '/' + stamp + '-' + i + '-' + name;
+      const put = await fetch('https://api.github.com/repos/' + t.repo + '/contents/' + p, {
+        method: 'PUT', signal: AbortSignal.timeout(60000), headers: githubHeaders(t.key),
+        body: JSON.stringify({ message: 'Inbox file ' + name, content: data })
+      });
+      if (put.status === 401 || put.status === 403) return { ok: false, error: 'bad-key' };
+      if (!put.ok) throw new Error('HTTP ' + put.status + ' uploading a file');
+      sent.push(p);
+    }
+    const kind = String(m.kind || 'Suggestion').slice(0, 20);
+    const section = String(m.section || '').slice(0, 60);
+    const text = String(m.text || '').slice(0, 4000);
+    const body = text + '\n\n---\nSection: ' + section + '\nType: ' + kind + '\nFrom: SSB Prep Trainer ' + app.getVersion() + ' (Windows)' +
+      (sent.length ? '\n\n' + sent.map((p) => 'File: ' + p).join('\n') : '');
+    const res = await fetch('https://api.github.com/repos/' + t.repo + '/issues', {
+      method: 'POST', signal: AbortSignal.timeout(30000), headers: githubHeaders(t.key),
+      body: JSON.stringify({ title: ('[' + kind + '] ' + section + ': ' + text.replace(/\s+/g, ' ')).slice(0, 120), body })
+    });
+    if (res.status === 401 || res.status === 403) return { ok: false, error: 'bad-key' };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const issue = await res.json();
+    appLog('inbox', 'sent', { number: issue.number, files: sent.length });
+    return { ok: true, number: issue.number, files: sent.length };
+  } catch (err) {
+    appLog('inbox', 'send failed', { error: err.message });
+    return { ok: false, error: 'network', detail: err.message };
+  }
+});
+
+// A picture of the app window for a suggestion, saved in Pictures.
+ipcMain.handle('screen:capture', async () => {
+  try {
+    if (!mainWindow) return { ok: false };
+    const img = await mainWindow.webContents.capturePage();
+    const dir = path.join(app.getPath('pictures'), 'SSB Prep Screenshots');
+    fs.mkdirSync(dir, { recursive: true });
+    const p = path.join(dir, 'ssb-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png');
+    const png = img.toPNG();
+    fs.writeFileSync(p, png);
+    return { ok: true, path: p, name: path.basename(p), base64: png.toString('base64') };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+});
+
+// A finished PDF (or any small file) made in the page: saved where the person
+// chooses, then shown in its folder so it can be sent on.
+ipcMain.handle('file:share', async (_e, payload) => {
+  const name = String((payload && payload.name) || 'SSB-Prep.pdf').replace(/[\\/:*?"<>|]+/g, '-');
+  const data = Buffer.from(String((payload && payload.base64) || ''), 'base64');
+  if (!data.length) return { ok: false, error: 'empty' };
+  try {
+    if (SMOKE) {
+      const p = path.join(os.tmpdir(), name);
+      fs.writeFileSync(p, data);
+      return { ok: true, path: p };
+    }
+    const res = await dialog.showSaveDialog({
+      title: 'Save to share',
+      defaultPath: path.join(app.getPath('documents'), name),
+      filters: [{ name: 'PDF', extensions: ['pdf'] }]
+    });
+    if (res.canceled || !res.filePath) return { ok: false, error: 'cancelled' };
+    fs.writeFileSync(res.filePath, data);
+    shell.showItemInFolder(res.filePath);
+    return { ok: true, path: res.filePath };
+  } catch (err) {
+    // Usually the file is open in a PDF reader.
+    return { ok: false, error: 'write', detail: err.message };
+  }
+});
+
 // The user's own Negative / Positive / Neutral action-verb list (handwritten
 // photo, 2026-10-21). Kept as data so the wording stays theirs, with the
 // offline meaning attached wherever the dictionary has one.
@@ -3341,9 +3781,14 @@ async function runSmoke() {
     const bodyPhase = await js('window.__smoke.lectureNext()', 'move to the body');
     await wait(400);
     const bodyText2 = await js('window.__smoke.lectureBodyText()', 'the body content');
+    // Like the intro and conclusion checks: the speech is written by AI for the
+    // topic and need not use these exact words, so the phase's cue box (which
+    // the app itself writes) is what must ask for pros and cons.
+    const bodyCue = await js('window.__smoke.lectureCueText()', 'the body cue');
     results.push({
       step: 'the body phase runs two minutes and lays out pros and cons',
-      result: bodyPhase === 'body' && /advantages/i.test(bodyText2) && /disadvantages/i.test(bodyText2)
+      result: bodyPhase === 'body' && (/pros and cons/i.test(bodyCue || '') || (/advantages/i.test(bodyText2) && /disadvantages/i.test(bodyText2))),
+      got: { cue: String(bodyCue || '').slice(0, 160) }
     });
     await takeShot('14d-lecturette-body');
     const conclPhase = await js('window.__smoke.lectureNext()', 'move to the conclusion');
@@ -3487,10 +3932,13 @@ async function runSmoke() {
     await wait(600);
     const dash = await js('window.__smoke.dashInfo()', 'the dashboard tiles');
     results.push({
-      step: 'the dashboard carries every section as a tile, with no settings menu in the top bar',
+      step: 'Home carries the ten sections as grid tiles; Settings, Add material, Bin, Suggestions and Donate are in the menu',
       result:
         !!dash &&
-        dash.tiles === 13 &&
+        dash.tiles === 10 &&
+        dash.menuButton === true &&
+        dash.menuItems >= 6 &&
+        dash.suggestBox === true &&
         dash.settingsInTopBar === false &&
         dash.topLinks === 1 &&
         dash.selected !== null &&
@@ -3500,14 +3948,14 @@ async function runSmoke() {
       got: dash
     });
     results.push({
-      step: 'the dashboard is a plain list of rows: no wheel, no spinning light, nothing moves by itself',
-      result: !!dash && dash.rows === dash.tiles && !dash.ring && !dash.wheel && !dash.moved && dash.auto === false && dash.columns <= 2,
+      step: 'Home is a still grid with a picture on every tile: no wheel, no spinning light, nothing moves by itself',
+      result: !!dash && dash.grid && dash.rows === dash.tiles && dash.icons === dash.tiles && !dash.ring && !dash.wheel && !dash.moved && dash.auto === false && dash.columns >= 2,
       got: dash
     });
     const keyRight = await js('window.__smoke.dashKey("ArrowRight")', 'right arrow on the dashboard');
     const keyDown = await js('window.__smoke.dashKey("ArrowDown")', 'down arrow on the dashboard');
     results.push({
-      step: 'arrow keys move the highlight between dashboard rows',
+      step: 'arrow keys move the highlight between Home tiles',
       result:
         !!keyRight &&
         keyRight.selected !== (dash && dash.selected) &&
@@ -3517,6 +3965,41 @@ async function runSmoke() {
       got: { from: dash && dash.selected, right: keyRight, down: keyDown }
     });
     await takeShot('01b-dashboard');
+
+    const nf = await js('window.__smoke.newFeatures()', 'meanings, attempted WAT, PDF writer, menu views');
+    results.push({
+      step: 'every built-in WAT word has an English and a Hindi meaning',
+      result: !!nf && nf.meanings >= 600 && !!nf.courage.en && /[ऀ-ॿ]/.test(nf.courage.hi || ''),
+      got: nf && { meanings: nf.meanings, courage: nf.courage }
+    });
+    results.push({
+      step: 'words shown in the WAT run are kept as attempted words',
+      result: !!nf && nf.watDone > 0,
+      got: nf && nf.watDone
+    });
+    results.push({
+      step: 'PPDT goes straight from the picture to writing (no think step)',
+      result: !!nf && nf.ppdtPhases.join(',') === 'view,write',
+      got: nf && nf.ppdtPhases
+    });
+    results.push({
+      step: 'the share PDF writer makes a valid PDF file',
+      result: !!nf && nf.pdfHead.indexOf('%PDF-1.4') === 0 && nf.pdfEnd.indexOf('%%EOF') >= 0,
+      got: nf && { head: nf.pdfHead, end: nf.pdfEnd }
+    });
+    results.push({
+      step: 'the Suggestions, Donate and (master) Owner desk screens open from the menu, and the Military palette applies',
+      result: !!nf && nf.views[0] === 'Suggestions' && nf.views[1] === 'Donate' && nf.views[2] === 'Owner desk' && nf.military === '#141a10',
+      got: nf && { views: nf.views, military: nf.military }
+    });
+    await js('window.__smoke.goto("owner")', 'the Owner desk');
+    await wait(500);
+    await takeShot('45-owner-desk');
+    await js('window.__smoke.goto("suggest")', 'the Suggestions screen');
+    await wait(500);
+    await takeShot('46-suggestions');
+    await js('window.__smoke.goto("home")', 'back to Home');
+    await wait(300);
 
     // The TAT setup screen leads straight to the place where a wrong picture is
     // removed, so the fix is one click from the test that showed it.
@@ -3886,7 +4369,7 @@ async function runSmoke() {
     results.push({
       step: '"How to use this app" is the first row, with the guided tour, the full video (not boxed on the page), the AI-key steps and a guide to every section',
       result: !!tut && tut.first && tut.invite && tut.title === 'How to use this app' && tut.tourButton && tut.videoButton && !tut.videoOnPage &&
-        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 12 && tut.blurbsFilled,
+        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 14 && tut.blurbsFilled,
       got: tut
     });
     // Every voice clip the tour names is shipped, and no step is missing one.

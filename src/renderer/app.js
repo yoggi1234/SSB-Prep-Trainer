@@ -162,6 +162,672 @@
     return builtinSets(test).concat(sharedSets(test), customSets(test));
   }
 
+  /* ------------------------------------ WAT: attempted words and meanings */
+  // A word shown in a WAT test is "attempted": it leaves the normal sets (so a
+  // set never repeats a word) and lives in the Attempted WAT set until it is
+  // moved back. Kept in the store, so a new version of the app keeps it.
+  function wkey(w) {
+    return String(w || '').trim().toLowerCase();
+  }
+  function watDone() {
+    return (S.config && S.config.watDone) || {};
+  }
+  function isWatDone(w) {
+    return !!watDone()[wkey(w)];
+  }
+  function freshWords(items) {
+    return (items || []).filter(function (w) { return !isWatDone(w); });
+  }
+  function attemptedWords() {
+    var d = watDone();
+    return Object.keys(d).map(function (k) { return d[k]; })
+      .sort(function (a, b) { return a.at === b.at ? (a.w < b.w ? -1 : 1) : a.at < b.at ? 1 : -1; });
+  }
+  function saveWatDone(m) {
+    S.config.watDone = m;
+    window.api.setConfig({ watDone: m });
+  }
+  function markWatDone(words) {
+    var m = Object.assign({}, watDone());
+    var today = new Date().toISOString().slice(0, 10);
+    (words || []).forEach(function (w) {
+      var k = wkey(w);
+      if (k && !m[k]) m[k] = { w: String(w).trim(), at: today };
+    });
+    saveWatDone(m);
+  }
+  function unmarkWat(words) {
+    var m = Object.assign({}, watDone());
+    (words || []).forEach(function (w) { delete m[wkey(w)]; });
+    saveWatDone(m);
+  }
+
+  // English and Hindi meaning: the bundled list first, then what this device
+  // learned (online lookups), then the hand-written hint line for English.
+  function meaningOf(word) {
+    var k = wkey(word);
+    var m = (S.meanings || {})[k] || {};
+    var c = ((S.config && S.config.watMeaningCache) || {})[k] || {};
+    var h = (S.hints || {})[k] || {};
+    return { en: m.en || c.en || h.simple || '', hi: m.hi || c.hi || '' };
+  }
+
+  // The meaning engine: any word without both meanings (a custom, shared or
+  // uploaded set) is looked up once - English from the offline dictionary,
+  // then the internet for whatever is still missing - and remembered here.
+  // Each finished step is dated in the cache even when it found nothing -
+  // "dict" for the offline dictionary, "tried" for the whole lookup - so a word
+  // with no meaning to find is not looked up again on every launch (on the
+  // phone each dictionary lookup can mean reading the whole 19 MB file). It is
+  // tried again after MEANING_RETRY_DAYS.
+  var MEANING = { queue: [], busy: false, tried: {}, saveTimer: null };
+  var MEANING_RETRY_DAYS = 30;
+  function meaningRecent(day) {
+    var at = day ? Date.parse(day) : NaN;
+    return isFinite(at) && Date.now() - at < MEANING_RETRY_DAYS * 86400000;
+  }
+  function meaningCached(k) {
+    return ((S.config && S.config.watMeaningCache) || {})[k] || {};
+  }
+  function queueMeanings(words) {
+    (words || []).forEach(function (w) {
+      var k = wkey(w);
+      if (!k || MEANING.tried[k]) return;
+      var m = meaningOf(k);
+      if (m.en && m.hi) return;
+      MEANING.tried[k] = 1;
+      if (meaningRecent(meaningCached(k).tried)) return;
+      MEANING.queue.push(String(w).trim());
+    });
+    pumpMeanings();
+  }
+  // stamp: 'dict' or 'tried', the step that has just finished for this word.
+  function rememberMeaning(word, en, hi, stamp) {
+    var k = wkey(word);
+    if (!k) return;
+    var cache = Object.assign({}, (S.config && S.config.watMeaningCache) || {});
+    var old = cache[k] || {};
+    var rec = Object.assign({}, old, { en: old.en || en || '', hi: old.hi || hi || '' });
+    if (stamp) rec[stamp] = new Date().toISOString().slice(0, 10);
+    cache[k] = rec;
+    S.config.watMeaningCache = cache;
+    if (MEANING.saveTimer) clearTimeout(MEANING.saveTimer);
+    MEANING.saveTimer = setTimeout(function () { window.api.setConfig({ watMeaningCache: S.config.watMeaningCache }); }, 1500);
+  }
+  function pumpMeanings() {
+    if (MEANING.busy || !MEANING.queue.length) return;
+    MEANING.busy = true;
+    var word = MEANING.queue.shift();
+    var have = meaningOf(word);
+    var askDict = !have.en && !!window.api.dictGet && !meaningRecent(meaningCached(wkey(word)).dict);
+    var offline = askDict ? window.api.dictGet(wkey(word)).catch(function () { return null; }) : Promise.resolve(null);
+    offline
+      .then(function (res) {
+        var en = '';
+        if (res && res.ok && res.entry && res.entry.senses && res.entry.senses.length) {
+          en = res.entry.senses[0].def;
+          res.entry.senses.forEach(function (s) { if (s.def && s.def.length < en.length) en = s.def; });
+        }
+        if (askDict) rememberMeaning(word, en, '', 'dict');
+        if (meaningOf(word).hi || !window.api.wordLookup) return null;
+        return window.api.wordLookup(word).catch(function () { return null; });
+      })
+      .then(function (res) {
+        // Offline: try this word again on the next launch, not in a loop now,
+        // and not dated, so the next launch really does try it.
+        if (res && res.error === 'offline') {
+          MEANING.queue = [];
+          return;
+        }
+        // A dropped connection is not "no meaning": leave it undated to retry.
+        if (!res || res.error === 'network') return;
+        if (res && res.ok) rememberMeaning(word, res.en, res.hi, 'tried');
+        else rememberMeaning(word, '', '', 'tried');
+      })
+      .catch(function () {})
+      .then(function () {
+        MEANING.busy = false;
+        setTimeout(pumpMeanings, 350);
+      });
+  }
+  function scanMeanings() {
+    var words = [];
+    allSets('wat').forEach(function (s) { words = words.concat(s.items || []); });
+    attemptedWords().forEach(function (x) { words.push(x.w); });
+    queueMeanings(words);
+  }
+
+  /* ------------------------------- attempted TAT / PPDT pictures (review) */
+  // Pictures are not held out of later sets (there are too few of them), but
+  // each one you attempt is listed so you can add a photo of your answer and
+  // share the lot as a PDF. Bundled pictures are remembered by id, your own by
+  // ownPicKey, so the list survives a new version of the app and a restart.
+  function picKey(p) {
+    var id = String((p && (p.id || p.picId)) || '');
+    if (id && !/^mine-/.test(id)) return id;
+    return 'file-' + ownPicKey((p && (p.file || p.src)) || '');
+  }
+  // Your own picture's lasting name: the stored key on the phone (its address
+  // there is an object URL made afresh every launch), the full path on the PC
+  // (two folders can hold a picture of the same name).
+  function ownPicKey(file) {
+    var f = String(file || '');
+    var k = window.api && typeof window.api.tatImageKey === 'function' ? window.api.tatImageKey(f) : '';
+    return String(k || f);
+  }
+  // Entries saved earlier under the file name alone stay as they are: they
+  // still list (with the saved title and file) and keep their response photos.
+  function picDone(test) {
+    return ((S.config && S.config.picDone) || {})[test] || {};
+  }
+  function markPicDone(test, pics) {
+    var all = Object.assign({}, (S.config && S.config.picDone) || {});
+    var m = Object.assign({}, all[test] || {});
+    var today = new Date().toISOString().slice(0, 10);
+    (pics || []).forEach(function (p) {
+      if (!p) return;
+      var k = picKey(p);
+      if (!m[k]) m[k] = { key: k, id: p.id || p.picId || '', file: p.file || p.src || '', title: p.title || p.prompt || '', at: today };
+    });
+    all[test] = m;
+    S.config.picDone = all;
+    window.api.setConfig({ picDone: all });
+  }
+  function unmarkPic(test, key) {
+    var all = Object.assign({}, (S.config && S.config.picDone) || {});
+    var m = Object.assign({}, all[test] || {});
+    delete m[key];
+    all[test] = m;
+    S.config.picDone = all;
+    window.api.setConfig({ picDone: all });
+  }
+  function attemptedPics(test) {
+    var d = picDone(test);
+    var pool = picturePool();
+    return Object.keys(d).map(function (k) {
+      var r = d[k];
+      var live = pool.filter(function (p) { return picKey(p) === k; })[0];
+      return { key: k, title: (live && live.title) || r.title || 'Picture', src: fileUrl((live && live.file) || r.file), at: r.at };
+    }).sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+  }
+
+  /* ------------------------------------------- photos of written answers */
+  // Stored as files by the app (userData/responses on the PC, the app's own
+  // storage on the phone); the store only keeps their ids under a key such
+  // as 'wat', 'tat:ppdt-004' or 'ppdt:ppdt-004'.
+  function photoIds(key) {
+    return (((S.config && S.config.responsePhotos) || {})[key] || []).slice();
+  }
+  function setPhotoIds(key, ids) {
+    var all = Object.assign({}, (S.config && S.config.responsePhotos) || {});
+    if (ids.length) all[key] = ids; else delete all[key];
+    S.config.responsePhotos = all;
+    return window.api.setConfig({ responsePhotos: all });
+  }
+  // Ask for a picture (camera or gallery on the phone, a file on the PC) and
+  // shrink it to a sensible size before it is kept.
+  function pickPhoto() {
+    return new Promise(function (resolve) {
+      var input = document.createElement('input');
+      input.type = 'file';
+      input.accept = 'image/*';
+      input.style.display = 'none';
+      input.addEventListener('change', function () {
+        var f = input.files && input.files[0];
+        document.body.removeChild(input);
+        if (!f) return resolve(null);
+        var reader = new FileReader();
+        reader.onload = function () { shrinkImage(String(reader.result), 1600).then(resolve, function () { resolve(null); }); };
+        reader.onerror = function () { resolve(null); };
+        reader.readAsDataURL(f);
+      });
+      document.body.appendChild(input);
+      input.click();
+    });
+  }
+  function loadImage(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('image')); };
+      img.src = src;
+    });
+  }
+  function shrinkImage(dataUrl, max) {
+    return loadImage(dataUrl).then(function (img) {
+      var k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k));
+      c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', 0.85);
+    });
+  }
+  function addPhoto(key, replaceId) {
+    return pickPhoto().then(function (dataUrl) {
+      if (!dataUrl) return false;
+      var id = replaceId || (key + '-' + Date.now().toString(36)).replace(/[^a-zA-Z0-9_-]/g, '_');
+      return window.api.photoSave(id, dataUrl).then(function (r) {
+        if (!r || !r.ok) { toast('The photo could not be saved.'); return false; }
+        var ids = photoIds(key);
+        if (ids.indexOf(id) < 0) ids.push(id);
+        return Promise.resolve(setPhotoIds(key, ids)).then(function () {
+          toast(replaceId ? 'Photo replaced.' : 'Photo added.');
+          return true;
+        });
+      });
+    });
+  }
+  function removePhoto(key, id) {
+    return window.api.photoDelete(id).then(function () {
+      return setPhotoIds(key, photoIds(key).filter(function (x) { return x !== id; }));
+    });
+  }
+  // A strip of thumbnails with Replace / Remove, filled in after the page is drawn.
+  function photoStripHtml(key) {
+    var ids = photoIds(key);
+    return '<div class="photo-strip" data-photos="' + esc(key) + '">' +
+      ids.map(function (id) {
+        return '<figure class="photo-thumb"><img data-photo="' + esc(id) + '" alt="My response" />' +
+          '<figcaption><button class="btn sm ghost" data-photo-replace="' + esc(id) + '" data-key="' + esc(key) + '">Replace</button>' +
+          '<button class="btn sm ghost" data-photo-remove="' + esc(id) + '" data-key="' + esc(key) + '">Remove</button></figcaption></figure>';
+      }).join('') +
+      '<button class="btn sm" data-photo-add="' + esc(key) + '">' + (ids.length ? '+ Add another photo' : 'Upload my response') + '</button>' +
+      '</div>';
+  }
+  function wirePhotoStrips(root) {
+    var el = root || document;
+    Array.prototype.forEach.call(el.querySelectorAll('img[data-photo]'), function (img) {
+      window.api.photoRead(img.getAttribute('data-photo')).then(function (r) {
+        if (r && r.ok) img.src = r.dataUrl;
+        else img.alt = 'Photo missing';
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-photo-add]'), function (b) {
+      b.addEventListener('click', function () {
+        addPhoto(b.getAttribute('data-photo-add')).then(function (ok) { if (ok) render(); });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-photo-replace]'), function (b) {
+      b.addEventListener('click', function () {
+        addPhoto(b.getAttribute('data-key'), b.getAttribute('data-photo-replace')).then(function (ok) { if (ok) render(); });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-photo-remove]'), function (b) {
+      b.addEventListener('click', function () {
+        if (!window.confirm('Remove this photo of your response?')) return;
+        removePhoto(b.getAttribute('data-key'), b.getAttribute('data-photo-remove')).then(render);
+      });
+    });
+  }
+
+  /* ----------------------------------------- shareable PDF (pure JS) */
+  // Pages are drawn on A4 canvases (so Hindi is shaped by the system font) and
+  // packed as JPEG pages into a small PDF. No library, works the same on the
+  // PC and the phone.
+  var PDF_W = 1240;
+  var PDF_H = 1754;
+  var PDF_FONT = '"Segoe UI", "Nirmala UI", "Noto Sans Devanagari", "Mangal", Roboto, sans-serif';
+
+  function pdfPage(title, sub) {
+    var c = document.createElement('canvas');
+    c.width = PDF_W;
+    c.height = PDF_H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#fbfaf5';
+    g.fillRect(0, 0, PDF_W, PDF_H);
+    g.fillStyle = '#2d3a1f';
+    g.fillRect(0, 0, PDF_W, 130);
+    g.fillStyle = '#f3efd9';
+    g.font = 'bold 44px ' + PDF_FONT;
+    g.fillText(title, 60, 78);
+    g.font = '24px ' + PDF_FONT;
+    g.fillText(sub || '', 60, 115);
+    g.fillStyle = '#6b6b5a';
+    g.font = '20px ' + PDF_FONT;
+    g.fillText('Made with SSB Prep Trainer', 60, PDF_H - 40);
+    return { canvas: c, g: g, y: 180 };
+  }
+  function wrapLines(g, text, maxW) {
+    var words = String(text || '').split(/\s+/);
+    var lines = [];
+    var line = '';
+    words.forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (g.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+  function b64ToBytes(b64) {
+    var bin = atob(b64);
+    var out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+  function bytesToB64(bytes) {
+    var s = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }
+  // A drawn page becomes JPEG bytes at once and its canvas is let go: a page
+  // canvas holds about 8.7 MB, so keeping a hundred of them until the end ran
+  // the phone's WebView out of memory. A canvas the WebView cannot export
+  // ("data:," comes back) is marked failed, left out and reported.
+  function encodePage(c) {
+    var url = '';
+    var w = c.width;
+    var h = c.height;
+    try { url = String(c.toDataURL('image/jpeg', 0.86) || ''); } catch (_) { url = ''; }
+    c.width = 0;
+    c.height = 0;
+    var b64 = url.split(',')[1] || '';
+    if (!/^data:image\/jpeg/i.test(url) || !b64) return { failed: true };
+    try { return { bytes: b64ToBytes(b64), width: w, height: h }; } catch (_) { return { failed: true }; }
+  }
+  // pages: [{bytes, width, height}] from encodePage (failed ones left out first).
+  function jpegPagesToPdf(pages) {
+    var chunks = [];
+    var size = 0;
+    var offsets = [];
+    var push = function (part) {
+      var b = typeof part === 'string' ? new TextEncoder().encode(part) : part;
+      chunks.push(b);
+      size += b.length;
+    };
+    var obj = function (n, head, stream) {
+      offsets[n] = size;
+      push(n + ' 0 obj\n' + head);
+      if (stream) { push('\nstream\n'); push(stream); push('\nendstream'); }
+      push('\nendobj\n');
+    };
+    var n = pages.length;
+    // 1 catalog, 2 pages, then per page: page, content, image.
+    push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    var kids = [];
+    for (var i = 0; i < n; i++) kids.push((3 + i * 3) + ' 0 R');
+    obj(2, '<< /Type /Pages /Count ' + n + ' /Kids [' + kids.join(' ') + '] >>');
+    pages.forEach(function (pg, i) {
+      var p = 3 + i * 3;
+      var jpg = pg.bytes;
+      var content = 'q 595.28 0 0 841.89 0 0 cm /Im0 Do Q';
+      obj(p, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 ' + (p + 2) + ' 0 R >> >> /Contents ' + (p + 1) + ' 0 R >>');
+      obj(p + 1, '<< /Length ' + content.length + ' >>', new TextEncoder().encode(content));
+      obj(p + 2, '<< /Type /XObject /Subtype /Image /Width ' + pg.width + ' /Height ' + pg.height +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + jpg.length + ' >>', jpg);
+    });
+    var xref = size;
+    var total = 3 + n * 3;
+    var x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+    for (var k = 1; k < total; k++) x += String(offsets[k]).padStart(10, '0') + ' 00000 n \n';
+    push(x + 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n');
+    var out = new Uint8Array(size);
+    var at = 0;
+    chunks.forEach(function (b) { out.set(b, at); at += b.length; });
+    return out;
+  }
+  // A picture the canvas may export: on the PC a file is read by the main process.
+  function drawableSrc(src) {
+    if (!onPhone() && window.api.imageRead && /^file:/i.test(String(src))) {
+      return window.api.imageRead(src).then(function (r) { return r && r.ok ? r.dataUrl : ''; });
+    }
+    return Promise.resolve(src);
+  }
+  function drawFit(page, img, top, maxH) {
+    var maxW = PDF_W - 120;
+    var k = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight, 4);
+    var w = img.naturalWidth * k;
+    var h = img.naturalHeight * k;
+    page.g.drawImage(img, (PDF_W - w) / 2, top, w, h);
+    return top + h;
+  }
+  // Photo pages for one key: each photo on its own page under a heading.
+  function photoPages(key, heading, sub) {
+    var ids = photoIds(key);
+    return ids.reduce(function (p, id, i) {
+      return p.then(function (pages) {
+        return window.api.photoRead(id).then(function (r) {
+          if (!r || !r.ok) return pages;
+          return loadImage(r.dataUrl).then(function (img) {
+            var page = pdfPage(heading, sub + (ids.length > 1 ? ' · photo ' + (i + 1) + ' of ' + ids.length : ''));
+            drawFit(page, img, 170, PDF_H - 260);
+            return pages.concat(encodePage(page.canvas));
+          }, function () { return pages; });
+        }).catch(function () { return pages; });
+      });
+    }, Promise.resolve([]));
+  }
+  // pages: what encodePage returned for each drawn page.
+  function sharePdf(name, pages) {
+    pages = pages || [];
+    var good = pages.filter(function (p) { return p && !p.failed && p.bytes; });
+    var failed = pages.length - good.length;
+    var lost = failed === 1 ? ' One page could not be drawn and was left out.'
+      : failed > 1 ? ' ' + failed + ' pages could not be drawn and were left out.' : '';
+    if (!good.length) {
+      toast(failed ? 'The PDF could not be made: this device could not draw its pages.' : 'Nothing to put in the PDF yet.');
+      return Promise.resolve();
+    }
+    toast('Making the PDF…');
+    var b64;
+    try {
+      b64 = bytesToB64(jpegPagesToPdf(good));
+    } catch (e) {
+      toast('The PDF could not be saved: ' + ((e && e.message) || e));
+      return Promise.resolve();
+    }
+    return Promise.resolve(window.api.shareFile({ name: name, base64: b64 })).then(function (r) {
+      if (r && r.ok) toast('PDF saved' + (r.path ? ': ' + r.path : '') + '. Share it from there.' + lost);
+      else if (r && r.error !== 'cancelled') toast('The PDF could not be saved.');
+    }).catch(function (e) {
+      toast('The PDF could not be saved: ' + ((e && e.message) || e));
+    });
+  }
+  function todayLabel() {
+    return new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  // My completed WAT words with English and Hindi meaning, and optionally the
+  // photos of my written responses after them.
+  function watWordsPdf(withResponses) {
+    var words = attemptedWords();
+    if (!words.length) { toast('No attempted WAT words yet.'); return Promise.resolve(); }
+    var pages = [];
+    var page = pdfPage('My completed WAT words', words.length + ' words · ' + todayLabel());
+    var colW = [70, 300, 390, 360];
+    var x0 = 60;
+    var head = function (pg) {
+      pg.g.fillStyle = '#2d3a1f';
+      pg.g.font = 'bold 26px ' + PDF_FONT;
+      ['#', 'Word', 'English meaning', 'हिंदी अर्थ'].forEach(function (t, i) {
+        var x = x0 + colW.slice(0, i).reduce(function (a, b) { return a + b; }, 0);
+        pg.g.fillText(t, x, pg.y);
+      });
+      pg.y += 18;
+      pg.g.fillRect(x0, pg.y, PDF_W - 120, 3);
+      pg.y += 40;
+    };
+    head(page);
+    words.forEach(function (w, i) {
+      var m = meaningOf(w.w);
+      page.g.font = '26px ' + PDF_FONT;
+      var en = wrapLines(page.g, m.en || '—', colW[2] - 20);
+      var hi = wrapLines(page.g, m.hi || '—', colW[3] - 10);
+      var rows = Math.max(en.length, hi.length, 1);
+      var h = rows * 34 + 18;
+      if (page.y + h > PDF_H - 90) { pages.push(encodePage(page.canvas)); page = pdfPage('My completed WAT words (continued)', todayLabel()); head(page); }
+      var g = page.g;
+      g.fillStyle = i % 2 ? '#f1efe4' : '#fbfaf5';
+      g.fillRect(x0 - 10, page.y - 30, PDF_W - 100, h);
+      g.fillStyle = '#1d2414';
+      g.font = '24px ' + PDF_FONT;
+      g.fillText(String(i + 1), x0, page.y);
+      g.font = 'bold 28px ' + PDF_FONT;
+      g.fillText(w.w, x0 + colW[0], page.y);
+      g.font = '26px ' + PDF_FONT;
+      en.forEach(function (l, j) { g.fillText(l, x0 + colW[0] + colW[1], page.y + j * 34); });
+      hi.forEach(function (l, j) { g.fillText(l, x0 + colW[0] + colW[1] + colW[2], page.y + j * 34); });
+      page.y += h;
+    });
+    pages.push(encodePage(page.canvas));
+    var more = withResponses ? photoPages('wat', 'My WAT responses', 'Photos of my written sentences') : Promise.resolve([]);
+    return more.then(function (extra) {
+      return sharePdf('My-WAT-words' + (withResponses ? '-with-responses' : '') + '.pdf', pages.concat(extra));
+    });
+  }
+
+  // Attempted TAT or PPDT pictures, each with my response photos when asked.
+  function picturesPdf(test, withResponses) {
+    var pics = attemptedPics(test);
+    if (!pics.length) { toast('No attempted pictures yet.'); return Promise.resolve(); }
+    var label = test.toUpperCase();
+    toast('Drawing ' + pics.length + ' pictures…');
+    return pics.reduce(function (p, pic, i) {
+      return p.then(function (pages) {
+        return drawableSrc(pic.src).then(loadImage).then(function (img) {
+          var page = pdfPage('My ' + label + ' pictures', 'Picture ' + (i + 1) + ' of ' + pics.length + ' · ' + pic.title);
+          var bottom = drawFit(page, img, 170, withResponses ? 760 : PDF_H - 300);
+          var key = test + ':' + pic.key;
+          var ids = photoIds(key);
+          page.g.fillStyle = '#1d2414';
+          page.g.font = '24px ' + PDF_FONT;
+          page.g.fillText(withResponses ? (ids.length ? 'My response follows.' : 'No response photo added for this picture.') : 'Write your own story for this picture.', 60, bottom + 50);
+          if (!withResponses || !ids.length) return pages.concat(encodePage(page.canvas));
+          // The first response photo under the picture, any others on their own
+          // pages. Each page is encoded as soon as it is drawn; a photo that
+          // cannot be read is left out without losing the pages already made.
+          return window.api.photoRead(ids[0]).then(function (r) {
+            if (!r || !r.ok) return null;
+            return loadImage(r.dataUrl).then(function (ph) {
+              drawFit(page, ph, bottom + 80, PDF_H - bottom - 200);
+            }, function () {});
+          }, function () {}).then(function () {
+            var done = pages.concat(encodePage(page.canvas));
+            return ids.slice(1).reduce(function (q, id, j) {
+              return q.then(function (acc) {
+                return window.api.photoRead(id).then(function (r2) {
+                  if (!r2 || !r2.ok) return acc;
+                  return loadImage(r2.dataUrl).then(function (im) {
+                    var pg = pdfPage('My ' + label + ' response', pic.title + ' · photo ' + (j + 2));
+                    drawFit(pg, im, 170, PDF_H - 260);
+                    return acc.concat(encodePage(pg.canvas));
+                  });
+                }).catch(function () { return acc; });
+              });
+            }, Promise.resolve(done));
+          });
+        }).catch(function () { return pages; });
+      });
+    }, Promise.resolve([])).then(function (pages) {
+      return sharePdf('My-' + label + '-pictures' + (withResponses ? '-with-responses' : '') + '.pdf', pages);
+    });
+  }
+
+  /* -------------------------------------------- the Attempted cards */
+  function attemptedWatCardHtml() {
+    var words = attemptedWords();
+    var open = !!S.watListOpen;
+    return '<h2>Attempted WAT</h2>' +
+      '<div class="card" id="attWat">' +
+      (words.length
+        ? '<p class="small muted" style="margin-top:0">' + words.length + ' word' + (words.length === 1 ? '' : 's') +
+          ' you have already done. They are kept out of the normal sets, so no set repeats a word.</p>' +
+          '<div class="row"><button class="btn primary" id="attPractise">Practise these words</button>' +
+          '<button class="btn" id="attList">' + (open ? 'Hide the list' : 'Show the list') + '</button>' +
+          '<button class="btn ghost" id="attAllBack">Move all to main sets</button></div>' +
+          '<h3>Share my completed WAT words</h3>' +
+          '<p class="small muted">A PDF with each word and its English and Hindi meaning.</p>' +
+          '<div class="row"><button class="btn" id="attPdf">PDF of words</button>' +
+          '<button class="btn" id="attPdfResp">PDF with my responses</button></div>' +
+          '<h3>My responses</h3><p class="small muted">Add photos of the sentences you wrote. They stay on this device and go into the PDF with responses.</p>' +
+          photoStripHtml('wat') +
+          (open
+            ? '<div class="att-list">' + words.map(function (w) {
+              var m = meaningOf(w.w);
+              return '<div class="att-row"><b>' + esc(w.w) + '</b>' +
+                '<span class="small">' + esc(m.en || 'meaning not found yet') + (m.hi ? ' · <span lang="hi">' + esc(m.hi) + '</span>' : '') + '</span>' +
+                '<button class="btn sm ghost" data-unwat="' + esc(w.w) + '">Add to main set</button></div>';
+            }).join('') + '</div>'
+            : '')
+        : '<p class="small muted" style="margin:0">Words you finish in a WAT test come here and leave the normal sets, so you never get the same word twice.</p>') +
+      '</div>';
+  }
+  function wireAttemptedWat() {
+    var card = document.getElementById('attWat');
+    if (!card) return;
+    var on = function (id, fn) { var b = document.getElementById(id); if (b) b.addEventListener('click', fn); };
+    on('attPractise', function () {
+      var words = attemptedWords().map(function (x) { return x.w; });
+      startWithSet('wat', { name: 'Attempted WAT · ' + words.length + ' words', items: shuffle(words), attempted: true });
+    });
+    on('attList', function () { S.watListOpen = !S.watListOpen; render(); });
+    on('attAllBack', function () {
+      if (!window.confirm('Move all attempted words back into the main sets?')) return;
+      unmarkWat(attemptedWords().map(function (x) { return x.w; }));
+      toast('All words are back in the main sets.');
+      render();
+    });
+    on('attPdf', function () { watWordsPdf(false); });
+    on('attPdfResp', function () { watWordsPdf(true); });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-unwat]'), function (b) {
+      b.addEventListener('click', function () {
+        unmarkWat([b.getAttribute('data-unwat')]);
+        toast('"' + b.getAttribute('data-unwat') + '" is back in the main sets.');
+        render();
+      });
+    });
+    wirePhotoStrips(card);
+  }
+
+  function attemptedPicturesCardHtml(test) {
+    var pics = attemptedPics(test);
+    var label = test.toUpperCase();
+    var open = !!(S.picListOpen && S.picListOpen[test]);
+    return '<h2>Attempted ' + label + ' pictures</h2>' +
+      '<div class="card" id="attPics-' + test + '">' +
+      (pics.length
+        ? '<p class="small muted" style="margin-top:0">' + pics.length + ' picture' + (pics.length === 1 ? '' : 's') + ' you have attempted. ' +
+          'Upload a photo of your written story under each one.</p>' +
+          '<div class="row"><button class="btn" data-pics-open="' + test + '">' + (open ? 'Hide pictures' : 'Show pictures') + '</button>' +
+          '<button class="btn" data-pics-pdf="' + test + '">PDF of pictures</button>' +
+          '<button class="btn" data-pics-pdfr="' + test + '">PDF with my responses</button></div>' +
+          (open
+            ? '<div class="att-pics">' + pics.map(function (p) {
+              return '<div class="att-pic"><img src="' + esc(p.src) + '" alt="' + esc(p.title) + '" loading="lazy" />' +
+                '<div class="small"><b>' + esc(p.title) + '</b> · ' + esc(p.at) + '</div>' +
+                photoStripHtml(test + ':' + p.key) +
+                '<button class="btn sm ghost" data-pic-forget="' + esc(p.key) + '" data-test="' + test + '">Remove from attempted</button></div>';
+            }).join('') + '</div>'
+            : '')
+        : '<p class="small muted" style="margin:0">Pictures you attempt come here, so you can add a photo of your story and share them as a PDF.</p>') +
+      '</div>';
+  }
+  function wireAttemptedPictures(test) {
+    var card = document.getElementById('attPics-' + test);
+    if (!card) return;
+    Array.prototype.forEach.call(card.querySelectorAll('[data-pics-open]'), function (b) {
+      b.addEventListener('click', function () {
+        S.picListOpen = S.picListOpen || {};
+        S.picListOpen[test] = !S.picListOpen[test];
+        render();
+      });
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-pics-pdf]'), function (b) {
+      b.addEventListener('click', function () { picturesPdf(test, false); });
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-pics-pdfr]'), function (b) {
+      b.addEventListener('click', function () { picturesPdf(test, true); });
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-pic-forget]'), function (b) {
+      b.addEventListener('click', function () {
+        unmarkPic(test, b.getAttribute('data-pic-forget'));
+        render();
+      });
+    });
+    wirePhotoStrips(card);
+  }
+
   function sharedLabel() {
     var pack = S.config && S.config.sharedContent;
     if (!pack) return 'No content updates on this ' + (onPhone() ? 'phone' : 'computer') + ' yet.';
@@ -232,9 +898,12 @@
     { id: 'digest', label: 'News Digest', code: 'NEWS' },
     { id: 'timeline', label: 'News Timeline', code: 'LINE' },
     { id: 'paper', label: 'Newspaper', code: 'PAPER' },
-    { id: 'add', label: 'Add material', code: 'ADD' },
-    { id: 'bin', label: 'Bin', code: 'BIN' },
-    { id: 'settings', label: 'Settings', code: 'SET' }
+    // These live in the ☰ menu, not on the Home grid.
+    { id: 'add', label: 'Add material', code: 'ADD', menu: true },
+    { id: 'bin', label: 'Bin', code: 'BIN', menu: true },
+    { id: 'settings', label: 'Settings', code: 'SET', menu: true },
+    { id: 'suggest', label: 'Suggestions', code: 'IDEA', menu: true },
+    { id: 'donate', label: 'Donate', code: 'GIVE', menu: true }
   ];
 
   // The same screens run on Windows and inside the Android app; copy that
@@ -297,34 +966,70 @@
     el.className = 'chip ' + m[0] + ' net-chip net-' + st;
     el.textContent = m[1];
   }
+  function icon(id) {
+    var set = window.SSB_ICONS || {};
+    return set[id] ? '<span class="ico" aria-hidden="true">' + set[id] + '</span>' : '';
+  }
+
   function topbar() {
-    // No menu here: sections live on the dashboard tiles. The name doubles as
-    // the way home from any screen.
+    // The ☰ menu holds Settings, Add material, Bin, Suggestions and Donate;
+    // every other section is a tile on Home. Home is one tap from anywhere.
     return (
       '<div class="topbar">' +
+      '<button class="menu-btn" id="menuBtn" aria-label="Menu" title="Menu">' + (icon('menu') || '☰') + '</button>' +
       '<div class="brand"><img class="brand-logo" src="logo.png" alt="" /> SSB Prep Trainer' +
       netChip() + '</div>' +
       '<div class="topnav">' +
       '<button class="navlink' +
       (S.view === 'home' ? ' active' : '') +
-      '" data-goto="home" title="Back to the dashboard">⌂ Dashboard</button>' +
+      '" data-goto="home" title="Back to Home">⌂ Home</button>' +
       '</div>' +
       '</div>'
     );
   }
 
+  function drawerHtml() {
+    var items = [{ id: 'home', label: 'Home' }].concat(TILES.filter(function (t) { return t.menu; }));
+    if (S.isMaster) items.push({ id: 'owner', label: 'Owner desk (bulletin, donations, inbox)' });
+    return '<div class="drawer-back" id="drawerBack" hidden></div>' +
+      '<nav class="drawer" id="drawer" hidden aria-label="Menu">' +
+      '<div class="drawer-head"><img class="brand-logo" src="logo.png" alt="" /> SSB Prep Trainer</div>' +
+      items.map(function (t) {
+        return '<button class="drawer-item' + (S.view === t.id ? ' active' : '') + '" data-menu="' + t.id + '">' +
+          (icon(t.id) || '<span class="ico ico-txt">' + esc((t.code || 'HOME').slice(0, 2)) + '</span>') + '<span>' + esc(t.label) + '</span></button>';
+      }).join('') +
+      '</nav>';
+  }
+
+  function wireDrawer() {
+    var btn = document.getElementById('menuBtn');
+    var dr = document.getElementById('drawer');
+    var back = document.getElementById('drawerBack');
+    if (!btn || !dr) return;
+    var show = function (on) { dr.hidden = !on; back.hidden = !on; dr.classList.toggle('open', on); };
+    btn.addEventListener('click', function () { show(dr.hidden); });
+    back.addEventListener('click', function () { show(false); });
+    Array.prototype.forEach.call(dr.querySelectorAll('[data-menu]'), function (b) {
+      b.addEventListener('click', function () { show(false); goto(b.getAttribute('data-menu')); });
+    });
+  }
+
   function shell(bodyHtml) {
-    appEl.innerHTML = topbar() + bodyHtml;
+    appEl.innerHTML = topbar() + drawerHtml() + bodyHtml;
     Array.prototype.forEach.call(appEl.querySelectorAll('[data-goto]'), function (b) {
       b.addEventListener('click', function () {
         goto(b.getAttribute('data-goto'));
       });
     });
+    wireDrawer();
     wireExternal(appEl);
+    wireSuggestBox();
   }
 
+  // Every screen (not the running tests) ends with the red suggestion box.
   function body(content) {
-    shell('<div class="scroll"><div class="wrap">' + content + '</div></div>');
+    var box = S.view === 'suggest' ? '' : suggestBoxHtml();
+    shell('<div class="scroll"><div class="wrap">' + content + box + '</div></div>');
   }
 
   function goto(view) {
@@ -373,6 +1078,9 @@
     if (S.view === 'add') return renderAdd();
     if (S.view === 'bin') return renderBin();
     if (S.view === 'diagnostics') return renderDiagnostics();
+    if (S.view === 'suggest') return renderSuggest();
+    if (S.view === 'donate') return renderDonate();
+    if (S.view === 'owner') return renderOwner();
     if (S.view.indexOf('run:') === 0) return; // run views mount themselves
     return renderHome();
   }
@@ -392,6 +1100,8 @@
   // One tile's blurb and its three little facts. Test tiles show their live
   // timings; the other sections show a count that matters for that screen.
   function dashMeta(t) {
+    if (t.id === 'suggest') return { code: t.code, chip: 'send', blurb: 'Tell the owner what to improve, with a screenshot, or send your own sets.', rows: '' };
+    if (t.id === 'donate') return { code: t.code, chip: 'support', blurb: 'Help keep this free app alive.', rows: '' };
     if (t.test) {
       var m = META[t.id];
       var sets = allSets(t.id);
@@ -409,9 +1119,9 @@
       } else {
         rows =
           '<li><span>Slides</span><b>11 + 1 blank</b></li>' +
-          '<li><span>View / think / write</span><b>' + S.config.tatViewSec + 's / ' + tatThinkSec() + 's / ' + S.config.tatWriteSec / 60 + ' min</b></li>' +
+          '<li><span>Picture / write</span><b>' + S.config.tatViewSec + 's / ' + S.config.tatWriteSec / 60 + ' min</b></li>' +
           '<li><span>Total</span><b>' +
-          Math.round((12 * (S.config.tatViewSec + tatThinkSec() + S.config.tatWriteSec)) / 60) +
+          Math.round((12 * (S.config.tatViewSec + S.config.tatWriteSec)) / 60) +
           ' min</b></li>';
       }
       return {
@@ -426,9 +1136,9 @@
       return {
         code: t.code,
         chip: (S.ppdt || []).length + ' pictures',
-        blurb: 'A hazy picture for a few seconds, a moment to think, then your story — with five model stories to compare.',
+        blurb: 'A hazy picture for 30 seconds, then your story — with five model stories to compare.',
         rows:
-          '<li><span>View / think / write</span><b>' + (pc.ppdtViewSec || 30) + 's · ' + (pc.ppdtThinkSec || 30) + 's · ' +
+          '<li><span>Picture / write</span><b>' + (pc.ppdtViewSec || 30) + 's · ' +
           Math.round((pc.ppdtWriteSec || 240) / 60) + 'm</b></li>' +
           '<li><span>Blur</span><b>' + (pc.ppdtBlur == null ? 40 : pc.ppdtBlur) + '%</b></li>' +
           '<li><span>Model stories</span><b>5 per picture</b></li>'
@@ -556,19 +1266,20 @@
     };
   }
 
-  // One plain, full-width row per section: the dashboard is a list you scroll
-  // and tap, on the phone and on the PC alike.
+  // Home is a grid: one square tile per section, a military picture whose
+  // name starts like the section (no letters in the picture), the name under it.
   function dashTile(t, i) {
     var meta = dashMeta(t);
     return (
-      '<button class="dash-row" data-tile="' + t.id + '" data-index="' + i + '">' +
-      '<span class="dash-code">' + esc(meta.code) + '</span>' +
-      '<span class="dash-text"><span class="dash-title">' + esc(t.label) + '</span>' +
-      '<span class="dash-sub">' + esc(meta.blurb) + '</span></span>' +
-      '<span class="chip dash-chip">' + esc(meta.chip) + '</span>' +
-      '<span class="dash-go" aria-hidden="true">›</span>' +
+      '<button class="grid-tile" data-tile="' + t.id + '" data-index="' + i + '" title="' + esc(meta.blurb) + '">' +
+      (icon(t.id) || '<span class="ico ico-txt">' + esc(meta.code) + '</span>') +
+      '<span class="grid-title">' + esc(t.label) + '</span>' +
+      '<span class="grid-chip">' + esc(meta.chip) + '</span>' +
       '</button>'
     );
+  }
+  function homeTiles() {
+    return TILES.filter(function (t) { return !t.menu; });
   }
 
   function stopDashTimer() {
@@ -668,24 +1379,26 @@
       '<div class="box"><div class="num">' + (last ? esc(last.setName) : '—') + '</div><div class="lbl">most recent set</div></div>' +
       '</div>';
 
+    var tiles = homeTiles();
     body(
+      bulletinHtml() +
       '<div class="dashhead">' +
       '<div>' +
-      '<h1>SSB Prep Trainer</h1>' +
-      '<p class="lead">' + (onPhone() ? 'Tap' : 'Click') + ' a section to open it. ' +
+      '<h1>Home</h1>' +
+      '<p class="lead">' + (onPhone() ? 'Tap' : 'Click') + ' a section to open it; Settings, Add material, Bin, Suggestions and Donate are in the ☰ menu. ' +
       (S.config.onlineEnabled
         ? 'Everything works offline; online extras refresh when there is a connection.'
         : 'Online extras are off, so everything runs from what is saved here.') +
-      (onPhone() ? '' : ' Keys: <b>↑ ↓</b> to move, <b>Enter</b> to open.') + '</p>' +
+      (onPhone() ? '' : ' Keys: arrows to move, <b>Enter</b> to open.') + '</p>' +
       '</div>' +
-      '<div class="dashbadge"><b>' + TILES.length + '</b><span>sections</span></div>' +
+      '<div class="dashbadge"><b>' + tiles.length + '</b><span>sections</span></div>' +
       '</div>' +
       updateBanner() +
       tourInvite() +
-      '<div class="dash" id="dash">' + TILES.map(dashTile).join('') + '</div>' +
+      '<div class="dash dash-grid" id="dash">' + tiles.map(dashTile).join('') + '</div>' +
       '<h2>At a glance</h2>' + stats +
       '<div class="note">Timings follow the format commonly reported for the SSB psychology battery: ' +
-      '<b>TAT</b> 12 slides: ' + S.config.tatViewSec + ' seconds to view, ' + tatThinkSec() + ' seconds to form your idea with no picture, and ' + S.config.tatWriteSec / 60 + ' minutes to write each story; ' +
+      '<b>TAT</b> 12 slides: ' + S.config.tatViewSec + ' seconds to view the picture and ' + S.config.tatWriteSec / 60 + ' minutes to write each story; ' +
       '<b>WAT</b> 60 words, one every ' + S.config.watPerWordSec + ' seconds; ' +
       '<b>SRT</b> 60 situations in ' + S.config.srtTotalMin + ' minutes. Change any of these in <b>Settings</b>.</div>' +
       '<p class="small muted" style="margin-top:14px">Practice material is compiled from publicly published SSB preparation material and rewritten for this app. ' +
@@ -694,6 +1407,431 @@
 
     wireDash();
     wireTourInvite();
+    wireBulletin();
+  }
+
+  /* ------------------------------------------------ bulletin (Home, top) */
+  // Messages the owner publishes from the master PC (sent with the content
+  // pack), rolling upward under the app name. Tapping one opens Suggestions,
+  // so a "send me your sets" message leads straight to the way to send them.
+  function bulletinItems() {
+    var pack = S.config && S.config.sharedContent;
+    var list = S.isMaster ? (S.config.masterBulletin || []) : (pack && Array.isArray(pack.bulletin) ? pack.bulletin : []);
+    return list.filter(function (b) { return b && typeof b.text === 'string' && b.text.trim(); }).slice(0, 20);
+  }
+  function bulletinHtml() {
+    var list = bulletinItems();
+    if (!list.length) return '';
+    var rows = list.map(function (b) {
+      return '<li><span class="bul-date">' + esc(b.at || '') + '</span> ' + esc(b.text) + '</li>';
+    }).join('');
+    var seen = (S.config && S.config.noticesSeenAt) || '';
+    var unread = list.some(function (b) { return String(b.at || '') > seen; });
+    return '<div class="bulletin" id="bulletin" role="marquee" aria-label="Notices from the app owner">' +
+      '<span class="bul-ico">' + (icon('bell') || '📣') + '</span>' +
+      (unread ? '<span class="chip ok">New</span>' : '') +
+      '<div class="bul-win"><ul class="bul-roll' + (list.length > 1 ? ' rolling' : '') + '" style="--n:' + list.length + '">' + rows + (list.length > 1 ? rows : '') + '</ul></div>' +
+      '</div>';
+  }
+  // Tapping the strip opens every notice in a window (notices.js); "Send your
+  // sets" in it leads to Suggestions. Without that module it goes straight there.
+  function openNotices(preview) {
+    var list = preview ? (S.config.masterBulletin || []) : bulletinItems();
+    if (!window.SSB_NOTICES) { if (!preview) goto('suggest'); return; }
+    var opts = {
+      title: 'Notices',
+      seenAt: S.config.noticesSeenAt || '',
+      onSeen: function (at) {
+        if (preview || !at || at === S.config.noticesSeenAt) return;
+        S.config.noticesSeenAt = at;
+        window.api.setConfig({ noticesSeenAt: at });
+      },
+      sendLabel: 'Send your sets / suggestion',
+      // In the owner's preview the button is shown but does nothing.
+      onSend: preview ? function () {} : function () { S.suggestFrom = 'Home'; goto('suggest'); }
+    };
+    if (preview) window.SSB_NOTICES.preview(list, opts);
+    else window.SSB_NOTICES.open(list, opts);
+  }
+  function wireBulletin() {
+    var b = document.getElementById('bulletin');
+    if (b) b.addEventListener('click', function () { openNotices(false); });
+  }
+  // Notices and the donation QR arrive with the content pack; fetch it quietly
+  // at most every six hours when online, so a phone sees new notices without
+  // anyone pressing Refresh content.
+  function autoRefreshContent() {
+    if (S.isMaster || !window.api.contentFetch || !S.config.onlineEnabled) return;
+    var last = Number(S.config.contentCheckedAt || 0);
+    if (Date.now() - last < 6 * 3600 * 1000) return;
+    S.config.contentCheckedAt = Date.now();
+    window.api.setConfig({ contentCheckedAt: S.config.contentCheckedAt });
+    window.api.contentFetch().then(function (r) {
+      if (!r || !r.ok || !r.pack) return;
+      var old = S.config.sharedContent;
+      if (old && old.version === r.pack.version) return;
+      S.config.sharedContent = r.pack;
+      // The pack's lecture topics join the list, as Refresh content does.
+      S.lectures = lectWithWritten(S.lecturesBase || []);
+      window.api.setConfig({ sharedContent: r.pack }).then(function () {
+        if (S.view === 'home') render();
+        scanMeanings();
+      });
+    }).catch(function () {});
+  }
+
+  /* ------------------------------------- suggestion box (every screen) */
+  // A red neon box at the foot of every screen. Sending opens a GitHub issue
+  // form in the browser, filled in with the section and the text; the person
+  // attaches a screenshot or a file there. Nothing is sent from the app itself,
+  // and no personal data of the phone is read.
+  var INBOX_REPO_DEFAULT = 'yoggi1234/SSB-Prep-Trainer';
+  function inboxRepo() {
+    var pack = S.config && S.config.sharedContent;
+    return (S.isMaster && S.config.inboxRepo) || (pack && pack.inboxRepo) || INBOX_REPO_DEFAULT;
+  }
+  function sectionName(view) {
+    var v = String(view || S.view || 'home');
+    if (v === 'setup' && S.pending && S.pending.test) v = S.pending.test;
+    var t = TILES.filter(function (x) { return x.id === v; })[0];
+    return t ? t.label : v === 'home' ? 'Home' : v === 'owner' ? 'Owner desk' : v.charAt(0).toUpperCase() + v.slice(1);
+  }
+  function suggestBoxHtml() {
+    return '<div class="suggest-neon" id="suggestBox">' +
+      '<span class="sn-ico">' + (icon('suggest') || '💡') + '</span>' +
+      '<span class="sn-text"><b>Suggestion box</b><span>Something to improve in ' + esc(sectionName()) + '? Share it with a screenshot.</span></span>' +
+      '<button class="btn sm sn-btn" id="suggestGo">Suggest</button>' +
+      '</div>';
+  }
+  function wireSuggestBox() {
+    var b = document.getElementById('suggestGo');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      S.suggestFrom = sectionName();
+      goto('suggest');
+    });
+  }
+  function issueUrl(kind, section, text) {
+    var title = '[' + kind + '] ' + section + ': ' + String(text || '').replace(/\s+/g, ' ').trim().slice(0, 70);
+    var bodyText = String(text || '').trim().slice(0, 1500) +
+      '\n\n---\nSection: ' + section + '\nType: ' + kind + '\nApp: SSB Prep Trainer ' + ((S.update && (S.update.current || S.update.version)) || '') + ' (' + (onPhone() ? 'Android' : 'Windows') + ')' +
+      '\n\nAttach your screenshot or file below (drag it in, or tap the paper-clip).';
+    var url = 'https://github.com/' + inboxRepo() + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText);
+    // Keep well under the length GitHub accepts (Hindi text grows a lot when encoded).
+    while (url.length > 3800 && bodyText.length > 100) {
+      bodyText = bodyText.slice(0, Math.floor(bodyText.length * 0.8));
+      url = 'https://github.com/' + inboxRepo() + '/issues/new?title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(bodyText);
+    }
+    return url;
+  }
+  function renderSuggest() {
+    var from = S.suggestFrom || 'Home';
+    var mine = (S.config.mySuggestions || []).slice(0, 10);
+    body(
+      '<h1>Suggestions</h1>' +
+      '<p class="lead">Tell the owner what to improve, or send your own WAT, SRT, TAT or PPDT sets. It opens a short form on GitHub (a free account is needed once). ' +
+      'Attach a screenshot or your file there.</p>' +
+      '<div class="note">Whatever you send on GitHub is <b>public</b>. Do not include your phone number, address or other personal details.</div>' +
+      '<div class="card">' +
+      '<div class="field"><label>About</label><div class="ctl"><select id="sgSection">' +
+      ['Home'].concat(TILES.map(function (t) { return t.label; })).map(function (n) {
+        return '<option' + (n === from ? ' selected' : '') + '>' + esc(n) + '</option>';
+      }).join('') + '</select></div></div>' +
+      '<div class="field"><label>Type</label><div class="ctl"><select id="sgKind">' +
+      ['Suggestion', 'Material', 'Problem'].map(function (k) { return '<option>' + k + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="field"><label>Your message</label><div class="ctl"><textarea id="sgText" rows="5" class="textinput" placeholder="What should change, or what set are you sending?"></textarea></div></div>' +
+      '<div class="field"><label>Screenshot or file<br><span class="small muted">Up to 3, 8 MB each: pictures, PDF, Excel, text</span></label>' +
+      '<div class="ctl"><input type="file" id="sgFiles" multiple accept="image/*,.pdf,.xlsx,.xls,.csv,.txt" /></div></div>' +
+      '<div class="row">' +
+      (onPhone() ? '' : '<button class="btn" id="sgShot">Take a screenshot of the app</button>') +
+      '<button class="btn primary" id="sgSend">Send</button></div>' +
+      '<div class="note import-out" id="sgOut" hidden></div>' +
+      '<p class="small muted">' + (onPhone()
+        ? 'Screenshot: press Power + Volume down on the screen you mean, then attach it above.'
+        : 'A screenshot is saved in Pictures\\SSB Prep Screenshots and attached for you.') +
+      ' No account is needed. Do not send personal details.</p>' +
+      '</div>' +
+      (mine.length ? '<h2>Sent from this device</h2><div class="card">' + mine.map(function (m) {
+        return '<div class="small"><b>' + esc(m.kind) + '</b> · ' + esc(m.section) + ' · ' + esc(m.at) + ' — ' + esc(m.text.slice(0, 120)) + '</div>';
+      }).join('') + '</div>' : '')
+    );
+    var out = document.getElementById('sgOut');
+    var say = function (t) { out.textContent = t; out.hidden = false; };
+    var shots = [];
+    var shot = document.getElementById('sgShot');
+    if (shot) shot.addEventListener('click', function () {
+      if (!window.api.screenCapture) return;
+      window.api.screenCapture().then(function (r) {
+        if (!r || !r.ok) { toast('Could not take a screenshot.'); return; }
+        shots.push({ name: r.name, base64: r.base64 });
+        toast('Screenshot taken; it goes with your message.');
+      });
+    });
+    var readFile = function (f) {
+      return new Promise(function (resolve) {
+        if (f.size > 8 * 1024 * 1024) { toast(f.name + ' is over 8 MB and was left out.'); return resolve(null); }
+        var r = new FileReader();
+        r.onload = function () { resolve({ name: f.name, base64: String(r.result).split(',')[1] || '' }); };
+        r.onerror = function () { resolve(null); };
+        r.readAsDataURL(f);
+      });
+    };
+    document.getElementById('sgSend').addEventListener('click', function () {
+      var btn = document.getElementById('sgSend');
+      var text = document.getElementById('sgText').value.trim();
+      if (!text) { toast('Write a line first.'); return; }
+      var kind = document.getElementById('sgKind').value;
+      var section = document.getElementById('sgSection').value;
+      var today = new Date().toISOString().slice(0, 10);
+      var sentToday = (S.config.mySuggestions || []).filter(function (m) { return m.at === today && m.direct; }).length;
+      if (sentToday >= 5) { say('You can send 5 messages a day. Please try again tomorrow.'); return; }
+      var remember = function (direct) {
+        var list = [{ kind: kind, section: section, text: text, at: today, direct: direct }].concat(S.config.mySuggestions || []).slice(0, 30);
+        S.config.mySuggestions = list;
+        window.api.setConfig({ mySuggestions: list });
+      };
+      var picked = Array.prototype.slice.call((document.getElementById('sgFiles').files) || []).slice(0, 3);
+      var ready = window.api.inboxReady ? window.api.inboxReady() : Promise.resolve({ ok: false });
+      ready.then(function (st) {
+        if (!st || !st.ok) {
+          // The owner has not set up the inbox yet: fall back to the GitHub form.
+          remember(false);
+          window.api.openExternal(issueUrl(kind, section, text));
+          say('Direct sending is not set up yet, so GitHub opens in your browser: attach your file there and press Submit.');
+          return;
+        }
+        btn.disabled = true;
+        say('Sending…');
+        return Promise.all(picked.map(readFile).concat(shots)).then(function (files) {
+          return window.api.inboxSend({ kind: kind, section: section, text: text, files: files.filter(Boolean).slice(0, 3) });
+        }).then(function (r) {
+          btn.disabled = false;
+          if (r && r.ok) {
+            remember(true);
+            shots = [];
+            document.getElementById('sgText').value = '';
+            say('Sent. Thank you! The owner will read it' + (r.files ? ' with your ' + r.files + ' file' + (r.files > 1 ? 's' : '') : '') + '.');
+          } else {
+            say(r && r.error === 'offline' ? 'Turn on Online lookup in Settings, then send again.'
+              : r && r.error === 'bad-key' ? 'The inbox is closed right now (the owner\'s key changed). Please try again after the next content update.'
+              : 'Could not send just now. Check the internet and try again.');
+          }
+        });
+      });
+    });
+  }
+
+  /* -------------------------------------------------------------- donate */
+  function donateInfo() {
+    if (S.isMaster) return S.config.masterDonate || {};
+    var pack = S.config && S.config.sharedContent;
+    return (pack && pack.donate) || {};
+  }
+  function renderDonate() {
+    var d = donateInfo();
+    var qr = typeof d.qr === 'string' && /^data:image\/(png|jpe?g|webp);base64,/i.test(d.qr) ? d.qr : '';
+    body(
+      '<h1>Donate</h1>' +
+      '<p class="lead">This app is free, offline and has no ads. If it helps you, a small donation keeps it alive and growing.</p>' +
+      '<div class="card donate-card">' +
+      (qr
+        ? '<img class="donate-qr" src="' + esc(qr) + '" alt="Payment QR code" />' +
+          (d.upi ? '<p><b>UPI:</b> ' + esc(d.upi) + '</p>' : '') +
+          (d.note ? '<p class="small muted">' + esc(d.note) + '</p>' : '') +
+          '<p class="small muted">Scan with any UPI app. Pay only what you are happy to give.</p>'
+        : '<p class="muted">Donations are not open yet. The payment QR will appear here when the owner adds it.</p>') +
+      '</div>'
+    );
+  }
+
+  /* ---------------------------------------------------- owner desk (master) */
+  // Only on the master PC: write the bulletin, set the donation QR (both sent
+  // with Publish), and read the GitHub inbox of suggestions and material.
+  function renderOwner() {
+    if (!S.isMaster) return goto('home');
+    if (S.ownerSt === undefined) {
+      S.ownerSt = null;
+      window.api.ownerStatus().then(function (st) { S.ownerSt = st || {}; if (S.view === 'owner') render(); });
+    }
+    var st = S.ownerSt || {};
+    var bl = S.config.masterBulletin || [];
+    var d = S.config.masterDonate || {};
+    var inbox = S.ownerInbox;
+    var lockCard = '<h2>Owner lock and keys</h2><div class="card" id="owLock">' +
+      (st.locked && !st.open
+        ? '<p class="small">Your keys are locked. Enter your password to use Publish and the inbox.</p>' +
+          '<div class="row"><input type="password" id="owPw" class="textinput" placeholder="Owner password" autocomplete="off" /><button class="btn primary" id="owUnlock">Unlock</button></div>'
+        : '<div class="field"><label>Publishing key<br><span class="small muted">Contents: Read and write on SSB-Prep-Trainer · ' + (st.hasMaster ? 'saved' : 'not set') + '</span></label>' +
+          '<div class="ctl"><input type="password" id="owMasterKey" class="textinput" autocomplete="off" placeholder="' + (st.hasMaster ? '•••••••• (saved)' : 'github_pat_…') + '" /> <button class="btn sm" data-savekey="masterToken">Save</button></div></div>' +
+          '<div class="field"><label>Inbox key<br><span class="small muted">Issues and Contents: Read and write on the inbox repo ONLY · ' + (st.hasInbox ? 'saved' : 'not set') + '</span></label>' +
+          '<div class="ctl"><input type="password" id="owInboxKey" class="textinput" autocomplete="off" placeholder="' + (st.hasInbox ? '•••••••• (saved)' : 'github_pat_…') + '" /> <button class="btn sm" data-savekey="inboxKey">Save</button></div></div>' +
+          (st.locked
+            ? '<div class="row"><button class="btn" id="owRelock">Lock now</button><input type="password" id="owPwOff" class="textinput" placeholder="Password, to remove the lock" autocomplete="off" /><button class="btn ghost" id="owLockOff">Remove the lock</button></div>' +
+              '<p class="small muted">Locked: your keys are stored only encrypted with your password. They stay unlocked until you close the app or press Lock now.</p>'
+            : '<div class="row"><input type="password" id="owPw1" class="textinput" placeholder="New owner password (6+ letters)" autocomplete="off" /><input type="password" id="owPw2" class="textinput" placeholder="Again" autocomplete="off" /><button class="btn primary" id="owLockOn">Lock my keys with this password</button></div>' +
+              '<p class="small muted">Once locked, anyone who copies this PC\'s files or the source code gets no usable key. Forget the password and you simply make new keys on GitHub.</p>')) +
+      '<details class="small"><summary><b>Set up the inbox once (no account needed by users)</b></summary><ol>' +
+      '<li>On github.com: New repository → name <b>SSB-Prep-Inbox</b> → <b>Private</b> → Create.</li>' +
+      '<li>Settings → Developer settings → Fine-grained tokens → Generate new token: Repository access <b>Only select repositories → SSB-Prep-Inbox</b>; Permissions: <b>Issues: Read and write</b>, <b>Contents: Read and write</b>; expiry 1 year.</li>' +
+      '<li>Paste it above as the <b>Inbox key</b>, write <b>yoggi1234/SSB-Prep-Inbox</b> as the inbox repo below, Save, then <b>Publish now</b>.</li>' +
+      '<li>Phones get the key with the next content update (within six hours). The key only reaches the inbox repo, so even if someone digs it out of the app the worst they can do is spam the inbox; then make a new key, paste it here and Publish.</li></ol></details>' +
+      '</div>';
+    body(
+      '<h1>Owner desk</h1>' +
+      '<p class="lead">Notices and the donation QR go to every phone with <b>Publish</b> (Add material → Master copy). Phones pick them up on their own within six hours.</p>' +
+      lockCard +
+      '<h2>Bulletin</h2><div class="card">' +
+      '<div class="field"><label>New notice<br><span class="small muted">Up to 280 letters</span></label><div class="ctl"><textarea id="owBul" rows="3" maxlength="280" class="textinput" placeholder="New WAT sets uploaded! If you have sets, send them from Suggestions."></textarea></div></div>' +
+      '<div class="row"><button class="btn" id="owBulAdd">Add notice</button><button class="btn" id="owPreview">Preview as phones see it</button><button class="btn primary" id="owPublish">Publish now</button></div>' +
+      (bl.length ? bl.map(function (b, i) {
+        return '<div class="att-row"><span class="small">' + esc(b.at) + '</span><span>' + esc(b.text) + '</span><button class="btn sm ghost" data-bul-del="' + i + '">Remove</button></div>';
+      }).join('') : '<p class="small muted">No notices yet.</p>') +
+      '<div class="note import-out" id="owOut" hidden></div></div>' +
+      '<h2>Donation QR</h2><div class="card">' +
+      (d.qr ? '<img class="donate-qr" src="' + esc(d.qr) + '" alt="Donation QR" />' : '<p class="small muted">No QR set: phones show "Donations are not open yet".</p>') +
+      '<div class="field"><label>UPI id (optional)</label><div class="ctl"><input id="owUpi" class="textinput" value="' + esc(d.upi || '') + '" /></div></div>' +
+      '<div class="field"><label>Note (optional)</label><div class="ctl"><input id="owNote" class="textinput" maxlength="160" value="' + esc(d.note || '') + '" /></div></div>' +
+      '<div class="row"><button class="btn" id="owQr">' + (d.qr ? 'Replace QR picture' : 'Choose QR picture') + '</button>' +
+      '<button class="btn" id="owDonSave">Save</button>' + (d.qr ? '<button class="btn ghost" id="owQrDel">Remove QR</button>' : '') + '</div></div>' +
+      '<h2>Inbox: suggestions and material</h2><div class="card">' +
+      '<div class="field"><label>GitHub repo for the inbox</label><div class="ctl"><input id="owRepo" class="textinput" value="' + esc(inboxRepo()) + '" /> <button class="btn sm" id="owRepoSave">Save</button></div></div>' +
+      '<div class="row"><button class="btn primary" id="owInbox">Check the inbox</button></div>' +
+      (inbox === 'loading' ? '<p class="muted">Reading…</p>'
+        : inbox && inbox.error ? '<div class="note">' + esc(inbox.error) + '</div>'
+        : inbox && inbox.items ? (inbox.items.length ? inbox.items.map(function (it) {
+          return '<div class="inbox-item"><div><b>' + esc(it.title) + '</b> <span class="small muted">#' + it.number + ' · ' + esc(it.at) + ' · ' + esc(it.user) + '</span></div>' +
+            '<div class="small">' + esc(it.text.slice(0, 400)) + '</div>' +
+            (it.files.length ? '<div class="row">' + it.files.map(function (f) {
+              return /^inbox\//.test(f)
+                ? '<button class="btn sm" data-infile="' + esc(f) + '" data-num="' + it.number + '">Download ' + esc(f.split('/').pop().replace(/^[a-z0-9]+-\d-/, '')) + '</button>'
+                : '<button class="btn sm ghost" data-external="' + esc(f) + '">Open attachment</button>';
+            }).join('') + '</div>' : '') +
+            '<div class="small sug-act"><b>Suggested action:</b> ' + esc(it.action) + '</div>' +
+            '<div class="row"><button class="btn sm" data-external="' + esc(it.url) + '">Open on GitHub</button>' +
+            '<button class="btn sm ghost" data-close="' + it.number + '">Mark done (close)</button></div></div>';
+        }).join('') : '<p class="small muted">The inbox is empty.</p>') : '') +
+      '</div>'
+    );
+    var out = document.getElementById('owOut');
+    var say = function (t) { out.textContent = t; out.hidden = false; };
+    document.getElementById('owBulAdd').addEventListener('click', function () {
+      var t = document.getElementById('owBul').value.trim();
+      if (!t) return;
+      var list = [{ text: t.slice(0, 280), at: new Date().toISOString().slice(0, 10) }].concat(S.config.masterBulletin || []).slice(0, 20);
+      S.config.masterBulletin = list;
+      window.api.setConfig({ masterBulletin: list }).then(render);
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-bul-del]'), function (b) {
+      b.addEventListener('click', function () {
+        var list = (S.config.masterBulletin || []).slice();
+        list.splice(parseInt(b.getAttribute('data-bul-del'), 10), 1);
+        S.config.masterBulletin = list;
+        window.api.setConfig({ masterBulletin: list }).then(render);
+      });
+    });
+    document.getElementById('owPreview').addEventListener('click', function () { openNotices(true); });
+    var ownerDo = function (p, okMsg) {
+      return p.then(function (r) {
+        if (r && r.ok) { S.ownerSt = r; if (okMsg) toast(okMsg); render(); }
+        else toast(r && r.error === 'wrong' ? 'Wrong password.' : r && r.error === 'short' ? 'Use at least 6 letters.' : r && r.error === 'locked' ? 'Unlock first.' : 'Could not do that.');
+      });
+    };
+    var unl = document.getElementById('owUnlock');
+    if (unl) unl.addEventListener('click', function () { ownerDo(window.api.ownerUnlock(document.getElementById('owPw').value), 'Unlocked for this session.'); });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-savekey]'), function (b) {
+      b.addEventListener('click', function () {
+        var name = b.getAttribute('data-savekey');
+        var v = document.getElementById(name === 'inboxKey' ? 'owInboxKey' : 'owMasterKey').value.trim();
+        if (v && !/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { toast('That does not look like a GitHub key (it starts with github_pat_).'); return; }
+        ownerDo(window.api.ownerSetSecret(name, v), v ? 'Key saved on this PC.' : 'Key removed.');
+      });
+    });
+    var on1 = document.getElementById('owLockOn');
+    if (on1) on1.addEventListener('click', function () {
+      var a = document.getElementById('owPw1').value;
+      if (a !== document.getElementById('owPw2').value) { toast('The two passwords differ.'); return; }
+      ownerDo(window.api.ownerLock(a), 'Keys locked with your password.');
+    });
+    var rel = document.getElementById('owRelock');
+    if (rel) rel.addEventListener('click', function () { ownerDo(window.api.ownerRelock(), 'Locked.'); });
+    var off = document.getElementById('owLockOff');
+    if (off) off.addEventListener('click', function () {
+      if (!window.confirm('Remove the password lock? Your keys will be stored without it.')) return;
+      ownerDo(window.api.ownerUnlockForGood(document.getElementById('owPwOff').value), 'Lock removed.');
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-infile]'), function (b) {
+      b.addEventListener('click', function () {
+        b.disabled = true;
+        window.api.inboxFile(inboxRepo(), b.getAttribute('data-infile'), b.getAttribute('data-num')).then(function (r) {
+          b.disabled = false;
+          toast(r && r.ok ? 'Saved: ' + r.path : 'Could not download it' + (r && r.error ? ' (' + r.error + ')' : '') + '.');
+        });
+      });
+    });
+    document.getElementById('owPublish').addEventListener('click', function () {
+      if (st.locked && !st.open) { say('Unlock your keys first (Owner lock, above).'); return; }
+      if (st.hasMaster === false) { say('Save the publishing key first (Owner lock and keys, above).'); return; }
+      say('Publishing…');
+      window.api.contentPublish(masterPack()).then(function (r) {
+        if (r && r.ok) {
+          S.config.masterPublished = { version: r.version, published: r.published };
+          window.api.setConfig({ masterPublished: S.config.masterPublished });
+          say('Published v' + r.version + '. Phones pick it up within six hours, or at once with Refresh content.');
+        } else say('Could not publish: ' + ((r && (r.detail || r.error)) || 'unknown') + '.');
+      });
+    });
+    var saveDonate = function (patch) {
+      var next = Object.assign({}, S.config.masterDonate || {}, patch);
+      next.upi = (document.getElementById('owUpi').value || '').trim().slice(0, 80);
+      next.note = (document.getElementById('owNote').value || '').trim().slice(0, 160);
+      S.config.masterDonate = next;
+      return window.api.setConfig({ masterDonate: next }).then(render);
+    };
+    document.getElementById('owQr').addEventListener('click', function () {
+      pickPhoto().then(function (dataUrl) {
+        if (!dataUrl) return;
+        shrinkImage(dataUrl, 700).then(function (small) { saveDonate({ qr: small }); toast('QR saved. Publish to send it to every phone.'); });
+      });
+    });
+    document.getElementById('owDonSave').addEventListener('click', function () { saveDonate({}); toast('Saved. Publish to send it.'); });
+    var del = document.getElementById('owQrDel');
+    if (del) del.addEventListener('click', function () { saveDonate({ qr: '' }); });
+    document.getElementById('owRepoSave').addEventListener('click', function () {
+      var v = document.getElementById('owRepo').value.trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(v)) { toast('Write it as owner/repo.'); return; }
+      S.config.inboxRepo = v;
+      window.api.setConfig({ inboxRepo: v }).then(function () { toast('Inbox repo saved; it is sent to phones with the next Publish.'); });
+    });
+    document.getElementById('owInbox').addEventListener('click', function () {
+      S.ownerInbox = 'loading';
+      render();
+      window.api.inboxList(inboxRepo()).then(function (r) {
+        S.ownerInbox = r && r.ok ? { items: r.items.map(function (it) { it.action = suggestAction(it); return it; }) } : { error: (r && r.error) || 'Could not read the inbox.' };
+        if (S.view === 'owner') render();
+      });
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-close]'), function (b) {
+      b.addEventListener('click', function () {
+        window.api.inboxClose(inboxRepo(), parseInt(b.getAttribute('data-close'), 10)).then(function (r) {
+          if (r && r.ok) {
+            if (S.ownerInbox && S.ownerInbox.items) {
+              S.ownerInbox.items = S.ownerInbox.items.filter(function (it) { return String(it.number) !== b.getAttribute('data-close'); });
+            }
+            render();
+          } else toast(r && r.error === 'bad-token' ? 'The GitHub key cannot close issues: give it Issues: Read and write.' : 'Could not close it.');
+        });
+      });
+    });
+  }
+  // A first guess at what to do with each message, from its type and files.
+  function suggestAction(it) {
+    var t = (it.title + ' ' + it.text).toLowerCase();
+    var files = it.files.join(' ').toLowerCase();
+    if (/\[material\]/.test(t) || /\.(xlsx|xls|csv)\b/.test(files)) return 'Download the file and import it in Add material, then Publish it as a set.';
+    if (/\.(pdf)\b/.test(files)) return 'Download the PDF; turn its list into Excel (Add material shows how) and import it.';
+    if (/\[problem\]/.test(t) || /crash|error|not working|bug/.test(t)) return 'Try it in ' + (t.match(/\]\s*([^:]+):/) || [0, 'that section'])[1] + ', fix it, and reply on GitHub when it is in a new version.';
+    if (/\.(png|jpe?g|webp)\b/.test(files) || /user-attachments/.test(files)) return 'Look at the screenshot, decide, and reply on GitHub.';
+    return 'Read it, reply on GitHub, and close it when done.';
   }
 
   /* ----------------------------------------------------------- setup view */
@@ -721,7 +1859,7 @@
     allSets('wat').forEach(function (s) {
       (s.items || []).forEach(function (w) {
         var k = String(w).trim().toLowerCase();
-        if (!k || seen[k]) return;
+        if (!k || seen[k] || isWatDone(k)) return;
         seen[k] = 1;
         if (theme === 'all' || (WAT_THEMES[theme] || []).indexOf(k) >= 0) out.push(String(w).trim());
       });
@@ -730,7 +1868,7 @@
   }
 
   function tatThemePool(theme) {
-    return picturePool().filter(function (p) {
+    return picturePool('tat').filter(function (p) {
       return theme === 'all' || (TAT_THEMES[p.id] || []).indexOf(theme) >= 0;
     });
   }
@@ -742,7 +1880,7 @@
     var counts = isWat ? [10, 15, 20, 30, 40, 60] : [3, 4, 6, 8, 11];
     var avail = isWat ? watPool(o.theme).length : tatThemePool(o.theme).length;
     var n = Math.min(o.count, avail);
-    var secs = isWat ? n * S.config.watPerWordSec : n * (S.config.tatViewSec + tatThinkSec() + S.config.tatWriteSec);
+    var secs = isWat ? n * S.config.watPerWordSec : n * (S.config.tatViewSec + S.config.tatWriteSec);
     var mins = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
     return '<h2>Custom practice</h2>' +
       '<div class="card" id="customCard">' +
@@ -794,7 +1932,7 @@
     var pics = shuffle(tatThemePool(o.theme)).slice(0, o.count);
     if (!pics.length) { toast('No pictures in this theme yet.'); return; }
     var slides = pics.map(function (p, i) {
-      return { kind: 'image', src: fileUrl(p.file), prompt: p.title || ('Picture ' + (i + 1)), response: '' };
+      return { kind: 'image', src: fileUrl(p.file), prompt: p.title || ('Picture ' + (i + 1)), response: '', picId: picKey(p) };
     });
     slides.push({ kind: 'blank', prompt: 'Blank slide — write your own story', response: '' });
     startWithSet('tat', { name: 'Custom: ' + label + ' · ' + pics.length + ' pictures', items: [], custom: true }, slides);
@@ -833,7 +1971,10 @@
     var opts = sets
       .map(function (s, i) {
         // A built-in TAT set draws its pictures fresh each time, so it has no fixed list to count.
-        var count = test === 'tat' && !s.items.length ? '11 pictures + 1 blank' : s.items.length + ' items';
+        var fresh = test === 'wat' ? freshWords(s.items).length : s.items.length;
+        var count = test === 'tat' && !s.items.length ? '11 pictures + 1 blank'
+          : test === 'wat' && fresh < s.items.length ? (fresh ? fresh + ' new of ' + s.items.length + ' words' : 'all ' + s.items.length + ' attempted')
+          : s.items.length + ' items';
         return '<option value="' + i + '"' + (i === S.pending.setIndex ? ' selected' : '') + '>' + esc(s.name) + ' — ' + count + '</option>';
       })
       .join('');
@@ -872,10 +2013,14 @@
         '<button class="btn" id="goSettings">Edit timings</button>' +
         '</div>' +
         (test === 'srt' ? '' : customCardHtml(test)) +
+        (test === 'wat' ? attemptedWatCardHtml() + myWordsCardHtml() : '') +
+        (test === 'tat' ? myPicturesCardHtml('tat') + attemptedPicturesCardHtml('tat') : '') +
         shareCard
     );
     wireShare();
     if (test !== 'srt') wireCustomCard(test);
+    if (test === 'wat') { wireAttemptedWat(); wireMyWords(); setTimeout(scanMeanings, 500); }
+    if (test === 'tat') { wireMyPictures('tat'); wireAttemptedPictures('tat'); }
 
     var back = document.getElementById('back');
     if (back) back.addEventListener('click', function () { goto('home'); });
@@ -981,7 +2126,7 @@
   function timingSummary(test) {
     if (test === 'wat') return S.config.watPerWordSec + 's per word × 60';
     if (test === 'srt') return S.config.srtTotalMin + ' minutes total';
-    return S.config.tatViewSec + 's view + ' + tatThinkSec() + 's idea + ' + (S.config.tatWriteSec / 60) + ' min write × 12 slides';
+    return S.config.tatViewSec + 's picture + ' + (S.config.tatWriteSec / 60) + ' min write × 12 slides';
   }
 
   /* ------------------------------------------------------------ run start */
@@ -1001,7 +2146,13 @@
     var items;
 
     if (test === 'wat') {
-      items = set.items.map(function (w) { return { prompt: w, response: '' }; });
+      // Attempted words are left out, so a set never repeats a word you have done.
+      var words = set.attempted ? set.items : freshWords(set.items);
+      if (!words.length) {
+        toast('Every word in this set is already attempted. Practise them from Attempted WAT below.');
+        return;
+      }
+      items = words.map(function (w) { return { prompt: w, response: '' }; });
       if (S.config.shuffleWAT) items = shuffle(items);
     } else if (test === 'srt') {
       items = set.items.map(function (s) { return { prompt: s, response: '' }; });
@@ -1022,7 +2173,8 @@
       pausedRemaining: 0,
       startedAt: Date.now(),
       endedAt: null,
-      stopwatch: 0
+      stopwatch: 0,
+      attemptedRun: !!set.attempted
     };
 
     window.api.keepAwake(true);
@@ -1043,14 +2195,123 @@
   // The picture source picks the pool: the classic TAT set by default, the
   // big museum library, or your own folder once it holds at least eleven.
   // TAT and PPDT draw on the same pictures: the bundled set plus any you upload.
-  function picturePool() {
+  // test: 'tat' or 'ppdt' leaves out your own pictures that were added for the
+  // other test; with no test every picture is in.
+  function picturePool(test) {
     return (S.ppdt || []).concat((S.tatImages || []).filter(Boolean).map(function (p, i) {
       return { id: 'mine-' + i, file: p, title: 'My picture ' + (i + 1) };
+    }).filter(function (p) {
+      var f = picFor(p.file);
+      return !test || !f || f === test;
     }));
   }
 
   function tatPool() {
-    return picturePool();
+    return picturePool('tat');
+  }
+
+  /* ---------------------------- your own pictures and words, per section */
+  // Pictures uploaded from the TAT screen are TAT-only, from the PPDT screen
+  // PPDT-only; those added in Add material serve both. Tags are keyed by a short
+  // hash of the picture's lasting name (ownPicKey: the full path on the PC, the
+  // stored key on the phone, whose object URLs change every launch).
+  function strKey(s) {
+    s = ownPicKey(s);
+    var h = 5381;
+    var step = Math.max(1, Math.floor(s.length / 4000));
+    for (var i = 0; i < s.length; i += step) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return 'p' + (h >>> 0).toString(36) + '-' + s.length;
+  }
+  function picFor(file) {
+    return ((S.config && S.config.picFor) || {})[strKey(file)] || '';
+  }
+  function myPictures(test) {
+    return picturePool(test).filter(function (p) { return /^mine-/.test(String(p.id)); });
+  }
+  // Both lists come from listTatImages (binned pictures left out): the PC's
+  // tat:pick answers with every stored picture, binned ones included, which
+  // made those look newly added and re-tagged them.
+  function uploadPicturesFor(test) {
+    var before = {};
+    return Promise.resolve(window.api.listTatImages()).then(function (list) {
+      (list || []).forEach(function (f) { before[strKey(f)] = 1; });
+      return window.api.pickTatImages();
+    }).then(function () {
+      return window.api.listTatImages();
+    }).then(function (list) {
+      S.tatImages = list || [];
+      var tags = Object.assign({}, (S.config && S.config.picFor) || {});
+      var added = 0;
+      S.tatImages.forEach(function (f) {
+        var k = strKey(f);
+        if (!before[k]) { tags[k] = test; added++; }
+      });
+      S.config.picFor = tags;
+      return Promise.resolve(window.api.setConfig({ picFor: tags })).then(function () { return added; });
+    }).then(function (added) {
+      toast(added ? added + ' picture(s) added to ' + test.toUpperCase() + ' only.' : 'No new pictures were added.');
+      render();
+    });
+  }
+  function myPicturesCardHtml(test) {
+    var mine = myPictures(test);
+    var label = test.toUpperCase();
+    return '<h2>My ' + label + ' pictures</h2><div class="card" id="myPics-' + test + '">' +
+      '<p class="small muted" style="margin-top:0">Pictures you add here are used for ' + label + ' only and make a set of their own. ' +
+      '(Pictures added in Add material serve both TAT and PPDT.)</p>' +
+      '<div class="row" style="align-items:center"><button class="btn" data-mypics-add="' + test + '">Add ' + label + ' pictures…</button>' +
+      '<span class="chip">' + mine.length + ' yours</span>' +
+      (test === 'tat'
+        ? '<button class="btn primary" data-mypics-go="tat"' + (mine.length ? '' : ' disabled') + '>Start with my pictures</button>'
+        : '<label class="small"><input type="checkbox" id="ppdtMineOnly"' + (S.config.ppdtMineOnly ? ' checked' : '') + (mine.length ? '' : ' disabled') + ' /> Use only my pictures</label>') +
+      '</div></div>';
+  }
+  function wireMyPictures(test) {
+    var card = document.getElementById('myPics-' + test);
+    if (!card) return;
+    var add = card.querySelector('[data-mypics-add]');
+    if (add) add.addEventListener('click', function () { uploadPicturesFor(test); });
+    var go = card.querySelector('[data-mypics-go]');
+    if (go) go.addEventListener('click', function () {
+      var pics = shuffle(myPictures('tat')).slice(0, 11);
+      if (!pics.length) return;
+      var slides = pics.map(function (p, i) {
+        return { kind: 'image', src: fileUrl(p.file), prompt: p.title || ('Picture ' + (i + 1)), response: '', picId: picKey(p) };
+      });
+      slides.push({ kind: 'blank', prompt: 'Blank slide — write your own story', response: '' });
+      startWithSet('tat', { name: 'My TAT pictures · ' + pics.length, items: [], custom: true }, slides);
+    });
+    var only = document.getElementById('ppdtMineOnly');
+    if (only) only.addEventListener('change', function () {
+      S.config.ppdtMineOnly = only.checked;
+      window.api.setConfig({ ppdtMineOnly: only.checked });
+    });
+  }
+  function myWordsCardHtml() {
+    var n = customSets('wat').length;
+    return '<h2>My WAT words</h2><div class="card" id="myWords">' +
+      '<p class="small muted" style="margin-top:0">Add your own list: an Excel sheet with a column headed <b>Word</b>, or a .txt file with one word per line. ' +
+      'Each file becomes a set of its own, marked <b>mine</b>, and every word gets its English and Hindi meaning.</p>' +
+      '<div class="row" style="align-items:center"><input type="file" id="myWordsFile"' + (onPhone() ? '' : ' accept=".xlsx,.txt"') + ' aria-label="My WAT words file" />' +
+      '<span class="chip">' + n + ' set' + (n === 1 ? '' : 's') + ' of yours</span></div>' +
+      '<div class="note import-out" id="myWordsOut" hidden></div></div>';
+  }
+  function wireMyWords() {
+    var input = document.getElementById('myWordsFile');
+    if (!input) return;
+    input.addEventListener('change', function () {
+      var file = input.files && input.files[0];
+      if (!file) return;
+      importFile(file, 'wat').then(function (msg) {
+        toast(String(msg || 'Added.'));
+        render();
+        setTimeout(scanMeanings, 300);
+      }, function (err) {
+        var out = document.getElementById('myWordsOut');
+        out.textContent = 'Could not load that file: ' + ((err && err.message) || 'unknown error');
+        out.hidden = false;
+      });
+    });
   }
 
   function pickTatPictures(count) {
@@ -1096,7 +2357,7 @@
     var slides = [];
     if (picked.length >= 11) {
       slides = picked.slice(0, 11).map(function (p, i) {
-        return { kind: 'image', src: fileUrl(p.file), prompt: p.title || ('Picture ' + (i + 1)), response: '' };
+        return { kind: 'image', src: fileUrl(p.file), prompt: p.title || ('Picture ' + (i + 1)), response: '', picId: picKey(p) };
       });
     } else {
       var raw = builtinRaw('tat');
@@ -1122,14 +2383,10 @@
     TICK = null;
   }
 
-  function tatThinkSec() {
-    return (S.config && S.config.tatThinkSec) || 30;
-  }
-
   function durationFor(session) {
     if (session.test === 'wat') return S.config.watPerWordSec * 1000;
     if (session.test === 'srt') return S.config.srtTotalMin * 60 * 1000;
-    return session.phase === 'view' ? S.config.tatViewSec * 1000 : session.phase === 'think' ? tatThinkSec() * 1000 : S.config.tatWriteSec * 1000;
+    return session.phase === 'view' ? S.config.tatViewSec * 1000 : S.config.tatWriteSec * 1000;
   }
 
   function tick() {
@@ -1160,8 +2417,7 @@
       else if (s.remaining <= 300000) S.refs.clock.classList.add('low');
     } else {
       if (s.remaining <= 0) {
-        if (s.phase === 'view') toThinkPhase();
-        else if (s.phase === 'think') toWritePhase();
+        if (s.phase === 'view') toWritePhase();
         else advanceTat();
         return;
       }
@@ -1291,11 +2547,14 @@
   function showMeaning(word) {
     if (!S.refs || !S.refs.meaning) return;
     var key = String(word || '').toLowerCase().trim();
-    var hint = (S.hints || {})[key];
-    if (hint && hint.simple) {
-      S.refs.meaning.textContent = hint.simple;
+    var both = meaningOf(key);
+    if (both.en || both.hi) {
+      S.refs.meaning.innerHTML = (both.en ? '<span class="m-en">' + esc(both.en) + '</span>' : '') +
+        (both.hi ? '<span class="m-hi" lang="hi">' + esc(both.hi) + '</span>' : '');
+      if (!both.en || !both.hi) queueMeanings([key]);
       return;
     }
+    queueMeanings([key]);
     S.refs.meaning.textContent = '';
     var token = ++S.meaningToken;
     window.api
@@ -1459,7 +2718,7 @@
         '<div class="clocknum" id="clock">30</div>' +
         '<div id="slideContent"></div>' +
         '</div>' +
-        '<div class="tat-copy"><span>' + S.config.tatViewSec + ' seconds with the picture, ' + tatThinkSec() + ' seconds without it to form your idea, then ' +
+        '<div class="tat-copy"><span>' + S.config.tatViewSec + ' seconds with the picture, then ' +
         (S.config.tatWriteSec / 60) + ' minutes to write in your practice copy.</span></div>' +
         '</div>' +
         '<div class="footbar">' +
@@ -1501,8 +2760,7 @@
 
     function nextSlide() {
       if (!S.session) return;
-      if (S.session.phase === 'view') toThinkPhase();
-      else if (S.session.phase === 'think') toWritePhase();
+      if (S.session.phase === 'view') toWritePhase();
       else advanceTat();
     }
     document.getElementById('nextBtn').addEventListener('click', nextSlide);
@@ -1548,12 +2806,10 @@
   function applyTatPhase() {
     var s = S.session;
     if (!s || !S.refs || s.test !== 'tat') return;
-    var thinking = s.phase === 'think';
-    var viewing = s.phase === 'view' || thinking;
+    var viewing = s.phase === 'view';
     var peeking = !viewing && !!s.peeking;
-    S.refs.phase.textContent = thinking ? 'Picture removed' : viewing ? 'Viewing' : 'Writing';
-    S.refs.clock.textContent = thinking ? tatThinkSec() : viewing ? S.config.tatViewSec : clock(S.config.tatWriteSec * 1000);
-    if (thinking) S.refs.slideContent.innerHTML = '<div class="tat-think"><b>Analyse and create your idea</b><span>Who is the hero, what led to this, what do they do, and how does it end?</span></div>';
+    S.refs.phase.textContent = viewing ? 'Viewing' : 'Writing';
+    S.refs.clock.textContent = viewing ? S.config.tatViewSec : clock(S.config.tatWriteSec * 1000);
     // The picture is never on screen while the story is being written: the
     // clock covers the whole window instead, which is what the board does.
     S.refs.slideContent.hidden = !viewing && !peeking;
@@ -1570,14 +2826,6 @@
     S.refs.hint.textContent = viewing ? '' : 'Aim for a clear beginning, a practical action and a settled ending.';
     document.getElementById('peekBtn').style.display = 'none';
     if (!s.paused) updateBar(S.refs.bar, 1);
-  }
-
-  function toThinkPhase() {
-    var s = S.session;
-    s.phase = 'think';
-    s.deadline = Date.now() + tatThinkSec() * 1000;
-    applyTatPhase();
-    cue('next');
   }
 
   function toWritePhase() {
@@ -1634,6 +2882,13 @@
     };
 
     S.lastResult = record;
+    // Every word that came on screen is attempted now and leaves the normal sets.
+    if (s.test === 'wat' && !s.attemptedRun) {
+      markWatDone(s.items.slice(0, record.reached).map(function (i) { return i.prompt; }));
+    }
+    if (s.test === 'tat') {
+      markPicDone('tat', s.items.slice(0, record.reached).filter(function (i) { return i.kind === 'image' && i.picId; }));
+    }
     window.api.addAttempt(record).then(function (saved) {
       S.attempts.unshift(saved);
       S.session = null;
@@ -1863,6 +3118,15 @@
     );
 
     document.getElementById('again').addEventListener('click', function () {
+      // WAT: the words of this very result, run as attempted words. Restarting
+      // the set by name would leave out every word just done (nothing left
+      // after a full set) and cannot find an Attempted WAT run at all; an
+      // attempted run always starts and leaves the attempted list as it is.
+      var words = r.test === 'wat' ? (r.items || []).map(function (i) { return i.prompt; }).filter(Boolean) : [];
+      if (words.length) {
+        startWithSet('wat', { name: r.setName, items: words, attempted: true });
+        return;
+      }
       var idx = allSets(r.test).map(function (s) { return s.name; }).indexOf(r.setName);
       start(r.test, idx < 0 ? 0 : idx);
     });
@@ -1927,8 +3191,8 @@
 
   function ppdtPhases() {
     return [
+      // No separate think step: 30 s with the picture, then 4 min to write.
       { id: 'view', label: 'Look', secs: ppdtCfg('ppdtViewSec', 30) },
-      { id: 'think', label: 'Think', secs: ppdtCfg('ppdtThinkSec', 30) },
       { id: 'write', label: 'Write', secs: ppdtCfg('ppdtWriteSec', 240) }
     ].filter(function (p) { return p.secs > 0; });
   }
@@ -1936,7 +3200,8 @@
   // A PPDT picture, and now and then a classic TAT plate (as boards do),
   // never one seen in the last 150 rounds while others remain.
   function ppdtPick() {
-    var pool = picturePool();
+    var own = myPictures('ppdt');
+    var pool = S.config.ppdtMineOnly && own.length ? own : picturePool('ppdt');
     if (!pool.length) return null;
     var recent = S.config.ppdtRecent || [];
     var fresh = pool.filter(function (p) { return recent.indexOf(String(p.id)) < 0; });
@@ -1974,10 +3239,14 @@
         '</div>' +
         '<div class="note" style="margin-top:12px"><b>A story that scores:</b> ' +
         'about 2 lines on what led to the scene, 4–5 on what the hero does step by step, 2 on a realistic outcome. ' +
-        'Stay with what the picture shows — no invented disasters — and write in the past tense.</div>'
+        'Stay with what the picture shows — no invented disasters — and write in the past tense.</div>' +
+        myPicturesCardHtml('ppdt') +
+        attemptedPicturesCardHtml('ppdt')
     );
     document.getElementById('back').addEventListener('click', function () { goto('home'); });
     document.getElementById('ppdtGo').addEventListener('click', startPpdt);
+    wireMyPictures('ppdt');
+    wireAttemptedPictures('ppdt');
   }
 
   function startPpdt() {
@@ -2084,6 +3353,7 @@
     window.api.keepAwake(false);
     P.mode = 'review';
     P.model = null;
+    markPicDone('ppdt', [P.pic]);
     render();
     window.api.ppdtStories(P.pic.id).then(function (res) {
       P.model = res || false;
@@ -2130,11 +3400,14 @@
         '<button class="btn danger" id="ppdtDrop">Take this picture out</button>' +
         '<button class="btn ghost" id="ppdtHome">Dashboard</button></div>' +
         (P.gen && P.gen.error ? '<div class="note">' + esc(P.gen.error) + '</div>' : '') +
+        '<div class="card" id="ppdtMine"><h3>My response</h3><p class="small muted">Take a photo of the story you wrote. It is kept on this device under this picture (PPDT → Attempted pictures).</p>' +
+        photoStripHtml('ppdt:' + picKey(P.pic)) + '</div>' +
         model +
         '<p class="small muted" style="margin-top:12px">Model stories are a guide to the shape, not answers to copy: ' +
         'compare your hero, your actions and your ending with them.' + (m && m.model ? ' Written by ' + esc(m.model) + '.' : '') + '</p>'
     );
     document.getElementById('ppdtAgain').addEventListener('click', startPpdt);
+    wirePhotoStrips(document.getElementById('ppdtMine'));
     document.getElementById('ppdtHome').addEventListener('click', function () { P.mode = 'setup'; goto('home'); });
     document.getElementById('ppdtDrop').addEventListener('click', function () {
       var gone = P.pic;
@@ -3375,7 +4648,7 @@
         if (r.done) toast('Tour finished. Open "How to use this app" any time to see it again.');
         goto(from === 'tutorial' ? 'tutorial' : 'home');
         // Keyboard focus lands somewhere sensible, not on the page itself.
-        var f = from === 'tutorial' ? document.getElementById('tourStart') : appEl.querySelector('.dash-row');
+        var f = from === 'tutorial' ? document.getElementById('tourStart') : appEl.querySelector('.grid-tile');
         if (f) f.focus();
       }
     });
@@ -3722,8 +4995,9 @@
     return { fresh: fresh, repeats: repeats };
   }
 
-  // Replaces the lists an earlier sheet brought in; lists typed by hand stay.
-  function importRows(kind, rows) {
+  // Each WAT/SRT file becomes sets of its own (named after the file when it is
+  // known) beside every earlier one; nothing already there is removed.
+  function importRows(kind, rows, fileName) {
     var cfg = S.config;
     if (kind === 'lect') {
       var check = checkTopics(rows, (S.lecturesBase || []).concat(cfg.lectOwn || []).map(function (t) { return t.topic; }));
@@ -3747,15 +5021,42 @@
     var builtIn = {};
     builtinSets(kind).forEach(function (s) { s.items.forEach(function (x) { builtIn[textKey(x)] = 1; }); });
     var items = cleaned.filter(function (x) { return !builtIn[textKey(x)]; });
-    var size = 60;
-    var sets = [];
-    for (var i = 0; i < items.length; i += size) {
-      sets.push({ id: 'excel-' + kind + '-' + (sets.length + 1), name: kind.toUpperCase() + ' sheet ' + (sets.length + 1), items: items.slice(i, i + size) });
-    }
     cfg.custom = cfg.custom || { tat: [], wat: [], srt: [] };
-    cfg.custom[kind] = (cfg.custom[kind] || []).filter(function (s) { return String(s.id).indexOf('excel-') !== 0; }).concat(sets);
+    var mine = cfg.custom[kind] || [];
+    var label = kind.toUpperCase();
+    var size = 60;
+    var count = Math.ceil(items.length / size);
+    var base = String(fileName || '').split(/[\\/]/).pop().replace(/\.[a-z0-9]{1,5}$/i, '').replace(/_+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+    var sheetNo = mine.filter(function (s) { return String(s.id).indexOf('excel-') === 0; }).length;
+    // Ids are unique to this import, so a second file never overwrites the first.
+    var stamp = Date.now().toString(36);
+    var sameAs = {};
+    var taken = {};
+    mine.forEach(function (s) { sameAs[(s.items || []).map(textKey).join('|')] = s.name; taken[s.name] = 1; });
+    // Two files of the same name still give two names you can tell apart.
+    var freeName = function (nm) {
+      var k = nm;
+      for (var j = 2; taken[k]; j++) k = nm + ' (' + j + ')';
+      taken[k] = 1;
+      return k;
+    };
+    var sets = [];
+    var again = [];
+    for (var i = 0, n = 1; i < items.length; i += size, n++) {
+      var part = items.slice(i, i + size);
+      var name = base ? base + (count > 1 ? ' · part ' + n : '') : label + ' sheet ' + (sheetNo + n);
+      // The very same list imported again is not made into a second copy.
+      var twin = sameAs[part.map(textKey).join('|')];
+      if (twin) { again.push(twin); continue; }
+      sets.push({ id: 'excel-' + kind + '-' + stamp + '-' + n, name: freeName(name), items: part });
+    }
+    cfg.custom[kind] = mine.concat(sets);
+    var added = sets.reduce(function (a, s) { return a + s.items.length; }, 0);
     return window.api.setConfig({ custom: cfg.custom }).then(function () {
-      return rows.length + ' rows read.\n' + items.length + ' new ' + kind.toUpperCase() + ' items added in ' + sets.length + ' set' + (sets.length === 1 ? '' : 's') + '.\n' +
+      var where = sets.length === 1 ? ' as the set "' + sets[0].name + '"' : ' in ' + sets.length + ' new sets';
+      return rows.length + ' rows read.\n' +
+        (added ? added + ' new ' + label + ' items added' + where + '; your earlier sets are kept.\n' : 'No new set was made.\n') +
+        (again.length ? 'Already imported as "' + again.join('", "') + '", so not added twice.\n' : '') +
         (rows.length - cleaned.length) + ' repeats inside the sheet and ' + (cleaned.length - items.length) + ' already in the app were skipped.';
     });
   }
@@ -3771,7 +5072,7 @@
       var k = importKind(rows[0], file.name, want);
       if (!k) throw new Error('Head a column Word, Situation or Topic, or use one of those words in the file name.');
       var body = (k.header ? rows.slice(1) : rows).map(function (r) { return [r[k.col] || '', k.cat >= 0 ? r[k.cat] || '' : '']; }).filter(function (r) { return r[0]; });
-      return importRows(k.kind, body);
+      return importRows(k.kind, body, file.name);
     });
   }
 
@@ -3801,6 +5102,16 @@
       cue: 'Future possibilities · challenges · precautions to exercise · your own opinion'
     }
   ];
+
+  // Lecturette timings come from Settings (defaults 30 / 120 / 30 seconds).
+  var LECT_TIMING_KEYS = { intro: ['lectIntroSec', 30], body: ['lectBodySec', 120], conclusion: ['lectEndSec', 30] };
+  function applyLectTimings() {
+    LECT_PHASES.forEach(function (p) {
+      var k = LECT_TIMING_KEYS[p.id];
+      var v = k && S.config ? Number(S.config[k[0]]) : NaN;
+      p.secs = v > 0 ? v : k ? k[1] : p.secs;
+    });
+  }
 
   function lectState() {
     if (!S.lect) {
@@ -4570,6 +5881,7 @@
     // Topics carry no script of their own; there is nothing to show until one is generated.
     if (!extra && !(topic.speech && topic.speech.intro && topic.speech.intro.length)) return writeLecture(topic);
     L.summary = null;
+    applyLectTimings();
     L.run = {
       topic: lectRunTopic(topic, extra),
       phase: 0,
@@ -5043,7 +6355,7 @@
 
   function importCard(kind, title, help, count) {
     return '<h2>' + esc(title) + '</h2><div class="card"><p class="small muted" style="margin-top:0">' + help + '</p>' +
-      '<div class="row"><input data-import="' + kind + '" type="file"' + (onPhone() ? '' : ' accept=".xlsx"') + ' aria-label="' + esc(title) + ' Excel file" />' +
+      '<div class="row"><input data-import="' + kind + '" type="file"' + (onPhone() ? '' : ' accept=".xlsx,.txt"') + ' aria-label="' + esc(title) + ' Excel file" />' +
       '<span class="chip">' + esc(count) + '</span></div><div class="note import-out" id="importOut-' + kind + '" hidden></div></div>';
   }
 
@@ -5054,10 +6366,23 @@
       '<h1>Add material</h1>' +
       '<h2>PPDT and TAT pictures</h2>' +
       '<div class="card"><p class="small muted" style="margin-top:0">Pictures you upload join both tests, alongside the ' + (S.ppdt || []).length + ' built in. A wrong picture can be taken out from the PPDT review screen, and brought back from the Bin.</p>' +
-      '<div class="row"><button class="btn primary" id="addTatPics">Upload pictures…</button>' +
+      '<div class="row"><button class="btn primary" id="addTatPics">Upload for both…</button>' +
+      '<button class="btn" id="addPicsTat">Upload for TAT only…</button>' +
+      '<button class="btn" id="addPicsPpdt">Upload for PPDT only…</button>' +
       '<span class="chip">' + mine + ' uploaded</span>' +
-      (mine ? '<button class="btn sm ghost" id="clearPics">Remove uploaded</button>' : '') + '</div><div class="note import-out" id="importOut-pics" hidden></div></div>' +
-      importCard('wat', 'WAT words', 'A column headed <b>Word</b> or <b>WAT</b>. Other columns are ignored.', sets('wat') + ' added') +
+      (mine ? '<button class="btn sm ghost" id="clearPics">Remove uploaded</button>' : '') + '</div><div class="note import-out" id="importOut-pics" hidden></div>' +
+      '<p class="small muted">You can also add pictures from inside the TAT and PPDT screens; those make a set of their own.</p></div>' +
+      '<h2>How to turn a PDF list into Excel</h2>' +
+      '<div class="card pdf-guide"><ol class="small">' +
+      '<li><b>Easiest, no Excel needed:</b> open the PDF, select the list of words (or situations, or topics) and copy it. Paste it into Notepad (PC) or any notes app, ' +
+      'one item per line, and save it as a <b>.txt</b> file. Import that file below — the app takes .txt files too.</li>' +
+      '<li><b>With Microsoft Word (PC):</b> in Word choose File → Open and pick the PDF; Word turns it into text. Copy the list and paste it into Excel, column A.</li>' +
+      '<li><b>With Excel 365 (PC):</b> Data → Get Data → From File → From PDF, pick the table, and Load.</li>' +
+      '<li><b>On a phone:</b> open the PDF, long-press and copy the list, paste it into the free WPS Office or Microsoft Excel app (column A), and save as .xlsx.</li>' +
+      '<li>Put a heading in the first cell: <b>Word</b> for WAT, <b>Situation</b> for SRT, <b>Topic</b> for lecture topics. Remove page numbers and blank lines, then save as <b>.xlsx</b>.</li>' +
+      '<li>Import it below (or from the WAT screen). Each file becomes a separate set marked <b>mine</b>; WAT words get their meanings automatically.</li>' +
+      '</ol></div>' +
+      importCard('wat', 'WAT words', 'A column headed <b>Word</b> or <b>WAT</b>, or a .txt file with one word per line. Other columns are ignored.', sets('wat') + ' added') +
       importCard('srt', 'SRT situations', 'A column headed <b>Situation</b>, <b>SRT</b> or <b>Question</b>.', sets('srt') + ' added') +
       importCard('lect', 'Lecture topics', 'A column headed <b>Topic</b>, and <b>Category</b> if you have one. Repeats are found even when worded a little differently.', (S.config.lectOwn || []).length + ' added') +
       masterCardHtml()
@@ -5072,6 +6397,8 @@
         renderAdd();
       });
     });
+    document.getElementById('addPicsTat').addEventListener('click', function () { uploadPicturesFor('tat'); });
+    document.getElementById('addPicsPpdt').addEventListener('click', function () { uploadPicturesFor('ppdt'); });
     var clearPics = document.getElementById('clearPics');
     if (clearPics) {
       clearPics.addEventListener('click', function () {
@@ -5117,13 +6444,22 @@
     var lect = (S.config.lectOwn || []).map(function (o) {
       return { id: String(o.id), topic: String(o.topic || '').trim().slice(0, 200), category: String(o.category || '').slice(0, 60) };
     }).filter(function (o) { return o.topic; }).slice(0, 500);
-    return { format: 1, wat: pick('wat'), srt: pick('srt'), lect: lect };
+    var bulletin = (S.config.masterBulletin || []).map(function (b) {
+      return { text: String(b.text || '').slice(0, 280), at: String(b.at || '').slice(0, 10) };
+    }).filter(function (b) { return b.text; }).slice(0, 20);
+    var d = S.config.masterDonate || {};
+    var donate = { qr: /^data:image\//.test(d.qr || '') ? d.qr : '', upi: String(d.upi || '').slice(0, 80), note: String(d.note || '').slice(0, 160) };
+    return { format: 1, wat: pick('wat'), srt: pick('srt'), lect: lect, bulletin: bulletin, donate: donate, inboxRepo: inboxRepo() };
   }
 
   function masterCardHtml() {
     if (onPhone() || !window.api.contentPublish || !S.isMaster) return '';
     var pk = masterPack();
-    var has = !!(S.config.masterToken);
+    if (S.ownerSt === undefined) {
+      S.ownerSt = null;
+      window.api.ownerStatus().then(function (st) { S.ownerSt = st || {}; if (S.view === 'add') renderAdd(); });
+    }
+    var has = S.ownerSt ? S.ownerSt.hasMaster !== false : !!S.config.masterToken;
     var last = S.config.masterPublished;
     return '<h2>Master copy: send to every phone</h2>' +
       '<div class="card"><p class="small muted" style="margin-top:0">Your own WAT and SRT sets (the ones marked <b>mine</b>) are published from this PC. ' +
@@ -5146,19 +6482,20 @@
     save.addEventListener('click', function () {
       var v = document.getElementById('masterTok').value.trim();
       if (!/^(github_pat_|ghp_)[A-Za-z0-9_]{20,}$/.test(v)) { say('That does not look like a GitHub key. It starts with github_pat_ and has no spaces.'); return; }
-      S.config.masterToken = v;
-      window.api.setConfig({ masterToken: v }).then(function () { toast('GitHub key saved on this PC.'); renderAdd(); });
+      window.api.ownerSetSecret('masterToken', v).then(function (r) {
+        if (r && r.ok) { S.ownerSt = r; toast('GitHub key saved on this PC.'); } else say(r && r.error === 'locked' ? 'Your keys are locked: unlock them on the Owner desk (☰ menu) first.' : 'Could not save the key.');
+        renderAdd();
+      });
     });
     var clr = document.getElementById('masterTokClear');
     if (clr) clr.addEventListener('click', function () {
-      S.config.masterToken = '';
-      window.api.setConfig({ masterToken: '' }).then(function () { renderAdd(); });
+      window.api.ownerSetSecret('masterToken', '').then(function (r) { if (r && r.ok) S.ownerSt = r; renderAdd(); });
     });
     var pub = document.getElementById('masterPublish');
     pub.addEventListener('click', function () {
       if (!S.config.onlineEnabled) { say('Turn on Online lookup in Settings first.'); return; }
       var pk = masterPack();
-      if (!pk.wat.length && !pk.srt.length) { say('There is nothing to send yet. Import WAT words or SRT situations above first.'); return; }
+      if (!pk.wat.length && !pk.srt.length && !pk.bulletin.length && !pk.donate.qr) { say('There is nothing to send yet. Import WAT words or SRT situations above, or write a notice on the Owner desk.'); return; }
       pub.disabled = true;
       pub.textContent = 'Publishing…';
       window.api.contentPublish(pk).then(function (r) {
@@ -5167,6 +6504,7 @@
         if (!r || !r.ok) {
           say(r && r.error === 'bad-token' ? 'GitHub refused the key. Make a new one with Contents: Read and write on SSB-Prep-Trainer, and save it again.'
             : r && r.error === 'no-token' ? 'Save the GitHub key first.'
+            : r && r.error === 'locked' ? 'Your keys are locked: unlock them on the Owner desk (☰ menu) first.'
             : r && r.error === 'offline' ? 'Turn on Online lookup in Settings first.'
             : 'Could not publish: ' + ((r && (r.detail || r.error)) || 'unknown') + '.');
           return;
@@ -5811,6 +7149,7 @@
         '<div class="ctl">' +
         '<button class="btn sm' + (S.config.theme !== 'alpine' && (S.config.palette || 'navy') === 'navy' ? ' primary' : '') + '" id="themeMist">Navy and gold</button>' +
         '<button class="btn sm' + (S.config.theme !== 'alpine' && S.config.palette === 'crimson' ? ' primary' : '') + '" id="themeCrimson">Crimson</button>' +
+          '<button class="btn sm' + (S.config.theme !== 'alpine' && S.config.palette === 'military' ? ' primary' : '') + '" id="themeMilitary">Military</button>' +
         '<button class="btn sm' + (S.config.theme !== 'alpine' && S.config.palette === 'green' ? ' primary' : '') + '" id="themeGreen">Green</button>' +
         '<button class="btn sm' + (S.config.theme === 'alpine' ? ' primary' : '') + '" id="themeAlpine">Light</button>' +
         '</div></div>' +
@@ -5858,16 +7197,21 @@
         '<h2>TAT timings</h2>' +
         '<div class="card">' +
         numField('Seconds to view each slide', 'Standard is 30 seconds.', 'tatViewSec', 5, 120, 'sec') +
-        numField('Seconds to form your idea', 'No picture on screen. Standard is 30 seconds.', 'tatThinkSec', 5, 120, 'sec') +
         numField('Seconds to write each story', 'Standard is 4 minutes (240 seconds).', 'tatWriteSec', 30, 900, 'sec') +
         '</div>' +
 
         '<h2>PPDT</h2>' +
         '<div class="card">' +
         numField('Seconds to look', 'The hazy picture is shown this long. Standard is 30 seconds.', 'ppdtViewSec', 5, 120, 'sec') +
-        numField('Seconds to think', 'Note the characters before writing.', 'ppdtThinkSec', 0, 120, 'sec') +
         numField('Seconds to write', 'Standard is 4 minutes (240 seconds).', 'ppdtWriteSec', 30, 600, 'sec') +
         numField('Blur', 'How hazy the picture looks; 0 is a clear picture.', 'ppdtBlur', 0, 80, '%') +
+        '</div>' +
+
+        '<h2>Lecturette timings</h2>' +
+        '<div class="card">' +
+        numField('Intro seconds', 'Standard is 30 seconds.', 'lectIntroSec', 10, 300, 'sec') +
+        numField('Body seconds', 'Standard is 2 minutes (120 seconds).', 'lectBodySec', 30, 600, 'sec') +
+        numField('Conclusion seconds', 'Standard is 30 seconds.', 'lectEndSec', 10, 300, 'sec') +
         '</div>' +
 
         '<h2>Add your own practice set</h2>' +
@@ -5931,6 +7275,7 @@
     var tMist = document.getElementById('themeMist');
     if (tMist) tMist.addEventListener('click', function () { setTheme('mist', 'navy'); });
     document.getElementById('themeCrimson').addEventListener('click', function () { setTheme('mist', 'crimson'); });
+    document.getElementById('themeMilitary').addEventListener('click', function () { setTheme('mist', 'military'); });
     document.getElementById('themeGreen').addEventListener('click', function () { setTheme('mist', 'green'); });
     var tAlpine = document.getElementById('themeAlpine');
     if (tAlpine) tAlpine.addEventListener('click', function () { setTheme('alpine'); });
@@ -7484,8 +8829,11 @@
     importSheet: function (b64, name) {
       var bytes = Uint8Array.from(atob(b64), function (c) { return c.charCodeAt(0); });
       var keep = JSON.stringify(S.config.custom || {});
+      var had = {};
+      ((S.config.custom || {}).srt || []).forEach(function (s) { had[s.id] = 1; });
       return importFile(new File([bytes], name)).then(function () {
-        var got = (S.config.custom.srt || []).filter(function (s) { return String(s.id).indexOf('excel-') === 0; })[0];
+        // Earlier sheets are kept now, so the one this import made is the new id.
+        var got = (S.config.custom.srt || []).filter(function (s) { return String(s.id).indexOf('excel-') === 0 && !had[s.id]; })[0];
         S.config.custom = JSON.parse(keep);
         return window.api.setConfig({ custom: S.config.custom }).then(function () { return { items: got ? got.items : [] }; });
       });
@@ -7532,7 +8880,7 @@
     // guide row per section; the first-time invitation is on the dashboard.
     tutorialInfo: function () {
       goto('home');
-      var firstRow = appEl.querySelector('.dash-row');
+      var firstRow = appEl.querySelector('.grid-tile');
       var invite = !!document.getElementById('tourInvite') && !!document.getElementById('tourInviteStart') && !!document.getElementById('tourInviteLater');
       goto('tutorial');
       var thumb = appEl.querySelector('.tut-thumb');
@@ -7735,9 +9083,36 @@
         srtItems: s[0] ? s[0].items.length : 0,
         tatScenes: t[0] ? t[0].items.length : 0,
         homeTiles: document.querySelectorAll('[data-tile]').length,
-        tileCount: TILES.length,
+        tileCount: homeTiles().length,
         navLinks: 1,
         configKeys: Object.keys(S.config).length
+      };
+    },
+    // 1.0.27: meanings, attempted words, no think step, the PDF writer, the menu views.
+    newFeatures: function () {
+      var pdf = jpegPagesToPdf([encodePage(pdfPage('Smoke', 'one page').canvas)]);
+      var head = String.fromCharCode.apply(null, pdf.subarray(0, 8));
+      var views = ['suggest', 'donate', 'owner'].map(function (v) {
+        S.view = v;
+        render();
+        return !!document.querySelector('h1') && document.querySelector('h1').textContent;
+      });
+      S.view = 'home';
+      render();
+      return {
+        meanings: Object.keys(S.meanings || {}).length,
+        courage: meaningOf('courage'),
+        watDone: Object.keys(watDone()).length,
+        ppdtPhases: ppdtPhases().map(function (p) { return p.id; }),
+        pdfHead: head,
+        pdfEnd: String.fromCharCode.apply(null, pdf.subarray(pdf.length - 6)),
+        views: views,
+        military: (function () {
+          document.documentElement.setAttribute('data-palette', 'military');
+          var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+          applyTheme();
+          return bg;
+        })()
       };
     },
     clickHomeTile: function (t) {
@@ -7791,7 +9166,12 @@
         topLinks: document.querySelectorAll('.topnav [data-goto]').length,
         bg: root.getPropertyValue('--bg').trim(),
         auto: !!S.dashAuto,
-        rows: document.querySelectorAll('.dash-row').length,
+        rows: document.querySelectorAll('.grid-tile').length,
+        grid: !!document.querySelector('.dash-grid'),
+        icons: document.querySelectorAll('.grid-tile .ico svg').length,
+        menuItems: document.querySelectorAll('#drawer [data-menu]').length,
+        menuButton: !!document.getElementById('menuBtn'),
+        suggestBox: !!document.getElementById('suggestBox'),
         ring: !!document.querySelector('.dash-ring'),
         wheel: !!document.querySelector('.dash-wheel'),
         moved: tiles.some(function (t) { var tr = getComputedStyle(t).transform; return tr && tr !== 'none'; }),
@@ -8281,8 +9661,9 @@
         stopTick();
         window.api.keepAwake(false);
       }
+      // No session when the set had nothing left to run (every word attempted).
       function words() {
-        return S.session.items.map(function (it) { return it.prompt; });
+        return S.session && S.session.items ? S.session.items.map(function (it) { return it.prompt; }) : [];
       }
       S.config.shuffleWAT = false;
       start('wat', i || 0);
@@ -8412,7 +9793,7 @@
     applyTheme();
     window.api.setConfig({ theme: name, palette: S.config.palette }).then(function () {
       render();
-      toast(name === 'alpine' ? 'Light theme applied' : (palette === 'crimson' ? 'Crimson' : palette === 'green' ? 'Green' : 'Navy and gold') + ' theme applied');
+      toast(name === 'alpine' ? 'Light theme applied' : (palette === 'crimson' ? 'Crimson' : palette === 'green' ? 'Green' : palette === 'military' ? 'Military' : 'Navy and gold') + ' theme applied');
     });
   }
 
@@ -8430,14 +9811,34 @@
     if (tail && foot) tail.textContent = foot;
   }
 
-  var BOOT_AT = Date.now();
+  var BOOT_AT = window.__bootAt || Date.now();
+
+  // While the opening sheet is up: build the offline dictionary index, decode
+  // the Home pictures and the first PPDT pictures, and warm the word meanings,
+  // so the first taps afterwards are instant. All best effort and silent.
+  // Not the dictionary on the phone: there it is read and sorted on the page's
+  // own thread (19 MB), which froze every launch; the first lookup loads it.
+  function warmUp() {
+    try {
+      if (window.api.dictGet && !onPhone()) window.api.dictGet('courage').catch(function () {});
+      (S.ppdt || []).slice(0, 4).forEach(function (p) {
+        var img = new Image();
+        img.decoding = 'async';
+        img.src = fileUrl(p.file);
+      });
+      if (window.api.connectors) window.api.connectors().then(function (c) { S.connectorsWarm = c; }, function () {});
+    } catch (_) { /* never block opening */ }
+  }
 
   function bootDone() {
     var el = document.getElementById('bootScreen');
-    bootProgress(100, 'Ready', 'Opening the dashboard');
+    bootProgress(100, 'Ready', 'Opening Home');
     if (!el) return;
-    // On the phone the opening sheet stays at least 3 seconds from launch, so its credit line can be read.
-    var wait = onPhone() && !window.__noStateGate ? Math.max(0, 3000 - (Date.now() - BOOT_AT)) : 0;
+    // The opening sheet (with its weapon scene) stays at least five seconds from
+    // launch; the heavy things are warmed up meanwhile (see warmUp). The test run skips the wait.
+    var testRun = window.__noStateGate || /[?&]smoke=1/.test(location.search);
+    var wait = testRun ? 0 : Math.max(0, 5000 - (Date.now() - BOOT_AT));
+    warmUp();
     setTimeout(function () {
       el.classList.add('done');
       el.setAttribute('aria-hidden', 'true');
@@ -8459,6 +9860,7 @@
       ['Reading the TAT library', function () { return window.api.tatLibrary(); }, 'library'],
       ['Loading lecturettes', function () { return window.api.lecturesList(); }, 'lectures'],
       ['Opening WAT hints', function () { return window.api.watHints(); }, 'hints'],
+      ['Opening WAT meanings', function () { return window.api.watMeanings ? window.api.watMeanings() : {}; }, 'meanings'],
       ['Reading the classic set', function () { return window.api.tatClassic(); }, 'classic'],
       ['Reading the PPDT pictures', function () { return window.api.ppdtList ? window.api.ppdtList() : []; }, 'ppdt'],
       ['Checking removed pictures', function () { return window.api.tatBin(); }, 'bin'],
@@ -8493,16 +9895,21 @@
         S.lectures = lectWithWritten(S.lecturesBase);
         S.ppdt = res.ppdt || [];
         S.hints = res.hints || {};
+        S.meanings = res.meanings || {};
         S.tatClassic = res.classic || [];
         S.tatBin = res.bin || [];
         S.tatGoneItems = res.gone || [];
         S.tatGone = S.tatGoneItems.length;
         S.isMaster = res.master === true;
-        bootProgress(96, 'Drawing the dashboard');
+        bootProgress(96, 'Drawing Home');
         render();
         bootDone();
         // Headlines for the sixth WAT example. Off the clock and never fatal.
         loadNewsIndex(false);
+        // Meanings for any WAT word that has none yet (custom, shared, uploaded sets).
+        setTimeout(scanMeanings, 4000);
+        // New notices and the donation QR from the owner, at most every six hours.
+        setTimeout(autoRefreshContent, 2500);
         // Honest online/offline indicator. Non-blocking and cached; a failed
         // probe just shows "offline" and never stops anything working.
         refreshNet(true);
@@ -8535,7 +9942,16 @@
   // app. A screen returns to the dashboard; a running test asks before it is
   // thrown away; only the dashboard lets the press leave the app.
   window.__ssbBack = function () {
-    // The phone's Back button closes the tutorial video, then the guided tour (like Skip).
+    // The phone's Back button closes the notices window or the ☰ menu first.
+    if (window.SSB_NOTICES && window.SSB_NOTICES.close()) return true;
+    var drawer = document.getElementById('drawer');
+    if (drawer && !drawer.hidden) {
+      drawer.hidden = true;
+      var dback = document.getElementById('drawerBack');
+      if (dback) dback.hidden = true;
+      return true;
+    }
+    // Then the tutorial video, then the guided tour (like Skip).
     if (tutPlayerClose) {
       tutPlayerClose();
       return true;

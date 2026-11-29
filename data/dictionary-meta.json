@@ -1,0 +1,10 @@
+{
+  "source": "WordNet 3.1 (Princeton University) + AFINN-165",
+  "license": "WordNet licence (permissive, see NOTICE) / AFINN ODbL",
+  "generated": "2026-11-29",
+  "words": 123913,
+  "withDefinitions": 122911,
+  "positive": 1174,
+  "negative": 2200,
+  "sensesPerWordCap": 6
+}

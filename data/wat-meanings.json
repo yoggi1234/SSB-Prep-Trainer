@@ -1,0 +1,4922 @@
+{
+  "version": 1,
+  "note": "Simple English and Hindi meaning for every built-in WAT word. Written by hand-review standard; keys are lower case.",
+  "words": {
+    "abide": {
+      "en": "to accept or obey a rule",
+      "hi": "पालन करना, मानना"
+    },
+    "ability": {
+      "en": "skill or power to do something",
+      "hi": "योग्यता, क्षमता"
+    },
+    "able": {
+      "en": "having the power or skill",
+      "hi": "सक्षम, योग्य, समर्थ"
+    },
+    "above": {
+      "en": "higher than, over",
+      "hi": "ऊपर, से ऊपर"
+    },
+    "abroad": {
+      "en": "in or to a foreign country",
+      "hi": "विदेश, विदेश में"
+    },
+    "absent": {
+      "en": "not present",
+      "hi": "अनुपस्थित, ग़ैरहाज़िर"
+    },
+    "abstain": {
+      "en": "to keep away from doing something",
+      "hi": "परहेज़ करना, दूर रहना"
+    },
+    "abundant": {
+      "en": "plentiful, more than enough",
+      "hi": "भरपूर, प्रचुर"
+    },
+    "accept": {
+      "en": "to agree to take or receive",
+      "hi": "स्वीकार करना, मानना"
+    },
+    "accident": {
+      "en": "an unexpected event causing damage",
+      "hi": "दुर्घटना, हादसा"
+    },
+    "acclimate": {
+      "en": "to adjust to a new place or climate",
+      "hi": "अनुकूल होना, ढलना"
+    },
+    "accommodate": {
+      "en": "to make room for or adjust to",
+      "hi": "जगह देना, ठहराना, तालमेल बिठाना"
+    },
+    "accommodation": {
+      "en": "a place to stay; adjusting to others",
+      "hi": "आवास, रहने की जगह, समायोजन"
+    },
+    "accomplish": {
+      "en": "to complete successfully, achieve",
+      "hi": "पूरा करना, हासिल करना"
+    },
+    "accuse": {
+      "en": "to blame someone for doing wrong",
+      "hi": "आरोप लगाना, इल्ज़ाम लगाना"
+    },
+    "achieve": {
+      "en": "to reach a goal by effort",
+      "hi": "हासिल करना, प्राप्त करना"
+    },
+    "achievement": {
+      "en": "something done successfully",
+      "hi": "उपलब्धि, सफलता"
+    },
+    "action": {
+      "en": "doing something; also fighting in battle",
+      "hi": "कार्य, कार्रवाई"
+    },
+    "active": {
+      "en": "energetic, busy doing things",
+      "hi": "सक्रिय, फुर्तीला, चुस्त"
+    },
+    "actor": {
+      "en": "a person who acts in films or plays",
+      "hi": "अभिनेता, कलाकार"
+    },
+    "acute": {
+      "en": "severe, sharp, intense",
+      "hi": "तीव्र, गंभीर, तेज़"
+    },
+    "adaptability": {
+      "en": "ability to adjust to new conditions",
+      "hi": "अनुकूलन क्षमता, लचीलापन"
+    },
+    "adhere": {
+      "en": "to stick to; follow firmly",
+      "hi": "पालन करना, डटे रहना, चिपकना"
+    },
+    "adjustment": {
+      "en": "a small change to fit or suit",
+      "hi": "समायोजन, तालमेल"
+    },
+    "administration": {
+      "en": "management of affairs; the government",
+      "hi": "प्रशासन, प्रबंधन"
+    },
+    "admire": {
+      "en": "to respect and like someone greatly",
+      "hi": "प्रशंसा करना, सराहना"
+    },
+    "adopt": {
+      "en": "to take up as one's own",
+      "hi": "अपनाना, गोद लेना"
+    },
+    "adults": {
+      "en": "grown-up people",
+      "hi": "वयस्क, बड़े लोग"
+    },
+    "advance": {
+      "en": "to move forward",
+      "hi": "आगे बढ़ना, प्रगति"
+    },
+    "advantage": {
+      "en": "something that helps you; a benefit",
+      "hi": "लाभ, फ़ायदा"
+    },
+    "adventure": {
+      "en": "an exciting and risky experience",
+      "hi": "साहसिक कार्य, रोमांच"
+    },
+    "adventurous": {
+      "en": "liking new and exciting experiences",
+      "hi": "साहसी, जोखिम लेने वाला"
+    },
+    "advertisement": {
+      "en": "a notice that promotes a product or job",
+      "hi": "विज्ञापन, इश्तिहार"
+    },
+    "advice": {
+      "en": "a suggestion on what to do",
+      "hi": "सलाह, परामर्श"
+    },
+    "aeroplane": {
+      "en": "a powered flying machine with wings",
+      "hi": "हवाई जहाज़, विमान"
+    },
+    "affection": {
+      "en": "fondness, warm love",
+      "hi": "स्नेह, प्यार, ममता"
+    },
+    "affluent": {
+      "en": "rich, wealthy",
+      "hi": "धनी, समृद्ध, अमीर"
+    },
+    "afraid": {
+      "en": "scared, frightened",
+      "hi": "डरा हुआ, भयभीत"
+    },
+    "again": {
+      "en": "once more",
+      "hi": "फिर से, दोबारा"
+    },
+    "against": {
+      "en": "opposed to; touching or leaning on",
+      "hi": "विरुद्ध, ख़िलाफ़"
+    },
+    "aggregate": {
+      "en": "total; the sum of all parts",
+      "hi": "कुल, योग"
+    },
+    "aggression": {
+      "en": "angry or violent behaviour; attack",
+      "hi": "आक्रामकता, हमला"
+    },
+    "aggressive": {
+      "en": "ready to attack or argue; forceful",
+      "hi": "आक्रामक, उग्र"
+    },
+    "agree": {
+      "en": "to have the same opinion",
+      "hi": "सहमत होना, मानना"
+    },
+    "ahead": {
+      "en": "in front; forward",
+      "hi": "आगे, आगे की ओर"
+    },
+    "aim": {
+      "en": "a goal you want to reach",
+      "hi": "लक्ष्य, उद्देश्य, निशाना"
+    },
+    "air force": {
+      "en": "the military branch that fights in the air",
+      "hi": "वायु सेना"
+    },
+    "alarm": {
+      "en": "a warning signal; sudden fear",
+      "hi": "चेतावनी, ख़तरे की घंटी, घबराहट"
+    },
+    "alcohol": {
+      "en": "intoxicating drink like beer or wine",
+      "hi": "शराब, मदिरा"
+    },
+    "alert": {
+      "en": "watchful and quick to notice",
+      "hi": "सतर्क, चौकन्ना, सावधान"
+    },
+    "all": {
+      "en": "every one; the whole amount",
+      "hi": "सब, सभी, पूरा"
+    },
+    "allow": {
+      "en": "to let something happen",
+      "hi": "अनुमति देना, इजाज़त देना"
+    },
+    "almighty": {
+      "en": "having all power; God",
+      "hi": "सर्वशक्तिमान, ईश्वर"
+    },
+    "alone": {
+      "en": "by yourself, without others",
+      "hi": "अकेला, एकाकी"
+    },
+    "aloof": {
+      "en": "distant and unfriendly",
+      "hi": "अलग-थलग, उदासीन"
+    },
+    "always": {
+      "en": "at all times, forever",
+      "hi": "हमेशा, सदा"
+    },
+    "ambassador": {
+      "en": "an official who represents a country abroad",
+      "hi": "राजदूत"
+    },
+    "ambiguous": {
+      "en": "unclear; having more than one meaning",
+      "hi": "अस्पष्ट, दो अर्थ वाला"
+    },
+    "ambition": {
+      "en": "a strong wish to achieve something",
+      "hi": "महत्वाकांक्षा, लक्ष्य"
+    },
+    "ambulance": {
+      "en": "a vehicle for sick or injured people",
+      "hi": "एंबुलेंस, रोगी वाहन"
+    },
+    "ambush": {
+      "en": "a surprise attack from hiding",
+      "hi": "घात, घात लगाकर हमला"
+    },
+    "america": {
+      "en": "the USA, a country in North America",
+      "hi": "अमेरिका"
+    },
+    "ample": {
+      "en": "enough or more than enough",
+      "hi": "पर्याप्त, भरपूर"
+    },
+    "anger": {
+      "en": "a strong feeling of displeasure; rage",
+      "hi": "गुस्सा, क्रोध"
+    },
+    "angry": {
+      "en": "full of anger, annoyed",
+      "hi": "गुस्से में, नाराज़, क्रोधित"
+    },
+    "animals": {
+      "en": "living creatures other than humans",
+      "hi": "जानवर, पशु"
+    },
+    "anime": {
+      "en": "Japanese-style animated cartoons",
+      "hi": "जापानी कार्टून, एनीमे"
+    },
+    "annoy": {
+      "en": "to irritate or bother",
+      "hi": "परेशान करना, चिढ़ाना"
+    },
+    "ant": {
+      "en": "a small hard-working insect",
+      "hi": "चींटी"
+    },
+    "anxious": {
+      "en": "worried and nervous",
+      "hi": "चिंतित, बेचैन"
+    },
+    "apathy": {
+      "en": "lack of interest or concern",
+      "hi": "उदासीनता, बेरुखी"
+    },
+    "apology": {
+      "en": "saying sorry for a fault",
+      "hi": "माफ़ी, क्षमा याचना"
+    },
+    "appeal": {
+      "en": "a serious request; also to attract",
+      "hi": "निवेदन, अपील, आकर्षण"
+    },
+    "apply": {
+      "en": "to request formally; to put to use",
+      "hi": "आवेदन करना, लागू करना"
+    },
+    "appoint": {
+      "en": "to choose someone for a job",
+      "hi": "नियुक्त करना"
+    },
+    "appreciate": {
+      "en": "to recognise the value of something",
+      "hi": "सराहना करना, कद्र करना"
+    },
+    "appreciation": {
+      "en": "praise; recognising worth",
+      "hi": "प्रशंसा, सराहना, क़द्र"
+    },
+    "approach": {
+      "en": "to come near; a way of handling",
+      "hi": "पास आना, तरीक़ा, दृष्टिकोण"
+    },
+    "architect": {
+      "en": "a person who designs buildings",
+      "hi": "वास्तुकार, भवन निर्माता"
+    },
+    "area": {
+      "en": "a region or space",
+      "hi": "क्षेत्र, इलाका"
+    },
+    "argue": {
+      "en": "to give reasons; to quarrel",
+      "hi": "बहस करना, तर्क करना"
+    },
+    "argument": {
+      "en": "a disagreement; reasons given for a view",
+      "hi": "बहस, तर्क"
+    },
+    "army": {
+      "en": "the military force that fights on land",
+      "hi": "सेना, थल सेना, फ़ौज"
+    },
+    "arrange": {
+      "en": "to put in order; to plan",
+      "hi": "व्यवस्थित करना, इंतज़ाम करना"
+    },
+    "arrangement": {
+      "en": "a plan or orderly setting of things",
+      "hi": "व्यवस्था, इंतज़ाम, प्रबंध"
+    },
+    "arrest": {
+      "en": "to seize by law; to stop",
+      "hi": "गिरफ़्तार करना, रोकना"
+    },
+    "art": {
+      "en": "painting, music and other creative work",
+      "hi": "कला"
+    },
+    "aspiration": {
+      "en": "a strong hope or ambition",
+      "hi": "आकांक्षा, महत्वाकांक्षा"
+    },
+    "assist": {
+      "en": "to help",
+      "hi": "सहायता करना, मदद करना"
+    },
+    "assume": {
+      "en": "to suppose; to take on a duty",
+      "hi": "मान लेना, ग्रहण करना"
+    },
+    "astrology": {
+      "en": "study of stars to predict fate",
+      "hi": "ज्योतिष, ज्योतिष शास्त्र"
+    },
+    "athlete": {
+      "en": "a person who is good at sports",
+      "hi": "खिलाड़ी, धावक"
+    },
+    "atom": {
+      "en": "the smallest unit of matter",
+      "hi": "परमाणु"
+    },
+    "attack": {
+      "en": "to use force against; an assault",
+      "hi": "हमला, आक्रमण"
+    },
+    "attempt": {
+      "en": "an effort to do something",
+      "hi": "प्रयास, कोशिश"
+    },
+    "attention": {
+      "en": "careful notice; concentration",
+      "hi": "ध्यान, सावधान"
+    },
+    "attitude": {
+      "en": "the way you think and behave",
+      "hi": "रवैया, दृष्टिकोण, नज़रिया"
+    },
+    "attract": {
+      "en": "to pull or draw interest towards",
+      "hi": "आकर्षित करना, खींचना"
+    },
+    "avenge": {
+      "en": "to punish someone for a wrong done",
+      "hi": "बदला लेना, प्रतिशोध लेना"
+    },
+    "average": {
+      "en": "normal, ordinary; the mean value",
+      "hi": "औसत, सामान्य"
+    },
+    "avid": {
+      "en": "very keen, eager",
+      "hi": "उत्सुक, शौक़ीन"
+    },
+    "avoid": {
+      "en": "to keep away from",
+      "hi": "बचना, टालना"
+    },
+    "award": {
+      "en": "a prize given for good work",
+      "hi": "पुरस्कार, इनाम"
+    },
+    "awesome": {
+      "en": "amazing, wonderful",
+      "hi": "शानदार, अद्भुत, ज़बरदस्त"
+    },
+    "baby": {
+      "en": "a very young child",
+      "hi": "शिशु, बच्चा"
+    },
+    "background": {
+      "en": "past experience; the area behind",
+      "hi": "पृष्ठभूमि"
+    },
+    "backward": {
+      "en": "towards the back; less developed",
+      "hi": "पिछड़ा, पीछे की ओर"
+    },
+    "bad": {
+      "en": "not good; harmful",
+      "hi": "बुरा, ख़राब"
+    },
+    "band": {
+      "en": "a group of musicians; a strip",
+      "hi": "दल, बैंड, पट्टी"
+    },
+    "bank": {
+      "en": "a place that keeps money; also river edge",
+      "hi": "बैंक, नदी का किनारा"
+    },
+    "barrack": {
+      "en": "a building where soldiers live",
+      "hi": "बैरक, सैनिक आवास"
+    },
+    "basic": {
+      "en": "simple, essential",
+      "hi": "मूल, बुनियादी"
+    },
+    "bat": {
+      "en": "a flying mammal; a wooden club",
+      "hi": "चमगादड़, बल्ला"
+    },
+    "batch": {
+      "en": "a group handled or trained together",
+      "hi": "समूह, बैच, जत्था"
+    },
+    "batches": {
+      "en": "groups handled or trained together",
+      "hi": "बैच, समूह, जत्थे"
+    },
+    "bathe": {
+      "en": "to wash the body",
+      "hi": "नहाना, स्नान करना"
+    },
+    "battle": {
+      "en": "a fight between armed groups",
+      "hi": "युद्ध, लड़ाई, जंग"
+    },
+    "battlefield": {
+      "en": "the place where a battle is fought",
+      "hi": "युद्धभूमि, रणभूमि, मैदान-ए-जंग"
+    },
+    "beat": {
+      "en": "to hit, or to win against",
+      "hi": "पीटना, हराना"
+    },
+    "beautiful": {
+      "en": "very pleasing to look at",
+      "hi": "सुंदर, ख़ूबसूरत"
+    },
+    "beauty": {
+      "en": "attractiveness, loveliness",
+      "hi": "सुंदरता, ख़ूबसूरती"
+    },
+    "beggar": {
+      "en": "a person who lives by begging",
+      "hi": "भिखारी"
+    },
+    "begin": {
+      "en": "to start",
+      "hi": "शुरू करना, आरंभ करना"
+    },
+    "behave": {
+      "en": "to act in a certain way",
+      "hi": "व्यवहार करना, बर्ताव करना"
+    },
+    "behaviour": {
+      "en": "the way a person acts",
+      "hi": "व्यवहार, बर्ताव, आचरण"
+    },
+    "best": {
+      "en": "better than all others",
+      "hi": "सबसे अच्छा, सर्वश्रेष्ठ"
+    },
+    "bias": {
+      "en": "unfair preference for one side",
+      "hi": "पक्षपात, पूर्वाग्रह"
+    },
+    "big": {
+      "en": "large in size",
+      "hi": "बड़ा, विशाल"
+    },
+    "bitter": {
+      "en": "sharp unpleasant taste; also resentful",
+      "hi": "कड़वा, कटु"
+    },
+    "black": {
+      "en": "the darkest colour",
+      "hi": "काला"
+    },
+    "blind": {
+      "en": "unable to see",
+      "hi": "अंधा, नेत्रहीन"
+    },
+    "blood": {
+      "en": "the red liquid flowing in the body",
+      "hi": "ख़ून, रक्त"
+    },
+    "blow": {
+      "en": "a hard hit; also to push out air",
+      "hi": "प्रहार, चोट, फूँकना"
+    },
+    "bluff": {
+      "en": "to pretend to be strong to fool others",
+      "hi": "झांसा देना, धोखा, दिखावा"
+    },
+    "blunder": {
+      "en": "a careless mistake",
+      "hi": "भारी भूल, बड़ी गलती"
+    },
+    "blunt": {
+      "en": "not sharp; plain and direct",
+      "hi": "भोथरा, कुंद, स्पष्टवादी"
+    },
+    "board": {
+      "en": "a panel that decides; also a flat plank",
+      "hi": "मंडल, बोर्ड, तख़्ता"
+    },
+    "boast": {
+      "en": "to talk proudly about yourself",
+      "hi": "डींग मारना, शेखी बघारना"
+    },
+    "bold": {
+      "en": "brave and confident",
+      "hi": "साहसी, निडर"
+    },
+    "bomb": {
+      "en": "a device that explodes",
+      "hi": "बम, विस्फोटक"
+    },
+    "book": {
+      "en": "a written or printed work; to reserve",
+      "hi": "किताब, पुस्तक, बुक करना"
+    },
+    "books": {
+      "en": "printed or written works you read",
+      "hi": "किताबें, पुस्तकें"
+    },
+    "border": {
+      "en": "the line between two countries",
+      "hi": "सीमा, सरहद"
+    },
+    "borrow": {
+      "en": "to take something and return it later",
+      "hi": "उधार लेना"
+    },
+    "bow": {
+      "en": "to bend in respect; a weapon for arrows",
+      "hi": "झुकना, धनुष"
+    },
+    "boy": {
+      "en": "a male child or young man",
+      "hi": "लड़का, बालक"
+    },
+    "boyfriend": {
+      "en": "a male friend or partner",
+      "hi": "प्रेमी, दोस्त"
+    },
+    "boys": {
+      "en": "male children or young men",
+      "hi": "लड़के"
+    },
+    "brave": {
+      "en": "fearless, courageous",
+      "hi": "बहादुर, वीर, साहसी"
+    },
+    "bravery": {
+      "en": "courage, fearlessness",
+      "hi": "बहादुरी, वीरता"
+    },
+    "break": {
+      "en": "to separate into pieces; a short rest",
+      "hi": "तोड़ना, विराम, अवकाश"
+    },
+    "bribe": {
+      "en": "money given to get an unfair favour",
+      "hi": "रिश्वत, घूस"
+    },
+    "bright": {
+      "en": "full of light, or clever",
+      "hi": "चमकीला, उज्ज्वल, होशियार"
+    },
+    "brilliant": {
+      "en": "very bright or clever",
+      "hi": "शानदार, प्रतिभाशाली, चमकीला"
+    },
+    "bring": {
+      "en": "to carry or take along to",
+      "hi": "लाना, ले आना"
+    },
+    "brother": {
+      "en": "a male sibling",
+      "hi": "भाई"
+    },
+    "brotherhood": {
+      "en": "friendly feeling between people",
+      "hi": "भाईचारा, बंधुत्व"
+    },
+    "brought": {
+      "en": "carried along (past of bring)",
+      "hi": "लाया, ले आया"
+    },
+    "built": {
+      "en": "made or constructed",
+      "hi": "बना हुआ, निर्मित"
+    },
+    "bungalow": {
+      "en": "a one-storey house",
+      "hi": "बंगला, कोठी"
+    },
+    "burn": {
+      "en": "to be on fire or damage by fire",
+      "hi": "जलना, जलाना"
+    },
+    "business": {
+      "en": "buying and selling for profit; work",
+      "hi": "व्यापार, कारोबार, धंधा"
+    },
+    "busy": {
+      "en": "having much to do",
+      "hi": "व्यस्त, मसरूफ़"
+    },
+    "buy": {
+      "en": "to get something by paying",
+      "hi": "ख़रीदना, मोल लेना"
+    },
+    "calamity": {
+      "en": "a great disaster",
+      "hi": "आपदा, विपत्ति, मुसीबत"
+    },
+    "call": {
+      "en": "to shout, phone or summon",
+      "hi": "बुलाना, पुकारना, फ़ोन करना"
+    },
+    "calm": {
+      "en": "peaceful, not excited",
+      "hi": "शांत, स्थिर"
+    },
+    "cancel": {
+      "en": "to call off something planned",
+      "hi": "रद्द करना"
+    },
+    "candid": {
+      "en": "honest and direct, frank",
+      "hi": "स्पष्टवादी, साफ़-साफ़, खरा"
+    },
+    "cannot": {
+      "en": "is not able to",
+      "hi": "नहीं कर सकता, असमर्थ"
+    },
+    "canteen": {
+      "en": "an eating place in a school or camp",
+      "hi": "भोजनालय, कैंटीन"
+    },
+    "capability": {
+      "en": "ability or capacity to do something",
+      "hi": "क्षमता, सामर्थ्य, योग्यता"
+    },
+    "capable": {
+      "en": "able, competent",
+      "hi": "सक्षम, योग्य, क़ाबिल"
+    },
+    "captain": {
+      "en": "leader of a team; an army rank",
+      "hi": "कप्तान, नायक"
+    },
+    "care": {
+      "en": "looking after someone; concern",
+      "hi": "देखभाल, परवाह, ख़्याल"
+    },
+    "career": {
+      "en": "a lifelong profession",
+      "hi": "करियर, व्यवसाय, पेशा"
+    },
+    "careful": {
+      "en": "taking care to avoid mistakes",
+      "hi": "सावधान, सतर्क"
+    },
+    "carefully": {
+      "en": "with attention, to avoid mistakes",
+      "hi": "ध्यान से, सावधानी से"
+    },
+    "careless": {
+      "en": "not paying enough attention",
+      "hi": "लापरवाह, असावधान"
+    },
+    "carelessness": {
+      "en": "lack of attention or care",
+      "hi": "लापरवाही, असावधानी"
+    },
+    "carrier": {
+      "en": "one that carries; also an aircraft carrier ship",
+      "hi": "वाहक, ढोने वाला, विमानवाहक पोत"
+    },
+    "cause": {
+      "en": "a reason; or an aim people support",
+      "hi": "कारण, वजह, उद्देश्य"
+    },
+    "caution": {
+      "en": "care to avoid danger; a warning",
+      "hi": "सावधानी, चेतावनी"
+    },
+    "century": {
+      "en": "a hundred years; 100 runs",
+      "hi": "शताब्दी, सदी, शतक"
+    },
+    "certain": {
+      "en": "sure, definite",
+      "hi": "निश्चित, पक्का"
+    },
+    "certainly": {
+      "en": "surely, definitely",
+      "hi": "निश्चित रूप से, ज़रूर, बेशक"
+    },
+    "chair": {
+      "en": "a seat; also to lead a meeting",
+      "hi": "कुर्सी, अध्यक्षता करना"
+    },
+    "challenge": {
+      "en": "a difficult task that tests you",
+      "hi": "चुनौती"
+    },
+    "chance": {
+      "en": "an opportunity; also luck",
+      "hi": "मौका, अवसर, संयोग"
+    },
+    "change": {
+      "en": "to make or become different",
+      "hi": "बदलाव, परिवर्तन, बदलना"
+    },
+    "character": {
+      "en": "the qualities that make a person",
+      "hi": "चरित्र, स्वभाव"
+    },
+    "charity": {
+      "en": "giving help or money to the needy",
+      "hi": "दान, परोपकार, ख़ैरात"
+    },
+    "cheap": {
+      "en": "low in price; also of poor quality",
+      "hi": "सस्ता, घटिया"
+    },
+    "cheerful": {
+      "en": "happy and lively",
+      "hi": "प्रसन्न, हँसमुख, ख़ुशमिज़ाज"
+    },
+    "chief": {
+      "en": "head or leader; most important",
+      "hi": "प्रमुख, मुखिया, मुख्य"
+    },
+    "childhood": {
+      "en": "the time of being a child",
+      "hi": "बचपन, बाल्यावस्था"
+    },
+    "childish": {
+      "en": "silly, like a child",
+      "hi": "बचकाना"
+    },
+    "choose": {
+      "en": "to pick or select",
+      "hi": "चुनना"
+    },
+    "cinema": {
+      "en": "films; a hall where films are shown",
+      "hi": "सिनेमा, चलचित्र, फ़िल्म"
+    },
+    "city": {
+      "en": "a large town",
+      "hi": "शहर, नगर"
+    },
+    "class": {
+      "en": "a group of students; also a level",
+      "hi": "कक्षा, वर्ग, श्रेणी"
+    },
+    "class fellow": {
+      "en": "a classmate",
+      "hi": "सहपाठी"
+    },
+    "clear": {
+      "en": "easy to see or understand",
+      "hi": "साफ़, स्पष्ट"
+    },
+    "clever": {
+      "en": "quick at learning and thinking",
+      "hi": "चतुर, होशियार, चालाक"
+    },
+    "climb": {
+      "en": "to go up",
+      "hi": "चढ़ना, चढ़ाई"
+    },
+    "close": {
+      "en": "near, or to shut",
+      "hi": "पास, नज़दीक, बंद करना"
+    },
+    "clothes": {
+      "en": "things worn on the body",
+      "hi": "कपड़े, वस्त्र"
+    },
+    "co-education": {
+      "en": "boys and girls studying together",
+      "hi": "सह-शिक्षा"
+    },
+    "co-operation": {
+      "en": "working together for a common aim",
+      "hi": "सहयोग, मिलजुलकर काम"
+    },
+    "coast guard": {
+      "en": "the force that guards the sea coast",
+      "hi": "तटरक्षक बल"
+    },
+    "college": {
+      "en": "a place for higher studies after school",
+      "hi": "महाविद्यालय, कॉलेज"
+    },
+    "colour": {
+      "en": "red, blue, green and so on",
+      "hi": "रंग"
+    },
+    "comfort": {
+      "en": "ease; also to make someone feel better",
+      "hi": "आराम, सुख, सांत्वना"
+    },
+    "command": {
+      "en": "to order, or the power to order",
+      "hi": "आदेश, हुक्म, कमान"
+    },
+    "communication": {
+      "en": "sharing information or ideas",
+      "hi": "संचार, बातचीत, संवाद"
+    },
+    "company": {
+      "en": "a business, or people with you",
+      "hi": "कंपनी, साथ, संगति"
+    },
+    "compel": {
+      "en": "to force someone to do something",
+      "hi": "मजबूर करना, विवश करना"
+    },
+    "competence": {
+      "en": "ability to do something well",
+      "hi": "योग्यता, क्षमता, सक्षमता"
+    },
+    "competition": {
+      "en": "a contest between people",
+      "hi": "प्रतियोगिता, मुकाबला"
+    },
+    "compile": {
+      "en": "to collect and put together",
+      "hi": "संकलित करना, इकट्ठा करना"
+    },
+    "complaint": {
+      "en": "a statement that something is wrong",
+      "hi": "शिकायत"
+    },
+    "complete": {
+      "en": "whole; to finish",
+      "hi": "पूरा, संपूर्ण, पूरा करना"
+    },
+    "compromise": {
+      "en": "a solution where both sides give a little",
+      "hi": "समझौता"
+    },
+    "concern": {
+      "en": "worry, or care about something",
+      "hi": "चिंता, फ़िक्र, सरोकार"
+    },
+    "concession": {
+      "en": "something allowed or given up",
+      "hi": "रियायत, छूट"
+    },
+    "conclusion": {
+      "en": "the end; a final decision",
+      "hi": "निष्कर्ष, समापन"
+    },
+    "conduct": {
+      "en": "behaviour; to lead or manage",
+      "hi": "आचरण, व्यवहार, संचालन करना"
+    },
+    "conference": {
+      "en": "a meeting to discuss a subject",
+      "hi": "सम्मेलन, सभा"
+    },
+    "confess": {
+      "en": "to admit a fault",
+      "hi": "क़बूल करना, स्वीकार करना"
+    },
+    "confidence": {
+      "en": "belief in yourself",
+      "hi": "आत्मविश्वास, भरोसा"
+    },
+    "conflict": {
+      "en": "a fight or serious disagreement",
+      "hi": "संघर्ष, टकराव, झगड़ा"
+    },
+    "conflicts": {
+      "en": "fights or serious disagreements",
+      "hi": "संघर्ष, टकराव, विवाद"
+    },
+    "confuse": {
+      "en": "to mix up; to make unclear",
+      "hi": "उलझाना, भ्रमित करना"
+    },
+    "confusion": {
+      "en": "being unclear or mixed up",
+      "hi": "उलझन, भ्रम, गड़बड़"
+    },
+    "conquer": {
+      "en": "to defeat and take control; overcome",
+      "hi": "जीतना, विजय पाना"
+    },
+    "conquest": {
+      "en": "winning control over something by force",
+      "hi": "विजय, जीत, फ़तह"
+    },
+    "conscience": {
+      "en": "the inner sense of right and wrong",
+      "hi": "अंतरात्मा, ज़मीर, विवेक"
+    },
+    "continue": {
+      "en": "to go on, keep doing",
+      "hi": "जारी रखना, चालू रखना"
+    },
+    "continuous": {
+      "en": "going on without a break",
+      "hi": "लगातार, निरंतर"
+    },
+    "contrary": {
+      "en": "opposite in nature or direction",
+      "hi": "विपरीत, उलटा"
+    },
+    "convince": {
+      "en": "to make someone believe something",
+      "hi": "समझाना, यकीन दिलाना, क़ायल करना"
+    },
+    "cool": {
+      "en": "slightly cold; calm",
+      "hi": "ठंडा, शांत"
+    },
+    "cooperate": {
+      "en": "to work together",
+      "hi": "सहयोग करना, मिलकर काम करना"
+    },
+    "correct": {
+      "en": "right, or to make right",
+      "hi": "सही, ठीक, सुधारना"
+    },
+    "corruption": {
+      "en": "dishonest use of power for personal gain",
+      "hi": "भ्रष्टाचार"
+    },
+    "cosmonaut": {
+      "en": "a Russian space traveller, astronaut",
+      "hi": "अंतरिक्ष यात्री"
+    },
+    "couch": {
+      "en": "a long soft seat, sofa",
+      "hi": "सोफ़ा, दीवान"
+    },
+    "country": {
+      "en": "a nation with its own land and government",
+      "hi": "देश, राष्ट्र, मुल्क"
+    },
+    "couple": {
+      "en": "two people together; a pair",
+      "hi": "जोड़ा, दंपति"
+    },
+    "courage": {
+      "en": "the strength to face fear",
+      "hi": "साहस, हिम्मत"
+    },
+    "course": {
+      "en": "a study programme; a path or direction",
+      "hi": "पाठ्यक्रम, मार्ग, दिशा"
+    },
+    "coward": {
+      "en": "someone who runs from danger or duty",
+      "hi": "कायर, डरपोक"
+    },
+    "crawl": {
+      "en": "to move slowly on hands and knees",
+      "hi": "रेंगना, घुटनों के बल चलना"
+    },
+    "craze": {
+      "en": "a sudden, short-lived enthusiasm",
+      "hi": "धुन, सनक, जुनून"
+    },
+    "create": {
+      "en": "to make something new",
+      "hi": "बनाना, सृजन करना, रचना"
+    },
+    "crime": {
+      "en": "an act against the law",
+      "hi": "अपराध, जुर्म"
+    },
+    "criminal": {
+      "en": "a person who commits a crime",
+      "hi": "अपराधी, मुजरिम"
+    },
+    "criticise": {
+      "en": "to point out faults",
+      "hi": "आलोचना करना, नुक्ताचीनी करना"
+    },
+    "criticism": {
+      "en": "pointing out faults",
+      "hi": "आलोचना, निंदा"
+    },
+    "crook": {
+      "en": "a dishonest person, cheat",
+      "hi": "बदमाश, धोखेबाज़, ठग"
+    },
+    "crowd": {
+      "en": "a large group of people",
+      "hi": "भीड़, जनसमूह"
+    },
+    "cruel": {
+      "en": "causing pain without pity",
+      "hi": "क्रूर, निर्दयी, बेरहम"
+    },
+    "cry": {
+      "en": "to weep; also to shout",
+      "hi": "रोना, चिल्लाना"
+    },
+    "cup": {
+      "en": "a small drinking bowl; a trophy",
+      "hi": "प्याला, कप, ट्रॉफ़ी"
+    },
+    "cure": {
+      "en": "to heal; a remedy",
+      "hi": "इलाज, उपचार, ठीक करना"
+    },
+    "curiosity": {
+      "en": "the wish to know or learn",
+      "hi": "जिज्ञासा, उत्सुकता"
+    },
+    "curious": {
+      "en": "wanting to know more",
+      "hi": "जिज्ञासु, उत्सुक"
+    },
+    "current": {
+      "en": "present-day; a flow of water or electricity",
+      "hi": "वर्तमान, धारा, करंट"
+    },
+    "curse": {
+      "en": "an angry wish, or a harmful word",
+      "hi": "श्राप, बददुआ, गाली"
+    },
+    "custom": {
+      "en": "a long-held tradition",
+      "hi": "रिवाज, प्रथा, परंपरा"
+    },
+    "dames": {
+      "en": "women; a title for honoured ladies",
+      "hi": "महिलाएँ, औरतें, कुलीन स्त्रियाँ"
+    },
+    "dance": {
+      "en": "moving in rhythm to music",
+      "hi": "नाच, नृत्य"
+    },
+    "danger": {
+      "en": "the chance of harm",
+      "hi": "ख़तरा, संकट"
+    },
+    "daring": {
+      "en": "bold, ready to take risks",
+      "hi": "साहसी, निडर, हिम्मती"
+    },
+    "darjeeling": {
+      "en": "hill town in West Bengal, famous for tea",
+      "hi": "दार्जिलिंग, पहाड़ी शहर"
+    },
+    "dark": {
+      "en": "without light; black",
+      "hi": "अँधेरा, काला"
+    },
+    "darkness": {
+      "en": "absence of light",
+      "hi": "अँधेरा, अंधकार"
+    },
+    "dash": {
+      "en": "to run quickly; a short line (–)",
+      "hi": "तेज़ी से दौड़ना, झपटना, डैश"
+    },
+    "day": {
+      "en": "time from sunrise to sunset; 24 hours",
+      "hi": "दिन, दिवस"
+    },
+    "dead": {
+      "en": "no longer alive",
+      "hi": "मृत, मरा हुआ"
+    },
+    "dear": {
+      "en": "loved; costly",
+      "hi": "प्रिय, प्यारा, महँगा"
+    },
+    "death": {
+      "en": "the end of life",
+      "hi": "मृत्यु, मौत"
+    },
+    "deceased": {
+      "en": "dead; a dead person",
+      "hi": "मृत, स्वर्गीय, दिवंगत"
+    },
+    "deceive": {
+      "en": "to cheat or mislead",
+      "hi": "धोखा देना, छलना"
+    },
+    "decent": {
+      "en": "good, proper, respectable",
+      "hi": "शालीन, सभ्य, भला"
+    },
+    "decide": {
+      "en": "to choose after thinking",
+      "hi": "फ़ैसला करना, निर्णय लेना"
+    },
+    "decision": {
+      "en": "a choice you have made",
+      "hi": "निर्णय, फ़ैसला"
+    },
+    "dedication": {
+      "en": "devotion to a task",
+      "hi": "समर्पण, लगन"
+    },
+    "defeat": {
+      "en": "losing a contest",
+      "hi": "हार, पराजय"
+    },
+    "defence": {
+      "en": "protection against attack; the armed forces",
+      "hi": "रक्षा, बचाव, सुरक्षा"
+    },
+    "defend": {
+      "en": "to protect from attack",
+      "hi": "रक्षा करना, बचाव करना"
+    },
+    "definite": {
+      "en": "clear, certain, fixed",
+      "hi": "निश्चित, स्पष्ट, पक्का"
+    },
+    "delay": {
+      "en": "to be late; to put off",
+      "hi": "देरी, विलंब, टालना"
+    },
+    "demand": {
+      "en": "to ask firmly, or a strong request",
+      "hi": "माँग, माँगना"
+    },
+    "democracy": {
+      "en": "government chosen by the people",
+      "hi": "लोकतंत्र, प्रजातंत्र"
+    },
+    "dengue": {
+      "en": "a fever spread by mosquitoes",
+      "hi": "डेंगू बुखार"
+    },
+    "deny": {
+      "en": "to say something is not true; refuse",
+      "hi": "इनकार करना, मना करना"
+    },
+    "depression": {
+      "en": "deep, lasting sadness",
+      "hi": "अवसाद, उदासी, निराशा"
+    },
+    "design": {
+      "en": "a plan or drawing; to plan",
+      "hi": "रूपरेखा, नक़्शा, बनावट"
+    },
+    "desire": {
+      "en": "a strong wish",
+      "hi": "इच्छा, चाह, ख़्वाहिश"
+    },
+    "destroy": {
+      "en": "to damage so badly that nothing remains",
+      "hi": "नष्ट करना, बर्बाद करना"
+    },
+    "detail": {
+      "en": "a small part of something",
+      "hi": "विवरण, ब्यौरा"
+    },
+    "deteriorate": {
+      "en": "to become worse",
+      "hi": "बिगड़ना, ख़राब होना"
+    },
+    "determination": {
+      "en": "firm will to do something",
+      "hi": "दृढ़ संकल्प, पक्का इरादा"
+    },
+    "develop": {
+      "en": "to grow or make better",
+      "hi": "विकास करना, विकसित होना"
+    },
+    "diagnose": {
+      "en": "to identify an illness or problem",
+      "hi": "निदान करना, रोग पहचानना"
+    },
+    "dialogue": {
+      "en": "a conversation between people",
+      "hi": "संवाद, बातचीत"
+    },
+    "dictator": {
+      "en": "a ruler with total power",
+      "hi": "तानाशाह"
+    },
+    "die": {
+      "en": "to stop living",
+      "hi": "मरना, मृत्यु होना"
+    },
+    "diet": {
+      "en": "the food one usually eats",
+      "hi": "आहार, ख़ुराक"
+    },
+    "differ": {
+      "en": "to be unlike; to disagree",
+      "hi": "भिन्न होना, असहमत होना"
+    },
+    "difference": {
+      "en": "the way things are not the same",
+      "hi": "अंतर, फ़र्क"
+    },
+    "difficult": {
+      "en": "not easy",
+      "hi": "कठिन, मुश्किल"
+    },
+    "difficulty": {
+      "en": "a problem; being hard to do",
+      "hi": "कठिनाई, मुश्किल, परेशानी"
+    },
+    "dig": {
+      "en": "to make a hole in the ground",
+      "hi": "खोदना, खुदाई करना"
+    },
+    "direct": {
+      "en": "straight; to guide or manage",
+      "hi": "सीधा, निर्देशित करना"
+    },
+    "dirty": {
+      "en": "not clean",
+      "hi": "गंदा, मैला"
+    },
+    "disagree": {
+      "en": "to have a different opinion",
+      "hi": "असहमत होना"
+    },
+    "disaster": {
+      "en": "a sudden event causing great damage",
+      "hi": "आपदा, विपत्ति, तबाही"
+    },
+    "disciple": {
+      "en": "a follower of a teacher",
+      "hi": "शिष्य, चेला, अनुयायी"
+    },
+    "discipline": {
+      "en": "control and order in behaviour",
+      "hi": "अनुशासन"
+    },
+    "discourage": {
+      "en": "to reduce someone's hope or confidence",
+      "hi": "हतोत्साहित करना, निरुत्साहित करना"
+    },
+    "discover": {
+      "en": "to find something for the first time",
+      "hi": "खोजना, पता लगाना"
+    },
+    "discovery": {
+      "en": "finding something new",
+      "hi": "खोज, पता लगाना"
+    },
+    "discuss": {
+      "en": "to talk something over",
+      "hi": "चर्चा करना, विचार-विमर्श करना"
+    },
+    "discussion": {
+      "en": "talking about something to share views",
+      "hi": "चर्चा, विचार-विमर्श, बातचीत"
+    },
+    "disgrace": {
+      "en": "loss of respect, shame",
+      "hi": "अपमान, बदनामी, कलंक"
+    },
+    "dishonour": {
+      "en": "loss of honour; shame",
+      "hi": "अपमान, बेइज़्ज़ती, कलंक"
+    },
+    "dislike": {
+      "en": "to not like",
+      "hi": "नापसंद करना, अरुचि"
+    },
+    "dismiss": {
+      "en": "to send away; to remove from a job",
+      "hi": "बर्ख़ास्त करना, निकालना, ख़ारिज करना"
+    },
+    "disobey": {
+      "en": "to refuse to follow orders",
+      "hi": "अवज्ञा करना, हुक्म न मानना"
+    },
+    "dispensary": {
+      "en": "a place where medicines are given",
+      "hi": "दवाख़ाना, औषधालय"
+    },
+    "dispose": {
+      "en": "to get rid of",
+      "hi": "निपटाना, हटाना"
+    },
+    "dispute": {
+      "en": "an argument or disagreement",
+      "hi": "विवाद, झगड़ा"
+    },
+    "distance": {
+      "en": "how far apart two places are",
+      "hi": "दूरी, फ़ासला"
+    },
+    "disturb": {
+      "en": "to interrupt or upset",
+      "hi": "परेशान करना, बाधा डालना"
+    },
+    "divide": {
+      "en": "to split into parts",
+      "hi": "बाँटना, विभाजित करना"
+    },
+    "doctor": {
+      "en": "a person who treats sick people",
+      "hi": "चिकित्सक, डॉक्टर"
+    },
+    "dog": {
+      "en": "a loyal domestic animal",
+      "hi": "कुत्ता"
+    },
+    "dominate": {
+      "en": "to control or rule over",
+      "hi": "हावी होना, प्रभुत्व जमाना"
+    },
+    "done": {
+      "en": "finished, completed",
+      "hi": "पूरा, हो गया, समाप्त"
+    },
+    "doubt": {
+      "en": "a feeling of not being sure",
+      "hi": "संदेह, शक"
+    },
+    "down": {
+      "en": "towards a lower place; low in spirit",
+      "hi": "नीचे, उदास"
+    },
+    "dowry": {
+      "en": "money or goods given at marriage",
+      "hi": "दहेज"
+    },
+    "dream": {
+      "en": "images seen in sleep; also a hope",
+      "hi": "सपना, स्वप्न, ख़्वाब"
+    },
+    "drink": {
+      "en": "to take liquid into the body",
+      "hi": "पीना, पेय"
+    },
+    "drive": {
+      "en": "to control a vehicle; also inner push",
+      "hi": "गाड़ी चलाना, जोश, लगन"
+    },
+    "dull": {
+      "en": "boring; not bright",
+      "hi": "नीरस, फीका, सुस्त"
+    },
+    "duties": {
+      "en": "tasks you must do; responsibilities",
+      "hi": "कर्तव्य, ज़िम्मेदारियाँ, फ़र्ज़"
+    },
+    "duty": {
+      "en": "what you must do",
+      "hi": "कर्तव्य, फ़र्ज़"
+    },
+    "dynamic": {
+      "en": "energetic and full of new ideas",
+      "hi": "गतिशील, ऊर्जावान, जोशीला"
+    },
+    "each": {
+      "en": "every one separately",
+      "hi": "प्रत्येक, हर एक"
+    },
+    "eager": {
+      "en": "keen, very willing",
+      "hi": "उत्सुक, आतुर, उत्साही"
+    },
+    "early": {
+      "en": "before the usual time",
+      "hi": "जल्दी, शीघ्र, प्रारंभिक"
+    },
+    "earn": {
+      "en": "to get money by working",
+      "hi": "कमाना, अर्जित करना"
+    },
+    "earth": {
+      "en": "our planet; soil",
+      "hi": "पृथ्वी, धरती, मिट्टी"
+    },
+    "east": {
+      "en": "the direction of sunrise",
+      "hi": "पूर्व, पूरब"
+    },
+    "easy": {
+      "en": "not difficult, simple",
+      "hi": "आसान, सरल"
+    },
+    "eat": {
+      "en": "to take food",
+      "hi": "खाना"
+    },
+    "editor": {
+      "en": "a person who prepares text for publishing",
+      "hi": "संपादक"
+    },
+    "educate": {
+      "en": "to teach, give knowledge",
+      "hi": "शिक्षित करना, पढ़ाना"
+    },
+    "educated": {
+      "en": "having had good schooling",
+      "hi": "शिक्षित, पढ़ा-लिखा"
+    },
+    "education": {
+      "en": "teaching and learning",
+      "hi": "शिक्षा, पढ़ाई, तालीम"
+    },
+    "educational": {
+      "en": "related to teaching and learning",
+      "hi": "शैक्षिक, शिक्षा संबंधी"
+    },
+    "effect": {
+      "en": "a result or change caused",
+      "hi": "प्रभाव, असर, परिणाम"
+    },
+    "effective": {
+      "en": "producing the wanted result",
+      "hi": "प्रभावी, असरदार"
+    },
+    "efficiency": {
+      "en": "doing work well without waste",
+      "hi": "दक्षता, कार्यकुशलता"
+    },
+    "efforts": {
+      "en": "hard attempts to do something",
+      "hi": "प्रयास, कोशिशें"
+    },
+    "election": {
+      "en": "the process of choosing by voting",
+      "hi": "चुनाव, निर्वाचन"
+    },
+    "electricity": {
+      "en": "power from a flow of electric charge",
+      "hi": "बिजली, विद्युत"
+    },
+    "elephant": {
+      "en": "a very large animal with a trunk",
+      "hi": "हाथी"
+    },
+    "eliminate": {
+      "en": "to remove completely",
+      "hi": "हटाना, ख़त्म करना, मिटाना"
+    },
+    "embarrassment": {
+      "en": "feeling of awkward shame",
+      "hi": "शर्मिंदगी, झेंप"
+    },
+    "embrace": {
+      "en": "to hug; to accept willingly",
+      "hi": "गले लगाना, अपनाना"
+    },
+    "employment": {
+      "en": "the state of having paid work",
+      "hi": "रोज़गार, नौकरी"
+    },
+    "empty": {
+      "en": "having nothing inside",
+      "hi": "ख़ाली, रिक्त"
+    },
+    "encourage": {
+      "en": "to give hope and confidence",
+      "hi": "प्रोत्साहित करना, हौसला बढ़ाना"
+    },
+    "encouragement": {
+      "en": "words that give confidence",
+      "hi": "प्रोत्साहन, हौसला"
+    },
+    "encouraging": {
+      "en": "giving hope and confidence",
+      "hi": "उत्साहवर्धक, हौसला बढ़ाने वाला"
+    },
+    "end": {
+      "en": "the final part; to finish",
+      "hi": "अंत, समाप्ति"
+    },
+    "enemy": {
+      "en": "someone who fights or opposes you",
+      "hi": "दुश्मन, शत्रु"
+    },
+    "enforce": {
+      "en": "to make people obey a rule",
+      "hi": "लागू करना, पालन करवाना"
+    },
+    "enjoy": {
+      "en": "to take pleasure in something",
+      "hi": "आनंद लेना, मज़ा लेना"
+    },
+    "enough": {
+      "en": "as much as needed",
+      "hi": "पर्याप्त, काफ़ी"
+    },
+    "enter": {
+      "en": "to come or go into",
+      "hi": "प्रवेश करना, अंदर जाना"
+    },
+    "enthusiasm": {
+      "en": "strong eagerness and interest",
+      "hi": "उत्साह, जोश"
+    },
+    "envelope": {
+      "en": "a paper cover for a letter",
+      "hi": "लिफ़ाफ़ा"
+    },
+    "envoy": {
+      "en": "a messenger or diplomatic representative",
+      "hi": "दूत, राजदूत"
+    },
+    "equal": {
+      "en": "the same in amount or value",
+      "hi": "बराबर, समान"
+    },
+    "era": {
+      "en": "a period of history",
+      "hi": "युग, काल, दौर"
+    },
+    "eradicate": {
+      "en": "to remove completely",
+      "hi": "जड़ से मिटाना, उन्मूलन करना"
+    },
+    "error": {
+      "en": "a mistake",
+      "hi": "गलती, त्रुटि, भूल"
+    },
+    "escape": {
+      "en": "to get away from danger or trouble",
+      "hi": "बच निकलना, भागना"
+    },
+    "essential": {
+      "en": "absolutely necessary",
+      "hi": "आवश्यक, अनिवार्य, ज़रूरी"
+    },
+    "estimate": {
+      "en": "a rough calculation",
+      "hi": "अनुमान, आकलन"
+    },
+    "etiquette": {
+      "en": "rules of polite behaviour",
+      "hi": "शिष्टाचार, तौर-तरीक़े"
+    },
+    "everyday": {
+      "en": "ordinary, daily",
+      "hi": "रोज़मर्रा, दैनिक"
+    },
+    "evidence": {
+      "en": "proof, facts showing the truth",
+      "hi": "सबूत, प्रमाण, गवाही"
+    },
+    "evil": {
+      "en": "very bad or wicked",
+      "hi": "बुराई, दुष्ट, बुरा"
+    },
+    "exaggerate": {
+      "en": "to make something seem bigger than it is",
+      "hi": "बढ़ा-चढ़ाकर कहना, अतिशयोक्ति"
+    },
+    "exam": {
+      "en": "a test of knowledge",
+      "hi": "परीक्षा, इम्तिहान"
+    },
+    "examination": {
+      "en": "a test; a careful check",
+      "hi": "परीक्षा, जाँच"
+    },
+    "exceed": {
+      "en": "to go beyond a limit",
+      "hi": "से अधिक होना, पार करना"
+    },
+    "excel": {
+      "en": "to be very good at something",
+      "hi": "उत्कृष्ट होना, आगे निकलना"
+    },
+    "excellent": {
+      "en": "extremely good",
+      "hi": "उत्कृष्ट, बहुत बढ़िया"
+    },
+    "except": {
+      "en": "not including, apart from",
+      "hi": "के अलावा, को छोड़कर, सिवाय"
+    },
+    "exception": {
+      "en": "something that does not follow the rule",
+      "hi": "अपवाद, छूट"
+    },
+    "excess": {
+      "en": "more than needed",
+      "hi": "अधिकता, ज़्यादती"
+    },
+    "exchange": {
+      "en": "to give and receive in return",
+      "hi": "आदान-प्रदान, बदलना, विनिमय"
+    },
+    "excuse": {
+      "en": "a reason given to avoid blame",
+      "hi": "बहाना, माफ़ करना"
+    },
+    "execute": {
+      "en": "to carry out; to put to death",
+      "hi": "कार्यान्वित करना, फाँसी देना"
+    },
+    "exercise": {
+      "en": "physical training; also military practice",
+      "hi": "व्यायाम, कसरत, अभ्यास"
+    },
+    "expectation": {
+      "en": "a belief that something will happen",
+      "hi": "उम्मीद, आशा, अपेक्षा"
+    },
+    "expected": {
+      "en": "thought likely to happen",
+      "hi": "अपेक्षित, उम्मीद के मुताबिक़"
+    },
+    "experience": {
+      "en": "knowledge or skill gained by doing",
+      "hi": "अनुभव, तजुर्बा"
+    },
+    "explanatory": {
+      "en": "that explains or makes clear",
+      "hi": "व्याख्यात्मक, समझाने वाला"
+    },
+    "exploit": {
+      "en": "to use something, often unfairly",
+      "hi": "शोषण करना, फ़ायदा उठाना"
+    },
+    "explosion": {
+      "en": "a sudden violent burst",
+      "hi": "विस्फोट, धमाका"
+    },
+    "export": {
+      "en": "to sell goods abroad",
+      "hi": "निर्यात, निर्यात करना"
+    },
+    "face": {
+      "en": "front of the head; to confront",
+      "hi": "चेहरा, सामना करना"
+    },
+    "factory": {
+      "en": "a building where goods are made",
+      "hi": "कारख़ाना, फ़ैक्टरी"
+    },
+    "fail": {
+      "en": "to not succeed",
+      "hi": "असफल होना, नाकाम होना"
+    },
+    "failure": {
+      "en": "not succeeding",
+      "hi": "असफलता, नाकामी"
+    },
+    "faith": {
+      "en": "belief and trust",
+      "hi": "विश्वास, आस्था, भरोसा"
+    },
+    "fake": {
+      "en": "not real; copied to deceive",
+      "hi": "नकली, झूठा, जाली"
+    },
+    "family": {
+      "en": "parents, children and relatives",
+      "hi": "परिवार, कुटुंब"
+    },
+    "far": {
+      "en": "a long way away",
+      "hi": "दूर"
+    },
+    "fast": {
+      "en": "quick; to go without food",
+      "hi": "तेज़, उपवास"
+    },
+    "fate": {
+      "en": "destiny; what is bound to happen",
+      "hi": "भाग्य, किस्मत, नियति"
+    },
+    "father": {
+      "en": "a male parent",
+      "hi": "पिता, पिताजी"
+    },
+    "fatigue": {
+      "en": "extreme tiredness",
+      "hi": "थकान, थकावट"
+    },
+    "fault": {
+      "en": "a mistake or weakness",
+      "hi": "दोष, गलती, कमी"
+    },
+    "favour": {
+      "en": "an act of kindness, or to prefer",
+      "hi": "उपकार, एहसान, पक्ष"
+    },
+    "fear": {
+      "en": "the feeling of being afraid",
+      "hi": "डर, भय"
+    },
+    "feasible": {
+      "en": "possible to do, practical",
+      "hi": "संभव, व्यावहारिक, मुमकिन"
+    },
+    "feel": {
+      "en": "to sense or experience",
+      "hi": "महसूस करना, अनुभव करना"
+    },
+    "feelings": {
+      "en": "emotions",
+      "hi": "भावनाएँ, जज़्बात"
+    },
+    "fellow": {
+      "en": "a companion or a person",
+      "hi": "साथी, सहयोगी, व्यक्ति"
+    },
+    "fight": {
+      "en": "to struggle against something",
+      "hi": "लड़ाई, लड़ना, संघर्ष"
+    },
+    "films": {
+      "en": "movies",
+      "hi": "फ़िल्में, चलचित्र"
+    },
+    "fine": {
+      "en": "good, okay; also money paid as punishment",
+      "hi": "ठीक, बढ़िया, जुर्माना"
+    },
+    "finish": {
+      "en": "to complete something",
+      "hi": "ख़त्म करना, पूरा करना"
+    },
+    "fire": {
+      "en": "burning flames; also to shoot a gun",
+      "hi": "आग, गोली चलाना"
+    },
+    "firing": {
+      "en": "shooting with guns",
+      "hi": "गोलीबारी, फ़ायरिंग"
+    },
+    "firm": {
+      "en": "strong, steady; a business company",
+      "hi": "दृढ़, मज़बूत, फ़र्म"
+    },
+    "fit": {
+      "en": "healthy and strong; also suitable",
+      "hi": "स्वस्थ, तंदुरुस्त, उपयुक्त"
+    },
+    "fix": {
+      "en": "to repair; to fasten or settle",
+      "hi": "ठीक करना, मरम्मत करना, तय करना"
+    },
+    "flat": {
+      "en": "smooth and level; also an apartment",
+      "hi": "समतल, सपाट, फ़्लैट"
+    },
+    "flood": {
+      "en": "overflow of water onto land",
+      "hi": "बाढ़"
+    },
+    "flow": {
+      "en": "to move smoothly like water",
+      "hi": "बहाव, बहना, प्रवाह"
+    },
+    "flower": {
+      "en": "the bloom of a plant",
+      "hi": "फूल, पुष्प"
+    },
+    "fluent": {
+      "en": "speaking smoothly and easily",
+      "hi": "धाराप्रवाह, रवाँ"
+    },
+    "fly": {
+      "en": "to move through the air; an insect",
+      "hi": "उड़ना, मक्खी"
+    },
+    "flying": {
+      "en": "moving through the air",
+      "hi": "उड़ना, उड़ान"
+    },
+    "focus": {
+      "en": "to concentrate attention",
+      "hi": "ध्यान केंद्रित करना, केंद्र"
+    },
+    "foe": {
+      "en": "an enemy",
+      "hi": "शत्रु, दुश्मन"
+    },
+    "follow": {
+      "en": "to go behind or obey",
+      "hi": "पीछा करना, पालन करना, अनुसरण"
+    },
+    "follower": {
+      "en": "a person who supports or copies a leader",
+      "hi": "अनुयायी, चेला"
+    },
+    "fool": {
+      "en": "a silly person",
+      "hi": "मूर्ख, बेवकूफ़"
+    },
+    "force": {
+      "en": "power, strength; an armed body",
+      "hi": "बल, ताक़त, सेना"
+    },
+    "foreign": {
+      "en": "from another country",
+      "hi": "विदेशी, परदेसी"
+    },
+    "forest": {
+      "en": "a large area of trees",
+      "hi": "जंगल, वन"
+    },
+    "forgive": {
+      "en": "to stop being angry with someone",
+      "hi": "माफ़ करना, क्षमा करना"
+    },
+    "formula": {
+      "en": "a fixed rule or method",
+      "hi": "सूत्र, फ़ॉर्मूला"
+    },
+    "fortune": {
+      "en": "luck, or a large amount of money",
+      "hi": "भाग्य, किस्मत, दौलत"
+    },
+    "foul": {
+      "en": "dirty, bad-smelling; also unfair play",
+      "hi": "गंदा, बदबूदार, नियम-विरुद्ध"
+    },
+    "fountain": {
+      "en": "a jet of water; a source",
+      "hi": "फ़व्वारा, झरना, स्रोत"
+    },
+    "frank": {
+      "en": "open and honest in speech",
+      "hi": "स्पष्टवादी, खरा, बेबाक"
+    },
+    "freedom": {
+      "en": "the right to act without being controlled",
+      "hi": "आज़ादी, स्वतंत्रता"
+    },
+    "friend": {
+      "en": "a person you like and trust",
+      "hi": "दोस्त, मित्र"
+    },
+    "friendly": {
+      "en": "kind and pleasant to others",
+      "hi": "मिलनसार, दोस्ताना"
+    },
+    "friends": {
+      "en": "people you like and trust",
+      "hi": "दोस्त, मित्रगण"
+    },
+    "friendship": {
+      "en": "the bond between friends",
+      "hi": "दोस्ती, मित्रता"
+    },
+    "from": {
+      "en": "starting at; out of",
+      "hi": "से"
+    },
+    "full": {
+      "en": "holding as much as possible; complete",
+      "hi": "भरा हुआ, पूरा, पूर्ण"
+    },
+    "fun": {
+      "en": "enjoyment, amusement",
+      "hi": "मज़ा, आनंद"
+    },
+    "funny": {
+      "en": "causing laughter; also strange",
+      "hi": "मज़ेदार, हास्यजनक, अजीब"
+    },
+    "future": {
+      "en": "the time yet to come",
+      "hi": "भविष्य, आने वाला कल"
+    },
+    "gallant": {
+      "en": "brave and noble",
+      "hi": "वीर, बहादुर, शूरवीर"
+    },
+    "game": {
+      "en": "a sport or play with rules",
+      "hi": "खेल"
+    },
+    "garden": {
+      "en": "land where plants and flowers grow",
+      "hi": "बगीचा, बाग़, उद्यान"
+    },
+    "garland": {
+      "en": "a ring of flowers",
+      "hi": "माला, हार"
+    },
+    "general": {
+      "en": "common, overall; a senior army officer",
+      "hi": "सामान्य, आम, जनरल"
+    },
+    "genuine": {
+      "en": "real, sincere",
+      "hi": "असली, वास्तविक, सच्चा"
+    },
+    "ghee": {
+      "en": "clarified butter",
+      "hi": "घी"
+    },
+    "ghost": {
+      "en": "the spirit of a dead person",
+      "hi": "भूत, प्रेत"
+    },
+    "girl": {
+      "en": "a female child or young woman",
+      "hi": "लड़की, बालिका"
+    },
+    "girlfriend": {
+      "en": "a female friend or partner",
+      "hi": "प्रेमिका, सहेली"
+    },
+    "give": {
+      "en": "to hand over to someone",
+      "hi": "देना, प्रदान करना"
+    },
+    "gloomy": {
+      "en": "dark; sad and hopeless",
+      "hi": "उदास, निराश, अँधेरा"
+    },
+    "glory": {
+      "en": "great honour and fame",
+      "hi": "गौरव, यश, कीर्ति"
+    },
+    "glow": {
+      "en": "a soft steady light",
+      "hi": "चमक, आभा, दमकना"
+    },
+    "goal": {
+      "en": "something you aim to achieve",
+      "hi": "लक्ष्य, उद्देश्य, मंज़िल"
+    },
+    "goat": {
+      "en": "a horned farm animal",
+      "hi": "बकरी"
+    },
+    "god": {
+      "en": "the supreme power people worship",
+      "hi": "भगवान, ईश्वर, ख़ुदा"
+    },
+    "gold": {
+      "en": "a precious yellow metal",
+      "hi": "सोना, स्वर्ण"
+    },
+    "golf": {
+      "en": "a game with clubs and a small ball",
+      "hi": "गोल्फ़ (खेल)"
+    },
+    "good": {
+      "en": "fine, right, pleasing",
+      "hi": "अच्छा, भला"
+    },
+    "goodbye": {
+      "en": "words said when parting",
+      "hi": "अलविदा, विदा"
+    },
+    "government": {
+      "en": "the group that rules a country",
+      "hi": "सरकार, शासन"
+    },
+    "governor": {
+      "en": "the head of a state or an institution",
+      "hi": "राज्यपाल, शासक"
+    },
+    "grab": {
+      "en": "to seize suddenly",
+      "hi": "झपटना, पकड़ना"
+    },
+    "grace": {
+      "en": "elegance; also kindness or blessing",
+      "hi": "शालीनता, कृपा, अनुग्रह"
+    },
+    "graduate": {
+      "en": "a person with a university degree",
+      "hi": "स्नातक, ग्रेजुएट"
+    },
+    "graduation": {
+      "en": "completing a degree course",
+      "hi": "स्नातक उपाधि, दीक्षांत"
+    },
+    "grain": {
+      "en": "cereal seeds; a small piece",
+      "hi": "अनाज, दाना, कण"
+    },
+    "grant": {
+      "en": "to give or allow; money given",
+      "hi": "अनुदान, प्रदान करना, स्वीकृति"
+    },
+    "great": {
+      "en": "very large or important",
+      "hi": "महान, बड़ा"
+    },
+    "greatness": {
+      "en": "being great or very important",
+      "hi": "महानता, बड़प्पन"
+    },
+    "greed": {
+      "en": "too much desire for more",
+      "hi": "लालच, लोभ"
+    },
+    "greedy": {
+      "en": "wanting more than needed",
+      "hi": "लालची, लोभी"
+    },
+    "green": {
+      "en": "the colour of grass; fresh",
+      "hi": "हरा, हरियाली"
+    },
+    "grief": {
+      "en": "deep sorrow",
+      "hi": "शोक, दुख, ग़म"
+    },
+    "grievance": {
+      "en": "a complaint about unfair treatment",
+      "hi": "शिकायत"
+    },
+    "ground": {
+      "en": "the earth's surface; also a playing field",
+      "hi": "ज़मीन, मैदान, धरती"
+    },
+    "group": {
+      "en": "a number of people together",
+      "hi": "समूह, दल, टोली"
+    },
+    "grow": {
+      "en": "to increase in size",
+      "hi": "बढ़ना, उगाना"
+    },
+    "growth": {
+      "en": "increase in size or progress",
+      "hi": "विकास, वृद्धि, बढ़त"
+    },
+    "guide": {
+      "en": "to show the way; one who leads",
+      "hi": "मार्गदर्शक, रास्ता दिखाना"
+    },
+    "gulp": {
+      "en": "to swallow quickly",
+      "hi": "निगलना, गटकना"
+    },
+    "gun": {
+      "en": "a weapon that fires bullets",
+      "hi": "बंदूक"
+    },
+    "guts": {
+      "en": "courage to face something difficult",
+      "hi": "हिम्मत, जिगर, साहस"
+    },
+    "habit": {
+      "en": "something you do regularly without thinking",
+      "hi": "आदत, स्वभाव"
+    },
+    "hangry": {
+      "en": "irritable because of hunger",
+      "hi": "भूख से चिड़चिड़ा"
+    },
+    "happiness": {
+      "en": "the feeling of being happy",
+      "hi": "ख़ुशी, प्रसन्नता"
+    },
+    "happy": {
+      "en": "feeling joy, glad",
+      "hi": "ख़ुश, प्रसन्न"
+    },
+    "hard": {
+      "en": "difficult; firm, not soft",
+      "hi": "कठिन, मुश्किल, सख़्त"
+    },
+    "hard work": {
+      "en": "steady effort over a long time",
+      "hi": "कड़ी मेहनत, परिश्रम"
+    },
+    "hardwork": {
+      "en": "steady effort over a long time",
+      "hi": "कड़ी मेहनत, परिश्रम"
+    },
+    "harm": {
+      "en": "damage or injury",
+      "hi": "हानि, नुक़सान, चोट"
+    },
+    "harmful": {
+      "en": "causing damage or injury",
+      "hi": "हानिकारक, नुक़सानदेह"
+    },
+    "hate": {
+      "en": "to dislike very strongly",
+      "hi": "नफ़रत, घृणा"
+    },
+    "headache": {
+      "en": "pain in the head; a problem",
+      "hi": "सिरदर्द"
+    },
+    "health": {
+      "en": "condition of body and mind",
+      "hi": "स्वास्थ्य, सेहत"
+    },
+    "heart": {
+      "en": "the organ that pumps blood; also feelings",
+      "hi": "दिल, हृदय"
+    },
+    "heat": {
+      "en": "high temperature, warmth",
+      "hi": "गर्मी, ताप"
+    },
+    "helmet": {
+      "en": "a hard protective head covering",
+      "hi": "हेलमेट, शिरस्त्राण"
+    },
+    "help": {
+      "en": "to make things easier for someone",
+      "hi": "मदद, सहायता"
+    },
+    "helpless": {
+      "en": "unable to help yourself",
+      "hi": "असहाय, लाचार, बेबस"
+    },
+    "herd": {
+      "en": "a large group of animals",
+      "hi": "झुंड, रेवड़"
+    },
+    "heritage": {
+      "en": "traditions and history passed down",
+      "hi": "विरासत, धरोहर"
+    },
+    "hero": {
+      "en": "a brave person admired by others",
+      "hi": "नायक, वीर, हीरो"
+    },
+    "hesitate": {
+      "en": "to wait because you are unsure",
+      "hi": "हिचकिचाना, झिझकना"
+    },
+    "hide": {
+      "en": "to keep out of sight",
+      "hi": "छिपना, छिपाना"
+    },
+    "hijack": {
+      "en": "to take control of a vehicle by force",
+      "hi": "अपहरण करना, जबरन कब्ज़ा"
+    },
+    "hijacking": {
+      "en": "seizing a vehicle or plane by force",
+      "hi": "अपहरण, विमान अपहरण"
+    },
+    "hindrance": {
+      "en": "something that blocks progress",
+      "hi": "बाधा, रुकावट, अड़चन"
+    },
+    "hint": {
+      "en": "a small clue",
+      "hi": "संकेत, इशारा"
+    },
+    "history": {
+      "en": "the study of past events",
+      "hi": "इतिहास"
+    },
+    "hit": {
+      "en": "to strike; a success",
+      "hi": "मारना, प्रहार, सफलता"
+    },
+    "hobby": {
+      "en": "an activity done for pleasure",
+      "hi": "शौक़, रुचि"
+    },
+    "holiday": {
+      "en": "a day off from work or school",
+      "hi": "छुट्टी, अवकाश"
+    },
+    "holidays": {
+      "en": "days off from work or school",
+      "hi": "छुट्टियाँ, अवकाश"
+    },
+    "home": {
+      "en": "the place where you live",
+      "hi": "घर, निवास"
+    },
+    "honest": {
+      "en": "truthful and fair",
+      "hi": "ईमानदार, सच्चा"
+    },
+    "honesty": {
+      "en": "being truthful and fair",
+      "hi": "ईमानदारी, सच्चाई"
+    },
+    "honey": {
+      "en": "sweet food made by bees",
+      "hi": "शहद, मधु"
+    },
+    "honeymoon": {
+      "en": "holiday of a newly married couple",
+      "hi": "हनीमून, मधुचंद्र"
+    },
+    "honour": {
+      "en": "respect, or a mark of respect",
+      "hi": "सम्मान, इज़्ज़त, मान"
+    },
+    "hood": {
+      "en": "a head covering; a car's bonnet",
+      "hi": "टोपा, हुड, बोनट"
+    },
+    "hope": {
+      "en": "wishing and expecting something good",
+      "hi": "आशा, उम्मीद"
+    },
+    "hostel": {
+      "en": "a place where students live",
+      "hi": "छात्रावास, हॉस्टल"
+    },
+    "house": {
+      "en": "a building where people live",
+      "hi": "घर, मकान"
+    },
+    "humanity": {
+      "en": "all people; also kindness to others",
+      "hi": "मानवता, इंसानियत"
+    },
+    "humble": {
+      "en": "not proud or boastful",
+      "hi": "विनम्र, नम्र"
+    },
+    "humour": {
+      "en": "the quality of being funny",
+      "hi": "हास्य, विनोद, मज़ाक़"
+    },
+    "hunger": {
+      "en": "need for food; a strong desire",
+      "hi": "भूख, लालसा"
+    },
+    "hungry": {
+      "en": "wanting food",
+      "hi": "भूखा"
+    },
+    "hurdle": {
+      "en": "an obstacle you must get over",
+      "hi": "बाधा, रुकावट"
+    },
+    "hurry": {
+      "en": "to move or act quickly",
+      "hi": "जल्दी, जल्दबाज़ी"
+    },
+    "ice": {
+      "en": "frozen water",
+      "hi": "बर्फ़"
+    },
+    "idea": {
+      "en": "a thought or plan in the mind",
+      "hi": "विचार, ख़्याल, सुझाव"
+    },
+    "identity": {
+      "en": "who a person is",
+      "hi": "पहचान"
+    },
+    "idle": {
+      "en": "doing nothing; lazy",
+      "hi": "बेकार, निठल्ला, आलसी"
+    },
+    "idleness": {
+      "en": "laziness, doing nothing",
+      "hi": "आलस्य, बेकारी"
+    },
+    "ill": {
+      "en": "sick, unwell; bad",
+      "hi": "बीमार, अस्वस्थ, बुरा"
+    },
+    "illegal": {
+      "en": "against the law",
+      "hi": "ग़ैरक़ानूनी, अवैध"
+    },
+    "illiteracy": {
+      "en": "inability to read and write",
+      "hi": "निरक्षरता, अनपढ़ता"
+    },
+    "illness": {
+      "en": "sickness, disease",
+      "hi": "बीमारी, रोग"
+    },
+    "image": {
+      "en": "a picture; public reputation",
+      "hi": "छवि, चित्र, प्रतिमा"
+    },
+    "imagination": {
+      "en": "the mind's power to form new ideas",
+      "hi": "कल्पना, कल्पनाशक्ति"
+    },
+    "immediate": {
+      "en": "happening at once",
+      "hi": "तत्काल, तुरंत"
+    },
+    "immoral": {
+      "en": "morally wrong",
+      "hi": "अनैतिक"
+    },
+    "important": {
+      "en": "mattering a lot",
+      "hi": "महत्वपूर्ण, ज़रूरी"
+    },
+    "impossible": {
+      "en": "not able to be done",
+      "hi": "असंभव, नामुमकिन"
+    },
+    "impress": {
+      "en": "to make someone admire you",
+      "hi": "प्रभावित करना, छाप छोड़ना"
+    },
+    "imprison": {
+      "en": "to put in jail",
+      "hi": "क़ैद करना, जेल में डालना"
+    },
+    "improve": {
+      "en": "to make or become better",
+      "hi": "सुधारना, बेहतर बनाना"
+    },
+    "improvement": {
+      "en": "the act of getting better",
+      "hi": "सुधार, बेहतरी"
+    },
+    "inauguration": {
+      "en": "a formal opening ceremony",
+      "hi": "उद्घाटन, शुभारंभ"
+    },
+    "increase": {
+      "en": "to become or make larger",
+      "hi": "बढ़ना, बढ़ाना, वृद्धि"
+    },
+    "indeed": {
+      "en": "truly, really",
+      "hi": "वास्तव में, सचमुच"
+    },
+    "indefinite": {
+      "en": "not clear or fixed; without a set limit",
+      "hi": "अनिश्चित, अस्पष्ट"
+    },
+    "independence": {
+      "en": "freedom from outside control",
+      "hi": "स्वतंत्रता, आज़ादी"
+    },
+    "independent": {
+      "en": "free, not depending on others",
+      "hi": "स्वतंत्र, आत्मनिर्भर"
+    },
+    "india": {
+      "en": "our country, also called Bharat",
+      "hi": "भारत, हिंदुस्तान"
+    },
+    "indicate": {
+      "en": "to point out; to show",
+      "hi": "संकेत करना, दर्शाना"
+    },
+    "indiscipline": {
+      "en": "lack of discipline",
+      "hi": "अनुशासनहीनता"
+    },
+    "inference": {
+      "en": "a conclusion drawn from facts",
+      "hi": "निष्कर्ष, अनुमान"
+    },
+    "inferior": {
+      "en": "lower in rank or quality",
+      "hi": "निम्न, घटिया, कमतर"
+    },
+    "influence": {
+      "en": "the power to affect others",
+      "hi": "प्रभाव, असर"
+    },
+    "information": {
+      "en": "facts or knowledge given",
+      "hi": "जानकारी, सूचना"
+    },
+    "initiation": {
+      "en": "a formal start or admission",
+      "hi": "आरंभ, दीक्षा, शुरुआत"
+    },
+    "initiative": {
+      "en": "taking the first step without being told",
+      "hi": "पहल, शुरुआत"
+    },
+    "injure": {
+      "en": "to hurt or wound",
+      "hi": "चोट पहुँचाना, घायल करना"
+    },
+    "injustice": {
+      "en": "unfair treatment",
+      "hi": "अन्याय, नाइंसाफ़ी"
+    },
+    "inner": {
+      "en": "inside, inward",
+      "hi": "भीतरी, आंतरिक"
+    },
+    "innovation": {
+      "en": "a new idea or method",
+      "hi": "नवाचार, नई खोज, नयापन"
+    },
+    "inspection": {
+      "en": "an official careful check",
+      "hi": "निरीक्षण, जाँच, मुआयना"
+    },
+    "inspiration": {
+      "en": "something that makes you want to act",
+      "hi": "प्रेरणा"
+    },
+    "institute": {
+      "en": "an organisation for study; to set up",
+      "hi": "संस्थान, स्थापित करना"
+    },
+    "instructions": {
+      "en": "directions on how to do something",
+      "hi": "निर्देश, हिदायतें"
+    },
+    "insult": {
+      "en": "to speak or act rudely to hurt",
+      "hi": "अपमान, बेइज़्ज़ती"
+    },
+    "intake": {
+      "en": "amount taken in; entry of recruits",
+      "hi": "सेवन, ग्रहण, भर्ती"
+    },
+    "integrity": {
+      "en": "honesty and strong moral principles",
+      "hi": "ईमानदारी, सत्यनिष्ठा"
+    },
+    "intelligence": {
+      "en": "mental ability; also secret military information",
+      "hi": "बुद्धि, समझ, ख़ुफ़िया जानकारी"
+    },
+    "intelligent": {
+      "en": "quick to learn and understand",
+      "hi": "बुद्धिमान, होशियार"
+    },
+    "interest": {
+      "en": "wish to know more; money on a loan",
+      "hi": "रुचि, दिलचस्पी, ब्याज"
+    },
+    "interference": {
+      "en": "getting involved where not wanted",
+      "hi": "दख़ल, हस्तक्षेप"
+    },
+    "internet": {
+      "en": "the global computer network",
+      "hi": "इंटरनेट"
+    },
+    "interpretation": {
+      "en": "the meaning you give to something",
+      "hi": "व्याख्या, अर्थ"
+    },
+    "interpreter": {
+      "en": "a person who translates speech",
+      "hi": "दुभाषिया, अनुवादक"
+    },
+    "invert": {
+      "en": "to turn upside down",
+      "hi": "उलटना, औंधा करना"
+    },
+    "invite": {
+      "en": "to ask someone to come",
+      "hi": "आमंत्रित करना, न्योता देना, बुलाना"
+    },
+    "invoke": {
+      "en": "to call upon for help or support",
+      "hi": "आह्वान करना, पुकारना"
+    },
+    "irresponsible": {
+      "en": "not taking proper care or duty",
+      "hi": "ग़ैरज़िम्मेदार, लापरवाह"
+    },
+    "irritate": {
+      "en": "to annoy",
+      "hi": "चिढ़ाना, खीझ दिलाना, परेशान करना"
+    },
+    "jail": {
+      "en": "prison",
+      "hi": "जेल, कारागार"
+    },
+    "jealous": {
+      "en": "unhappy at another's success or luck",
+      "hi": "ईर्ष्यालु, जलने वाला"
+    },
+    "jog": {
+      "en": "to run slowly for exercise",
+      "hi": "धीरे दौड़ना, जॉगिंग"
+    },
+    "join": {
+      "en": "to connect; to become a member",
+      "hi": "जोड़ना, शामिल होना"
+    },
+    "joint": {
+      "en": "shared; where two bones meet",
+      "hi": "संयुक्त, जोड़"
+    },
+    "joke": {
+      "en": "something said to make people laugh",
+      "hi": "मज़ाक़, चुटकुला"
+    },
+    "journal": {
+      "en": "a diary or a magazine",
+      "hi": "पत्रिका, डायरी, रोज़नामचा"
+    },
+    "journalist": {
+      "en": "a person who reports news",
+      "hi": "पत्रकार"
+    },
+    "journey": {
+      "en": "travel from one place to another",
+      "hi": "यात्रा, सफ़र"
+    },
+    "joy": {
+      "en": "great happiness",
+      "hi": "आनंद, ख़ुशी"
+    },
+    "judge": {
+      "en": "to assess; one who decides court cases",
+      "hi": "न्यायाधीश, जज, परखना"
+    },
+    "judgment": {
+      "en": "ability to decide wisely; a decision",
+      "hi": "निर्णय, विवेक, फ़ैसला"
+    },
+    "judicious": {
+      "en": "wise and sensible",
+      "hi": "विवेकपूर्ण, समझदार"
+    },
+    "juice": {
+      "en": "liquid from fruit",
+      "hi": "रस, जूस"
+    },
+    "jump": {
+      "en": "to spring into the air",
+      "hi": "कूदना, छलाँग"
+    },
+    "jungle": {
+      "en": "a thick forest",
+      "hi": "जंगल, वन"
+    },
+    "junior": {
+      "en": "lower in rank or younger",
+      "hi": "कनिष्ठ, छोटा"
+    },
+    "jupiter": {
+      "en": "the largest planet of the solar system",
+      "hi": "बृहस्पति, गुरु ग्रह"
+    },
+    "jury": {
+      "en": "a group judging a case or contest",
+      "hi": "जूरी, निर्णायक मंडल"
+    },
+    "just": {
+      "en": "fair; only; exactly",
+      "hi": "न्यायपूर्ण, उचित, केवल"
+    },
+    "justice": {
+      "en": "fair treatment; the rule of law",
+      "hi": "न्याय, इंसाफ़"
+    },
+    "keen": {
+      "en": "eager; sharp",
+      "hi": "उत्सुक, तेज़, तीव्र"
+    },
+    "keep": {
+      "en": "to hold or retain",
+      "hi": "रखना, बनाए रखना"
+    },
+    "kerosene": {
+      "en": "fuel oil for lamps and stoves",
+      "hi": "मिट्टी का तेल, केरोसिन"
+    },
+    "kettle": {
+      "en": "a pot for boiling water",
+      "hi": "केतली"
+    },
+    "key": {
+      "en": "a tool that opens locks; also most important",
+      "hi": "चाबी, कुंजी, मुख्य"
+    },
+    "kidnap": {
+      "en": "to take someone away by force",
+      "hi": "अपहरण करना"
+    },
+    "kidney": {
+      "en": "the organ that cleans the blood",
+      "hi": "गुर्दा, किडनी"
+    },
+    "kill": {
+      "en": "to cause death",
+      "hi": "मारना, हत्या करना"
+    },
+    "kind": {
+      "en": "caring and helpful; also a type",
+      "hi": "दयालु, कृपालु, प्रकार"
+    },
+    "kindness": {
+      "en": "being caring and helpful",
+      "hi": "दयालुता, दया, करुणा"
+    },
+    "kitchen": {
+      "en": "the room where food is cooked",
+      "hi": "रसोई, रसोईघर"
+    },
+    "knife": {
+      "en": "a cutting blade with a handle",
+      "hi": "चाकू, छुरी"
+    },
+    "knight": {
+      "en": "a brave mounted warrior; an honour title",
+      "hi": "योद्धा, शूरवीर, नाइट"
+    },
+    "know": {
+      "en": "to be aware of",
+      "hi": "जानना, पता होना"
+    },
+    "knowledge": {
+      "en": "what you know and understand",
+      "hi": "ज्ञान, जानकारी"
+    },
+    "known": {
+      "en": "familiar; recognised",
+      "hi": "जाना-पहचाना, प्रसिद्ध"
+    },
+    "label": {
+      "en": "a tag giving information",
+      "hi": "पर्ची, लेबल, ठप्पा"
+    },
+    "lack": {
+      "en": "shortage, not having enough",
+      "hi": "कमी, अभाव"
+    },
+    "lame": {
+      "en": "unable to walk properly; weak",
+      "hi": "लँगड़ा, कमज़ोर"
+    },
+    "language": {
+      "en": "the words people use to communicate",
+      "hi": "भाषा, ज़बान"
+    },
+    "last": {
+      "en": "final; to continue for a time",
+      "hi": "अंतिम, आख़िरी, टिकना"
+    },
+    "late": {
+      "en": "after the expected time",
+      "hi": "देर, देरी से, विलंब"
+    },
+    "laugh": {
+      "en": "to show joy with sound",
+      "hi": "हँसना, हँसी"
+    },
+    "laughing": {
+      "en": "showing amusement with sounds of joy",
+      "hi": "हँसना, हँसता हुआ"
+    },
+    "laughter": {
+      "en": "the sound of laughing",
+      "hi": "हँसी, ठहाका"
+    },
+    "law": {
+      "en": "rules made by the government",
+      "hi": "क़ानून, विधि, नियम"
+    },
+    "laziness": {
+      "en": "unwillingness to work",
+      "hi": "आलस, सुस्ती"
+    },
+    "lazy": {
+      "en": "not willing to work",
+      "hi": "आलसी, सुस्त"
+    },
+    "lead": {
+      "en": "to guide others or be in front",
+      "hi": "नेतृत्व करना, आगे रहना"
+    },
+    "leader": {
+      "en": "a person who guides a group",
+      "hi": "नेता, अगुआ, मुखिया"
+    },
+    "leadership": {
+      "en": "the ability to guide a group",
+      "hi": "नेतृत्व"
+    },
+    "leaf": {
+      "en": "a flat green part of a plant",
+      "hi": "पत्ता, पत्ती"
+    },
+    "learn": {
+      "en": "to gain knowledge or skill",
+      "hi": "सीखना"
+    },
+    "learned": {
+      "en": "having much knowledge; also past of learn",
+      "hi": "विद्वान, ज्ञानी, सीखा हुआ"
+    },
+    "learning": {
+      "en": "gaining knowledge or skill",
+      "hi": "सीखना, पढ़ाई, ज्ञान"
+    },
+    "leave": {
+      "en": "to go away; time off work",
+      "hi": "छोड़ना, जाना, छुट्टी"
+    },
+    "lend": {
+      "en": "to give something for a short time",
+      "hi": "उधार देना"
+    },
+    "lesson": {
+      "en": "something you learn; a class",
+      "hi": "सबक, पाठ, सीख"
+    },
+    "lie": {
+      "en": "a false statement; also to rest flat",
+      "hi": "झूठ, लेटना"
+    },
+    "lies": {
+      "en": "false statements",
+      "hi": "झूठ, झूठी बातें"
+    },
+    "lieutenant": {
+      "en": "a junior commissioned officer rank",
+      "hi": "लेफ़्टिनेंट"
+    },
+    "life": {
+      "en": "the state of being alive",
+      "hi": "जीवन, ज़िंदगी"
+    },
+    "light": {
+      "en": "brightness that lets us see; also not heavy",
+      "hi": "रोशनी, प्रकाश, हल्का"
+    },
+    "limit": {
+      "en": "the point beyond which something stops",
+      "hi": "सीमा, हद"
+    },
+    "line": {
+      "en": "a long thin mark; also a row",
+      "hi": "रेखा, पंक्ति, कतार"
+    },
+    "listen": {
+      "en": "to pay attention to sound",
+      "hi": "सुनना, ध्यान देना"
+    },
+    "literacy": {
+      "en": "the ability to read and write",
+      "hi": "साक्षरता"
+    },
+    "literal": {
+      "en": "exact, word for word",
+      "hi": "शाब्दिक, अक्षरशः"
+    },
+    "literary": {
+      "en": "related to books and writing",
+      "hi": "साहित्यिक"
+    },
+    "live": {
+      "en": "to be alive; to stay somewhere",
+      "hi": "जीना, रहना"
+    },
+    "liveliness": {
+      "en": "being full of energy",
+      "hi": "जीवंतता, फुर्ती, ज़िंदादिली"
+    },
+    "lively": {
+      "en": "full of life and energy",
+      "hi": "जीवंत, फुर्तीला, ज़िंदादिल"
+    },
+    "loafer": {
+      "en": "an idle, aimless person",
+      "hi": "आवारा, निकम्मा"
+    },
+    "local": {
+      "en": "of a nearby area",
+      "hi": "स्थानीय"
+    },
+    "lock": {
+      "en": "a device to keep something shut",
+      "hi": "ताला, बंद करना"
+    },
+    "lone": {
+      "en": "single, alone",
+      "hi": "अकेला, एकमात्र"
+    },
+    "lonely": {
+      "en": "sad from being alone",
+      "hi": "अकेला, एकाकी, तन्हा"
+    },
+    "loose": {
+      "en": "not tight; free",
+      "hi": "ढीला, खुला"
+    },
+    "lord": {
+      "en": "a master or ruler; also God",
+      "hi": "स्वामी, मालिक, प्रभु"
+    },
+    "lose": {
+      "en": "to fail to win; to no longer have",
+      "hi": "हारना, खोना, गँवाना"
+    },
+    "lost": {
+      "en": "unable to find the way; also defeated",
+      "hi": "खोया हुआ, भटका हुआ, हारा हुआ"
+    },
+    "loud": {
+      "en": "making a lot of noise",
+      "hi": "ऊँची आवाज़, तेज़, ज़ोर से"
+    },
+    "love": {
+      "en": "deep affection",
+      "hi": "प्यार, प्रेम, मोहब्बत"
+    },
+    "loyal": {
+      "en": "always supporting a person or group",
+      "hi": "वफ़ादार, निष्ठावान"
+    },
+    "loyalty": {
+      "en": "faithful support, allegiance",
+      "hi": "वफ़ादारी, निष्ठा"
+    },
+    "luck": {
+      "en": "chance; good or bad fortune",
+      "hi": "किस्मत, भाग्य"
+    },
+    "machine": {
+      "en": "a device that does work",
+      "hi": "मशीन, यंत्र"
+    },
+    "mad": {
+      "en": "angry, or mentally unwell",
+      "hi": "पागल, गुस्से में"
+    },
+    "major": {
+      "en": "very important; also an army rank",
+      "hi": "प्रमुख, बड़ा, मेजर"
+    },
+    "make": {
+      "en": "to build, create or cause",
+      "hi": "बनाना, निर्माण करना"
+    },
+    "man": {
+      "en": "an adult male; a human being",
+      "hi": "आदमी, मनुष्य, पुरुष"
+    },
+    "manage": {
+      "en": "to control or handle well",
+      "hi": "प्रबंध करना, संभालना"
+    },
+    "manufacture": {
+      "en": "to make goods in factories",
+      "hi": "निर्माण करना, उत्पादन"
+    },
+    "map": {
+      "en": "a drawing showing places and roads",
+      "hi": "नक़्शा, मानचित्र"
+    },
+    "march": {
+      "en": "to walk in step like soldiers",
+      "hi": "कूच, मार्च करना"
+    },
+    "marriage": {
+      "en": "the union of husband and wife",
+      "hi": "विवाह, शादी"
+    },
+    "master": {
+      "en": "an expert; also one in control",
+      "hi": "स्वामी, मालिक, उस्ताद, निपुण"
+    },
+    "match": {
+      "en": "a game; to be equal or suit",
+      "hi": "मुक़ाबला, मैच, मेल खाना"
+    },
+    "matter": {
+      "en": "a subject or issue; substance",
+      "hi": "विषय, मामला, पदार्थ"
+    },
+    "mature": {
+      "en": "able to act sensibly like an adult",
+      "hi": "परिपक्व, समझदार"
+    },
+    "mean": {
+      "en": "unkind, stingy; to signify",
+      "hi": "नीच, कंजूस, मतलब होना"
+    },
+    "mechanic": {
+      "en": "a person who repairs machines",
+      "hi": "मिस्त्री, मैकेनिक"
+    },
+    "media": {
+      "en": "newspapers, TV, radio and internet",
+      "hi": "मीडिया, संचार माध्यम"
+    },
+    "medicine": {
+      "en": "something taken to cure illness",
+      "hi": "दवा, दवाई, औषधि"
+    },
+    "meet": {
+      "en": "to come together with someone",
+      "hi": "मिलना, भेंट करना"
+    },
+    "meeting": {
+      "en": "people coming together to discuss",
+      "hi": "बैठक, मुलाक़ात, सभा"
+    },
+    "melodious": {
+      "en": "pleasant to hear, tuneful",
+      "hi": "सुरीला, मधुर"
+    },
+    "memory": {
+      "en": "power to remember; something remembered",
+      "hi": "याददाश्त, स्मृति, याद"
+    },
+    "mend": {
+      "en": "to repair",
+      "hi": "मरम्मत करना, ठीक करना, सुधारना"
+    },
+    "mercy": {
+      "en": "kindness shown instead of punishment",
+      "hi": "दया, रहम, करुणा"
+    },
+    "merit": {
+      "en": "a good quality that deserves credit",
+      "hi": "योग्यता, गुण, ख़ूबी"
+    },
+    "message": {
+      "en": "information sent to someone",
+      "hi": "संदेश, पैग़ाम"
+    },
+    "method": {
+      "en": "a way of doing something",
+      "hi": "तरीका, विधि, पद्धति"
+    },
+    "mind": {
+      "en": "the thinking part of a person",
+      "hi": "मन, दिमाग़, बुद्धि"
+    },
+    "minimum": {
+      "en": "the least possible amount",
+      "hi": "न्यूनतम, कम से कम"
+    },
+    "minister": {
+      "en": "a senior member of the government",
+      "hi": "मंत्री"
+    },
+    "minor": {
+      "en": "small, less important; also a child",
+      "hi": "छोटा, मामूली, नाबालिग"
+    },
+    "minute": {
+      "en": "sixty seconds; very small",
+      "hi": "मिनट, बहुत छोटा"
+    },
+    "mischief": {
+      "en": "small naughty behaviour",
+      "hi": "शरारत, नटखटपन"
+    },
+    "miser": {
+      "en": "a person who hates spending money",
+      "hi": "कंजूस"
+    },
+    "mistakes": {
+      "en": "errors, wrong actions",
+      "hi": "गलतियाँ, भूलें"
+    },
+    "misunderstanding": {
+      "en": "a failure to understand correctly",
+      "hi": "ग़लतफ़हमी"
+    },
+    "misuse": {
+      "en": "wrong or improper use",
+      "hi": "दुरुपयोग"
+    },
+    "mobile": {
+      "en": "able to move; a cell phone",
+      "hi": "गतिशील, मोबाइल फ़ोन"
+    },
+    "model": {
+      "en": "an example to copy; a small copy",
+      "hi": "आदर्श, नमूना, मॉडल"
+    },
+    "money": {
+      "en": "coins and notes used to buy things",
+      "hi": "पैसा, धन, रुपया"
+    },
+    "monkey": {
+      "en": "a tree-climbing animal",
+      "hi": "बंदर"
+    },
+    "mood": {
+      "en": "state of mind or feeling",
+      "hi": "मनोदशा, मिज़ाज, मूड"
+    },
+    "moon": {
+      "en": "the Earth's natural satellite",
+      "hi": "चाँद, चंद्रमा"
+    },
+    "moral": {
+      "en": "about right and wrong; a lesson",
+      "hi": "नैतिक, नैतिक शिक्षा"
+    },
+    "morale": {
+      "en": "confidence and spirit of a group",
+      "hi": "मनोबल, हौसला"
+    },
+    "mother": {
+      "en": "a female parent",
+      "hi": "माँ, माता"
+    },
+    "motivation": {
+      "en": "the reason or drive to act",
+      "hi": "प्रेरणा, उत्साह"
+    },
+    "mountain": {
+      "en": "a very high hill",
+      "hi": "पहाड़, पर्वत"
+    },
+    "move": {
+      "en": "to change place or position",
+      "hi": "हिलना, चलना, क़दम"
+    },
+    "movement": {
+      "en": "moving; also a group with a cause",
+      "hi": "गति, हलचल, आंदोलन"
+    },
+    "murder": {
+      "en": "unlawful killing of a person",
+      "hi": "हत्या, क़त्ल"
+    },
+    "music": {
+      "en": "pleasant sounds of songs and instruments",
+      "hi": "संगीत"
+    },
+    "must": {
+      "en": "have to; necessary",
+      "hi": "अवश्य, ज़रूरी, चाहिए"
+    },
+    "mutation": {
+      "en": "a change in genes or form",
+      "hi": "बदलाव, उत्परिवर्तन"
+    },
+    "mutual": {
+      "en": "shared by both sides",
+      "hi": "आपसी, परस्पर"
+    },
+    "narrow": {
+      "en": "small in width; limited",
+      "hi": "संकरा, तंग, संकीर्ण"
+    },
+    "nasty": {
+      "en": "very unpleasant or unkind",
+      "hi": "घिनौना, बुरा, गंदा"
+    },
+    "nation": {
+      "en": "a country and its people",
+      "hi": "राष्ट्र, देश"
+    },
+    "nature": {
+      "en": "the natural world or someone's character",
+      "hi": "प्रकृति, स्वभाव"
+    },
+    "naughty": {
+      "en": "badly behaved, mischievous",
+      "hi": "शरारती, नटखट"
+    },
+    "navy": {
+      "en": "the military branch that fights at sea",
+      "hi": "नौसेना"
+    },
+    "near": {
+      "en": "close by",
+      "hi": "पास, निकट, नज़दीक"
+    },
+    "necessity": {
+      "en": "something you must have",
+      "hi": "ज़रूरत, आवश्यकता"
+    },
+    "need": {
+      "en": "to require; something necessary",
+      "hi": "ज़रूरत, आवश्यकता"
+    },
+    "needy": {
+      "en": "poor, lacking basic needs",
+      "hi": "ज़रूरतमंद, ग़रीब"
+    },
+    "neglect": {
+      "en": "to fail to care for something",
+      "hi": "उपेक्षा करना, अनदेखी करना"
+    },
+    "neighbour": {
+      "en": "a person living next door",
+      "hi": "पड़ोसी"
+    },
+    "nephew": {
+      "en": "son of one's brother or sister",
+      "hi": "भतीजा, भांजा"
+    },
+    "nervous": {
+      "en": "worried and jumpy",
+      "hi": "घबराया हुआ, बेचैन"
+    },
+    "never": {
+      "en": "not at any time",
+      "hi": "कभी नहीं"
+    },
+    "new": {
+      "en": "not old; fresh",
+      "hi": "नया, नवीन"
+    },
+    "news": {
+      "en": "report of recent events",
+      "hi": "समाचार, ख़बर"
+    },
+    "newspaper": {
+      "en": "a paper printed with the news",
+      "hi": "अख़बार, समाचार पत्र"
+    },
+    "next": {
+      "en": "coming just after",
+      "hi": "अगला, इसके बाद"
+    },
+    "night": {
+      "en": "the dark time after sunset",
+      "hi": "रात, रात्रि"
+    },
+    "noble": {
+      "en": "having high moral qualities; of high rank",
+      "hi": "महान, नेक, कुलीन"
+    },
+    "noise": {
+      "en": "loud unpleasant sound",
+      "hi": "शोर, कोलाहल"
+    },
+    "north": {
+      "en": "the direction opposite to south",
+      "hi": "उत्तर"
+    },
+    "nothing": {
+      "en": "not anything",
+      "hi": "कुछ नहीं"
+    },
+    "notice": {
+      "en": "to see or become aware of",
+      "hi": "ध्यान देना, सूचना"
+    },
+    "novel": {
+      "en": "a long story book; new and unusual",
+      "hi": "उपन्यास, नया, अनोखा"
+    },
+    "number": {
+      "en": "a figure used to count",
+      "hi": "संख्या, अंक"
+    },
+    "nurse": {
+      "en": "a person who cares for the sick",
+      "hi": "नर्स, परिचारिका"
+    },
+    "obedience": {
+      "en": "following orders willingly",
+      "hi": "आज्ञापालन, आज्ञाकारिता"
+    },
+    "obesity": {
+      "en": "being very overweight",
+      "hi": "मोटापा"
+    },
+    "obey": {
+      "en": "to follow an order",
+      "hi": "आज्ञा मानना, पालन करना"
+    },
+    "object": {
+      "en": "a thing; an aim; to oppose",
+      "hi": "वस्तु, उद्देश्य, आपत्ति करना"
+    },
+    "oblige": {
+      "en": "to compel; to do a favour",
+      "hi": "बाध्य करना, उपकार करना"
+    },
+    "observation": {
+      "en": "careful watching or noticing",
+      "hi": "अवलोकन, निरीक्षण"
+    },
+    "observe": {
+      "en": "to watch carefully; to follow (a rule)",
+      "hi": "ध्यान से देखना, पालन करना"
+    },
+    "observer": {
+      "en": "one who watches carefully",
+      "hi": "पर्यवेक्षक, प्रेक्षक"
+    },
+    "obstacle": {
+      "en": "something that blocks progress",
+      "hi": "बाधा, रुकावट"
+    },
+    "obtain": {
+      "en": "to get, acquire",
+      "hi": "प्राप्त करना, हासिल करना"
+    },
+    "obvious": {
+      "en": "easy to see or understand",
+      "hi": "स्पष्ट, ज़ाहिर"
+    },
+    "occasion": {
+      "en": "a special event; an opportunity",
+      "hi": "अवसर, मौक़ा"
+    },
+    "occur": {
+      "en": "to happen",
+      "hi": "घटित होना, होना"
+    },
+    "odd": {
+      "en": "strange, unusual; also not even",
+      "hi": "अजीब, विषम"
+    },
+    "off": {
+      "en": "away; not on",
+      "hi": "बंद, दूर"
+    },
+    "offer": {
+      "en": "to hold out something for acceptance",
+      "hi": "पेशकश, प्रस्ताव, देना"
+    },
+    "officer": {
+      "en": "a person in command, especially in the forces",
+      "hi": "अधिकारी, अफ़सर"
+    },
+    "old": {
+      "en": "having lived long; not new",
+      "hi": "बूढ़ा, पुराना"
+    },
+    "once": {
+      "en": "one time; formerly",
+      "hi": "एक बार, कभी"
+    },
+    "operation": {
+      "en": "a planned military action; also surgery",
+      "hi": "अभियान, कार्रवाई, ऑपरेशन"
+    },
+    "opportunities": {
+      "en": "good chances to do something",
+      "hi": "अवसर, मौक़े"
+    },
+    "opportunity": {
+      "en": "a chance to do something",
+      "hi": "अवसर, मौका"
+    },
+    "optimism": {
+      "en": "hopefulness about the future",
+      "hi": "आशावाद, आशा"
+    },
+    "optimist": {
+      "en": "someone who expects good things",
+      "hi": "आशावादी"
+    },
+    "orange": {
+      "en": "a citrus fruit; its colour",
+      "hi": "संतरा, नारंगी"
+    },
+    "order": {
+      "en": "a command; neat arrangement",
+      "hi": "आदेश, हुक्म, क्रम"
+    },
+    "organise": {
+      "en": "to arrange things in order",
+      "hi": "आयोजित करना, व्यवस्थित करना"
+    },
+    "organization": {
+      "en": "a group of people with a shared purpose",
+      "hi": "संगठन, संस्था"
+    },
+    "over": {
+      "en": "above; also finished",
+      "hi": "ऊपर, ख़त्म, समाप्त"
+    },
+    "overcome": {
+      "en": "to get past a difficulty",
+      "hi": "पार पाना, क़ाबू पाना, जीतना"
+    },
+    "padlock": {
+      "en": "a detachable lock with a hinged loop",
+      "hi": "ताला"
+    },
+    "pain": {
+      "en": "a hurting feeling in body or mind",
+      "hi": "दर्द, पीड़ा"
+    },
+    "paint": {
+      "en": "coloured liquid; to make pictures",
+      "hi": "रंग, रंगना, चित्र बनाना"
+    },
+    "pakistan": {
+      "en": "India's western neighbouring country",
+      "hi": "पाकिस्तान, पड़ोसी देश"
+    },
+    "paper": {
+      "en": "thin sheets for writing; a newspaper",
+      "hi": "काग़ज़, अख़बार"
+    },
+    "parade": {
+      "en": "a formal march of troops",
+      "hi": "परेड, क़वायद"
+    },
+    "parent": {
+      "en": "a father or mother",
+      "hi": "माता-पिता, अभिभावक"
+    },
+    "park": {
+      "en": "a public garden; to stop a vehicle",
+      "hi": "उद्यान, पार्क, गाड़ी खड़ी करना"
+    },
+    "participate": {
+      "en": "to take part",
+      "hi": "भाग लेना, हिस्सा लेना"
+    },
+    "partner": {
+      "en": "one who shares an activity",
+      "hi": "साथी, भागीदार"
+    },
+    "party": {
+      "en": "a celebration; also a political group",
+      "hi": "दावत, समारोह, दल"
+    },
+    "passenger": {
+      "en": "a traveller in a vehicle",
+      "hi": "यात्री, सवारी"
+    },
+    "past": {
+      "en": "time gone by",
+      "hi": "अतीत, भूतकाल, बीता हुआ"
+    },
+    "patience": {
+      "en": "calmly waiting without complaining",
+      "hi": "धैर्य, सब्र"
+    },
+    "patient": {
+      "en": "calm in waiting; a sick person",
+      "hi": "धैर्यवान, सहनशील, रोगी"
+    },
+    "patriotism": {
+      "en": "love for your country",
+      "hi": "देशभक्ति"
+    },
+    "pay": {
+      "en": "to give money for something",
+      "hi": "भुगतान करना, चुकाना, वेतन"
+    },
+    "peace": {
+      "en": "calm and freedom from fighting",
+      "hi": "शांति, अमन"
+    },
+    "peep": {
+      "en": "to look quickly or secretly",
+      "hi": "झाँकना, ताक-झाँक"
+    },
+    "perfect": {
+      "en": "without fault, complete",
+      "hi": "पूर्ण, उत्तम, निर्दोष"
+    },
+    "period": {
+      "en": "a length of time",
+      "hi": "अवधि, काल"
+    },
+    "persist": {
+      "en": "to continue firmly despite difficulty",
+      "hi": "डटे रहना, लगे रहना"
+    },
+    "person": {
+      "en": "a human being",
+      "hi": "व्यक्ति, इंसान"
+    },
+    "persuade": {
+      "en": "to make someone agree by talking",
+      "hi": "मनाना, राज़ी करना"
+    },
+    "pet": {
+      "en": "a tame animal kept at home",
+      "hi": "पालतू जानवर"
+    },
+    "philosophy": {
+      "en": "the study of life, truth and ideas",
+      "hi": "दर्शन, दर्शनशास्त्र, फ़लसफ़ा"
+    },
+    "picnic": {
+      "en": "a meal eaten outdoors on an outing",
+      "hi": "सैर-सपाटा, पिकनिक"
+    },
+    "pity": {
+      "en": "sorrow for others' suffering",
+      "hi": "दया, तरस"
+    },
+    "plan": {
+      "en": "a set of steps to reach a goal",
+      "hi": "योजना, रूपरेखा"
+    },
+    "planning": {
+      "en": "making plans in advance",
+      "hi": "योजना बनाना, नियोजन"
+    },
+    "play": {
+      "en": "to take part in games; also a drama",
+      "hi": "खेलना, खेल, नाटक"
+    },
+    "player": {
+      "en": "a person who plays a game",
+      "hi": "खिलाड़ी"
+    },
+    "playground": {
+      "en": "an open area for games",
+      "hi": "खेल का मैदान"
+    },
+    "pleasure": {
+      "en": "happiness, enjoyment",
+      "hi": "आनंद, ख़ुशी, सुख"
+    },
+    "poetry": {
+      "en": "poems; writing with rhythm",
+      "hi": "कविता, काव्य, शायरी"
+    },
+    "point": {
+      "en": "a sharp end; a main idea",
+      "hi": "बिंदु, नोक, मुद्दा"
+    },
+    "poison": {
+      "en": "a substance that harms or kills",
+      "hi": "ज़हर, विष"
+    },
+    "policy": {
+      "en": "a planned course of action",
+      "hi": "नीति, पॉलिसी"
+    },
+    "politeness": {
+      "en": "good manners and courtesy",
+      "hi": "विनम्रता, शिष्टता"
+    },
+    "pool": {
+      "en": "a water tank for swimming; also to share",
+      "hi": "तालाब, कुंड, इकट्ठा करना"
+    },
+    "poor": {
+      "en": "having little money",
+      "hi": "ग़रीब, निर्धन"
+    },
+    "popular": {
+      "en": "liked by many people",
+      "hi": "लोकप्रिय, मशहूर"
+    },
+    "positive": {
+      "en": "hopeful; certain; good",
+      "hi": "सकारात्मक, आशावादी"
+    },
+    "possible": {
+      "en": "that can be done",
+      "hi": "संभव, मुमकिन"
+    },
+    "powder": {
+      "en": "fine dry particles; also gunpowder",
+      "hi": "चूर्ण, पाउडर, बारूद"
+    },
+    "power": {
+      "en": "strength or control over others",
+      "hi": "शक्ति, ताक़त"
+    },
+    "practical": {
+      "en": "useful and realistic",
+      "hi": "व्यावहारिक, प्रायोगिक"
+    },
+    "praise": {
+      "en": "words that show approval",
+      "hi": "प्रशंसा, तारीफ़"
+    },
+    "preach": {
+      "en": "to teach religious or moral ideas",
+      "hi": "उपदेश देना, प्रवचन देना"
+    },
+    "precaution": {
+      "en": "a step taken to prevent harm",
+      "hi": "सावधानी, एहतियात"
+    },
+    "precious": {
+      "en": "very valuable, dear",
+      "hi": "क़ीमती, बहुमूल्य, अनमोल"
+    },
+    "prejudice": {
+      "en": "an unfair opinion formed beforehand",
+      "hi": "पूर्वाग्रह, पक्षपात"
+    },
+    "press": {
+      "en": "to push; newspapers as a whole",
+      "hi": "दबाना, प्रेस, अख़बार"
+    },
+    "pressure": {
+      "en": "a force pushing, or stress",
+      "hi": "दबाव, तनाव"
+    },
+    "pride": {
+      "en": "feeling good about achievements; also arrogance",
+      "hi": "गर्व, अभिमान, घमंड"
+    },
+    "principal": {
+      "en": "head of a school; main",
+      "hi": "प्रधानाचार्य, मुख्य"
+    },
+    "principle": {
+      "en": "a basic rule or belief",
+      "hi": "सिद्धांत, उसूल"
+    },
+    "prize": {
+      "en": "an award for winning",
+      "hi": "इनाम, पुरस्कार"
+    },
+    "probe": {
+      "en": "to investigate closely",
+      "hi": "जाँच, जाँच-पड़ताल"
+    },
+    "problem": {
+      "en": "a difficulty that needs solving",
+      "hi": "समस्या, परेशानी, मुश्किल"
+    },
+    "profession": {
+      "en": "a job needing special training",
+      "hi": "पेशा, व्यवसाय"
+    },
+    "program": {
+      "en": "a planned set of activities; also software",
+      "hi": "कार्यक्रम, प्रोग्राम"
+    },
+    "programme": {
+      "en": "an organised set of activities",
+      "hi": "कार्यक्रम"
+    },
+    "progress": {
+      "en": "movement towards something better",
+      "hi": "प्रगति, उन्नति, तरक़्क़ी"
+    },
+    "prohibit": {
+      "en": "to forbid, especially by law",
+      "hi": "प्रतिबंधित करना, मना करना"
+    },
+    "projects": {
+      "en": "planned pieces of work",
+      "hi": "परियोजनाएँ, योजनाएँ"
+    },
+    "promote": {
+      "en": "to raise in rank; to support",
+      "hi": "पदोन्नति देना, बढ़ावा देना"
+    },
+    "prompt": {
+      "en": "quick, without delay; to remind",
+      "hi": "तत्पर, तुरंत, प्रेरित करना"
+    },
+    "proof": {
+      "en": "evidence that shows something is true",
+      "hi": "सबूत, प्रमाण"
+    },
+    "property": {
+      "en": "things you own, like land",
+      "hi": "संपत्ति, जायदाद"
+    },
+    "prosper": {
+      "en": "to succeed and grow rich",
+      "hi": "समृद्ध होना, फलना-फूलना"
+    },
+    "prosperity": {
+      "en": "wealth and success",
+      "hi": "समृद्धि, ख़ुशहाली"
+    },
+    "protect": {
+      "en": "to keep someone or something safe",
+      "hi": "रक्षा करना, बचाना"
+    },
+    "proud": {
+      "en": "pleased about what one has done",
+      "hi": "गौरवान्वित, गर्वित"
+    },
+    "prove": {
+      "en": "to show something is true",
+      "hi": "सिद्ध करना, साबित करना"
+    },
+    "punctual": {
+      "en": "on time",
+      "hi": "समय का पाबंद, समयनिष्ठ"
+    },
+    "punctuality": {
+      "en": "being on time",
+      "hi": "समय की पाबंदी, समयनिष्ठा"
+    },
+    "punishment": {
+      "en": "a penalty for doing wrong",
+      "hi": "सज़ा, दंड"
+    },
+    "purpose": {
+      "en": "the reason something is done",
+      "hi": "उद्देश्य, मक़सद"
+    },
+    "pursue": {
+      "en": "to follow or chase; to work towards",
+      "hi": "पीछा करना, लगे रहना"
+    },
+    "puzzle": {
+      "en": "a problem to solve; to confuse",
+      "hi": "पहेली, उलझन"
+    },
+    "qualification": {
+      "en": "a skill or degree needed for a job",
+      "hi": "योग्यता, अर्हता"
+    },
+    "quality": {
+      "en": "how good something is; a feature",
+      "hi": "गुण, गुणवत्ता, विशेषता"
+    },
+    "quantity": {
+      "en": "amount or number",
+      "hi": "मात्रा, संख्या"
+    },
+    "quarrel": {
+      "en": "an angry argument",
+      "hi": "झगड़ा, कलह"
+    },
+    "queen": {
+      "en": "a female ruler",
+      "hi": "रानी, महारानी"
+    },
+    "quench": {
+      "en": "to satisfy thirst; to put out fire",
+      "hi": "प्यास बुझाना, बुझाना"
+    },
+    "query": {
+      "en": "a question, a doubt",
+      "hi": "प्रश्न, सवाल, जिज्ञासा"
+    },
+    "question": {
+      "en": "something asked; a doubt",
+      "hi": "प्रश्न, सवाल"
+    },
+    "queue": {
+      "en": "a line of people waiting",
+      "hi": "क़तार, पंक्ति, लाइन"
+    },
+    "quick": {
+      "en": "fast",
+      "hi": "तेज़, जल्दी, फुर्तीला"
+    },
+    "quiet": {
+      "en": "silent, calm",
+      "hi": "शांत, चुप"
+    },
+    "quit": {
+      "en": "to leave or give up",
+      "hi": "छोड़ना, त्यागना"
+    },
+    "quite": {
+      "en": "fairly; completely",
+      "hi": "काफ़ी, बिल्कुल"
+    },
+    "quotation": {
+      "en": "someone's words repeated; a price offer",
+      "hi": "उद्धरण, कोटेशन"
+    },
+    "quote": {
+      "en": "to repeat someone's words; a price",
+      "hi": "उद्धृत करना, उद्धरण, भाव बताना"
+    },
+    "rain": {
+      "en": "water falling from clouds",
+      "hi": "बारिश, वर्षा"
+    },
+    "rank": {
+      "en": "a position in an order or hierarchy",
+      "hi": "पद, दर्जा, ओहदा"
+    },
+    "rape": {
+      "en": "sexual assault, a serious crime",
+      "hi": "बलात्कार, यौन हिंसा"
+    },
+    "reaction": {
+      "en": "a response to something",
+      "hi": "प्रतिक्रिया"
+    },
+    "read": {
+      "en": "to look at words and understand them",
+      "hi": "पढ़ना"
+    },
+    "reason": {
+      "en": "a cause; the power to think",
+      "hi": "कारण, वजह, तर्क"
+    },
+    "reasonable": {
+      "en": "fair and sensible",
+      "hi": "उचित, तर्कसंगत, वाजिब"
+    },
+    "receive": {
+      "en": "to get or accept",
+      "hi": "प्राप्त करना, पाना, स्वागत करना"
+    },
+    "recognise": {
+      "en": "to know someone or something seen before",
+      "hi": "पहचानना, मान्यता देना"
+    },
+    "recognition": {
+      "en": "being noticed for your work",
+      "hi": "पहचान, मान्यता, सम्मान"
+    },
+    "recognized": {
+      "en": "accepted, known or acknowledged",
+      "hi": "मान्यता प्राप्त, पहचाना गया"
+    },
+    "recommend": {
+      "en": "to suggest as good or suitable",
+      "hi": "सिफ़ारिश करना, सुझाव देना"
+    },
+    "recommendation": {
+      "en": "a suggestion of what is best",
+      "hi": "सिफ़ारिश, अनुशंसा"
+    },
+    "record": {
+      "en": "kept written information; also best performance",
+      "hi": "अभिलेख, रिकॉर्ड, दर्ज करना"
+    },
+    "reduce": {
+      "en": "to make smaller or less",
+      "hi": "कम करना, घटाना"
+    },
+    "regret": {
+      "en": "sorrow for something done",
+      "hi": "पछतावा, खेद, अफ़सोस"
+    },
+    "regular": {
+      "en": "happening at fixed times or in a pattern",
+      "hi": "नियमित, रोज़ का"
+    },
+    "reject": {
+      "en": "to refuse to accept",
+      "hi": "अस्वीकार करना, ठुकराना"
+    },
+    "relation": {
+      "en": "a connection; a relative",
+      "hi": "संबंध, रिश्ता, रिश्तेदार"
+    },
+    "relax": {
+      "en": "to rest and become calm",
+      "hi": "आराम करना, तनावमुक्त होना"
+    },
+    "religion": {
+      "en": "belief in and worship of God",
+      "hi": "धर्म, मज़हब"
+    },
+    "remember": {
+      "en": "to keep in mind; to recall",
+      "hi": "याद रखना, याद करना"
+    },
+    "remote": {
+      "en": "far away, distant",
+      "hi": "दूरस्थ, दूर का, रिमोट"
+    },
+    "remove": {
+      "en": "to take something away",
+      "hi": "हटाना, दूर करना"
+    },
+    "report": {
+      "en": "an account of facts; to tell officially",
+      "hi": "विवरण, सूचना, रिपोर्ट"
+    },
+    "represent": {
+      "en": "to speak or act for a group",
+      "hi": "प्रतिनिधित्व करना"
+    },
+    "rescue": {
+      "en": "to save from danger",
+      "hi": "बचाव, बचाना"
+    },
+    "resources": {
+      "en": "supplies of money, material and people",
+      "hi": "संसाधन, साधन"
+    },
+    "respect": {
+      "en": "to think highly of and honour someone",
+      "hi": "सम्मान, इज़्ज़त, आदर"
+    },
+    "response": {
+      "en": "an answer or reaction",
+      "hi": "जवाब, प्रतिक्रिया, उत्तर"
+    },
+    "responsibility": {
+      "en": "a duty you must take care of",
+      "hi": "ज़िम्मेदारी, उत्तरदायित्व"
+    },
+    "responsible": {
+      "en": "having a duty for something",
+      "hi": "ज़िम्मेदार, उत्तरदायी"
+    },
+    "rest": {
+      "en": "to relax; also what is left",
+      "hi": "आराम, विश्राम, बाक़ी"
+    },
+    "restore": {
+      "en": "to bring back to the original state",
+      "hi": "बहाल करना, पुनः स्थापित करना"
+    },
+    "restrict": {
+      "en": "to keep within limits",
+      "hi": "सीमित करना, प्रतिबंध लगाना"
+    },
+    "result": {
+      "en": "outcome, effect",
+      "hi": "परिणाम, नतीजा"
+    },
+    "retreat": {
+      "en": "to move back from the enemy",
+      "hi": "पीछे हटना, वापसी"
+    },
+    "revenge": {
+      "en": "harm done to someone who hurt you",
+      "hi": "बदला, प्रतिशोध"
+    },
+    "revolution": {
+      "en": "a complete change, often by force",
+      "hi": "क्रांति, इंक़लाब"
+    },
+    "reward": {
+      "en": "something given for good work",
+      "hi": "इनाम, पुरस्कार"
+    },
+    "rich": {
+      "en": "wealthy; full of something",
+      "hi": "अमीर, धनी, समृद्ध"
+    },
+    "right": {
+      "en": "correct; also a fair claim",
+      "hi": "सही, ठीक, अधिकार, दायाँ"
+    },
+    "rights": {
+      "en": "what a person is fairly allowed to have",
+      "hi": "अधिकार, हक़"
+    },
+    "rigid": {
+      "en": "stiff, or not willing to change",
+      "hi": "कठोर, सख़्त, अड़ियल"
+    },
+    "riot": {
+      "en": "a violent public disturbance",
+      "hi": "दंगा, उपद्रव"
+    },
+    "riots": {
+      "en": "violent public disturbances",
+      "hi": "दंगे, उपद्रव"
+    },
+    "rise": {
+      "en": "to go up; to get up",
+      "hi": "उठना, बढ़ना, उदय"
+    },
+    "risk": {
+      "en": "the chance of danger or loss",
+      "hi": "जोखिम, ख़तरा"
+    },
+    "risks": {
+      "en": "chances of danger or loss",
+      "hi": "जोखिम, ख़तरे"
+    },
+    "road": {
+      "en": "a way for vehicles",
+      "hi": "सड़क, रास्ता"
+    },
+    "rocket": {
+      "en": "a missile or space vehicle",
+      "hi": "रॉकेट, प्रक्षेपास्त्र"
+    },
+    "rod": {
+      "en": "a long thin stick of metal or wood",
+      "hi": "छड़, डंडा"
+    },
+    "rogue": {
+      "en": "a dishonest or uncontrolled person",
+      "hi": "बदमाश, दुष्ट, धूर्त"
+    },
+    "romance": {
+      "en": "a love affair; feeling of excitement",
+      "hi": "प्रेम-प्रसंग, रोमांस"
+    },
+    "rope": {
+      "en": "a thick strong cord",
+      "hi": "रस्सी"
+    },
+    "rose": {
+      "en": "a fragrant flower",
+      "hi": "गुलाब"
+    },
+    "rub": {
+      "en": "to press and move across a surface",
+      "hi": "रगड़ना, मलना"
+    },
+    "rude": {
+      "en": "impolite, bad-mannered",
+      "hi": "असभ्य, अशिष्ट, बदतमीज़"
+    },
+    "rule": {
+      "en": "an official guideline; to govern",
+      "hi": "नियम, शासन करना"
+    },
+    "rumour": {
+      "en": "unconfirmed talk spreading around",
+      "hi": "अफ़वाह"
+    },
+    "run": {
+      "en": "to move quickly on foot",
+      "hi": "दौड़ना, भागना"
+    },
+    "sacrifice": {
+      "en": "giving up something for others",
+      "hi": "बलिदान, त्याग, क़ुर्बानी"
+    },
+    "sad": {
+      "en": "unhappy",
+      "hi": "उदास, दुखी"
+    },
+    "safe": {
+      "en": "free from danger",
+      "hi": "सुरक्षित, महफ़ूज़"
+    },
+    "satisfaction": {
+      "en": "the pleasant feeling of being content",
+      "hi": "संतोष, संतुष्टि, तसल्ली"
+    },
+    "satisfy": {
+      "en": "to fulfil a need or wish",
+      "hi": "संतुष्ट करना, तृप्त करना"
+    },
+    "save": {
+      "en": "to rescue from harm; also keep for later",
+      "hi": "बचाना, रक्षा करना, बचत करना"
+    },
+    "scheme": {
+      "en": "a plan or official programme",
+      "hi": "योजना, युक्ति"
+    },
+    "score": {
+      "en": "points gained in a game or test",
+      "hi": "अंक, स्कोर"
+    },
+    "secret": {
+      "en": "kept hidden from others",
+      "hi": "रहस्य, राज़, गुप्त"
+    },
+    "secure": {
+      "en": "safe, or to make safe",
+      "hi": "सुरक्षित, महफ़ूज़"
+    },
+    "security": {
+      "en": "safety, protection",
+      "hi": "सुरक्षा, हिफ़ाज़त"
+    },
+    "select": {
+      "en": "to choose from a group",
+      "hi": "चुनना, चयन करना"
+    },
+    "self control": {
+      "en": "control over your own feelings and actions",
+      "hi": "आत्म-नियंत्रण, संयम"
+    },
+    "self respect": {
+      "en": "respect for yourself",
+      "hi": "आत्म-सम्मान, स्वाभिमान"
+    },
+    "selfish": {
+      "en": "caring only about yourself",
+      "hi": "स्वार्थी, मतलबी"
+    },
+    "selfless": {
+      "en": "caring for others more than self",
+      "hi": "निःस्वार्थ"
+    },
+    "senior": {
+      "en": "higher in rank or older",
+      "hi": "वरिष्ठ, बड़ा"
+    },
+    "serious": {
+      "en": "thoughtful; grave or important",
+      "hi": "गंभीर, संजीदा"
+    },
+    "service": {
+      "en": "work done for others; also the armed forces",
+      "hi": "सेवा, नौकरी"
+    },
+    "sex": {
+      "en": "gender (male or female); sexual relations",
+      "hi": "लिंग, यौन संबंध"
+    },
+    "shake": {
+      "en": "to move quickly up and down",
+      "hi": "हिलाना, काँपना, झकझोरना"
+    },
+    "share": {
+      "en": "to give part to others; a portion",
+      "hi": "बाँटना, हिस्सा"
+    },
+    "shine": {
+      "en": "to give out bright light",
+      "hi": "चमकना, चमक"
+    },
+    "shirk": {
+      "en": "to avoid duty or work",
+      "hi": "कतराना, जी चुराना"
+    },
+    "short": {
+      "en": "not long or tall",
+      "hi": "छोटा, संक्षिप्त"
+    },
+    "shy": {
+      "en": "nervous and uneasy with others",
+      "hi": "शर्मीला, संकोची"
+    },
+    "sick": {
+      "en": "ill, unwell",
+      "hi": "बीमार, अस्वस्थ"
+    },
+    "sincere": {
+      "en": "honest and genuine",
+      "hi": "निष्ठावान, सच्चा, ईमानदार"
+    },
+    "sink": {
+      "en": "to go down in water; a wash basin",
+      "hi": "डूबना, सिंक"
+    },
+    "sister": {
+      "en": "a girl with the same parents",
+      "hi": "बहन"
+    },
+    "size": {
+      "en": "how big something is",
+      "hi": "आकार, नाप"
+    },
+    "skill": {
+      "en": "ability gained by practice",
+      "hi": "कौशल, हुनर, निपुणता"
+    },
+    "sky": {
+      "en": "the space above the earth",
+      "hi": "आसमान, आकाश"
+    },
+    "slavery": {
+      "en": "being owned and forced to work",
+      "hi": "ग़ुलामी, दासता"
+    },
+    "sleep": {
+      "en": "natural rest of body and mind",
+      "hi": "नींद, सोना"
+    },
+    "slow": {
+      "en": "not fast",
+      "hi": "धीमा, सुस्त"
+    },
+    "smoke": {
+      "en": "gas from burning; to smoke tobacco",
+      "hi": "धुआँ, धूम्रपान करना"
+    },
+    "snake": {
+      "en": "a long legless reptile",
+      "hi": "साँप, सर्प"
+    },
+    "social": {
+      "en": "related to society or people",
+      "hi": "सामाजिक, मिलनसार"
+    },
+    "society": {
+      "en": "people living together as a community",
+      "hi": "समाज, समुदाय"
+    },
+    "solder": {
+      "en": "metal melted to join metal parts",
+      "hi": "टाँका, झलाई"
+    },
+    "soldier": {
+      "en": "a person who serves in the army",
+      "hi": "सैनिक, सिपाही, जवान, फ़ौजी"
+    },
+    "solution": {
+      "en": "an answer to a problem",
+      "hi": "समाधान, हल"
+    },
+    "solve": {
+      "en": "to find the answer",
+      "hi": "हल करना, सुलझाना"
+    },
+    "son": {
+      "en": "a male child",
+      "hi": "बेटा, पुत्र"
+    },
+    "song": {
+      "en": "words sung to music",
+      "hi": "गीत, गाना"
+    },
+    "sorrow": {
+      "en": "deep sadness, grief",
+      "hi": "दुख, शोक"
+    },
+    "sorry": {
+      "en": "feeling sad or regret",
+      "hi": "माफ़ करना, खेद, अफ़सोस"
+    },
+    "soul": {
+      "en": "the spirit or inner self",
+      "hi": "आत्मा, रूह"
+    },
+    "sound": {
+      "en": "something heard; healthy, sensible",
+      "hi": "आवाज़, ध्वनि, ठोस"
+    },
+    "speak": {
+      "en": "to say words, talk",
+      "hi": "बोलना, कहना"
+    },
+    "specific": {
+      "en": "exact, particular",
+      "hi": "विशेष, निश्चित, ख़ास"
+    },
+    "speed": {
+      "en": "how fast something moves",
+      "hi": "गति, रफ़्तार"
+    },
+    "spirit": {
+      "en": "inner strength, courage; also soul",
+      "hi": "जोश, हौसला, आत्मा"
+    },
+    "sports": {
+      "en": "games and physical activities",
+      "hi": "खेल, खेलकूद"
+    },
+    "sportsman": {
+      "en": "someone who plays sport well and fairly",
+      "hi": "खिलाड़ी"
+    },
+    "sportsmen": {
+      "en": "people who play sports, fair players",
+      "hi": "खिलाड़ी, खेल-प्रेमी"
+    },
+    "sputnik": {
+      "en": "first artificial satellite (Soviet, 1957)",
+      "hi": "स्पुतनिक, पहला कृत्रिम उपग्रह"
+    },
+    "stable": {
+      "en": "steady, not likely to change",
+      "hi": "स्थिर, स्थायी"
+    },
+    "stamina": {
+      "en": "the strength to keep going",
+      "hi": "सहनशक्ति, दमख़म, ताक़त"
+    },
+    "state": {
+      "en": "a condition; a nation or province",
+      "hi": "राज्य, अवस्था, हालत"
+    },
+    "steal": {
+      "en": "to take without permission",
+      "hi": "चुराना, चोरी करना"
+    },
+    "steel": {
+      "en": "strong metal made from iron",
+      "hi": "इस्पात, स्टील, फ़ौलाद"
+    },
+    "step": {
+      "en": "one movement of the foot; a stage",
+      "hi": "कदम, सीढ़ी, चरण"
+    },
+    "stick": {
+      "en": "a thin piece of wood; also to attach",
+      "hi": "छड़ी, डंडा, चिपकना"
+    },
+    "straight": {
+      "en": "not bent; honest",
+      "hi": "सीधा, सरल, ईमानदार"
+    },
+    "strange": {
+      "en": "unusual, unfamiliar",
+      "hi": "अजीब, विचित्र, अनजान"
+    },
+    "stranger": {
+      "en": "a person you do not know",
+      "hi": "अजनबी, अनजान"
+    },
+    "strength": {
+      "en": "physical or mental power",
+      "hi": "ताक़त, शक्ति, बल"
+    },
+    "stress": {
+      "en": "pressure that strains the mind",
+      "hi": "तनाव, दबाव"
+    },
+    "strict": {
+      "en": "firm about rules and discipline",
+      "hi": "सख़्त, कड़ा"
+    },
+    "strong": {
+      "en": "powerful, not easily broken",
+      "hi": "मज़बूत, शक्तिशाली, ताक़तवर"
+    },
+    "struggle": {
+      "en": "a hard fight or effort",
+      "hi": "संघर्ष, जद्दोजहद"
+    },
+    "study": {
+      "en": "to learn by reading; research",
+      "hi": "पढ़ाई, अध्ययन"
+    },
+    "stupid": {
+      "en": "foolish, not smart",
+      "hi": "मूर्ख, बेवकूफ़"
+    },
+    "style": {
+      "en": "a particular way of doing something",
+      "hi": "शैली, अंदाज़, ढंग"
+    },
+    "success": {
+      "en": "reaching what you set out to do",
+      "hi": "सफलता, कामयाबी"
+    },
+    "suicide": {
+      "en": "killing oneself",
+      "hi": "आत्महत्या, ख़ुदकुशी"
+    },
+    "sun": {
+      "en": "the star that gives us light",
+      "hi": "सूरज, सूर्य"
+    },
+    "support": {
+      "en": "to help or hold up",
+      "hi": "सहारा, समर्थन, मदद"
+    },
+    "sure": {
+      "en": "certain, confident",
+      "hi": "निश्चित, पक्का"
+    },
+    "surprise": {
+      "en": "something unexpected; to astonish",
+      "hi": "आश्चर्य, अचंभा, हैरानी"
+    },
+    "suspend": {
+      "en": "to stop for a while; also to hang",
+      "hi": "निलंबित करना, रोकना, लटकाना"
+    },
+    "sweep": {
+      "en": "to clean with a broom",
+      "hi": "झाड़ू लगाना, बुहारना"
+    },
+    "swim": {
+      "en": "to move through water",
+      "hi": "तैरना"
+    },
+    "sympathy": {
+      "en": "feeling sorry for someone's trouble",
+      "hi": "सहानुभूति, हमदर्दी"
+    },
+    "system": {
+      "en": "a set of parts that work together",
+      "hi": "प्रणाली, व्यवस्था"
+    },
+    "systematic": {
+      "en": "done in an orderly, planned way",
+      "hi": "व्यवस्थित, क्रमबद्ध"
+    },
+    "table": {
+      "en": "furniture with a flat top; also a chart",
+      "hi": "मेज़, तालिका"
+    },
+    "tackle": {
+      "en": "to deal with a problem firmly",
+      "hi": "निपटना, सामना करना"
+    },
+    "tact": {
+      "en": "skill in handling people sensitively",
+      "hi": "व्यवहार-कुशलता, सूझबूझ"
+    },
+    "take": {
+      "en": "to get hold of; to carry",
+      "hi": "लेना, ले जाना"
+    },
+    "talk": {
+      "en": "to speak, converse",
+      "hi": "बात करना, बातचीत"
+    },
+    "target": {
+      "en": "an aim or goal; an object to hit",
+      "hi": "लक्ष्य, निशाना"
+    },
+    "task": {
+      "en": "a piece of work to be done",
+      "hi": "काम, कार्य"
+    },
+    "tax": {
+      "en": "money paid to the government",
+      "hi": "कर, टैक्स"
+    },
+    "teacher": {
+      "en": "a person who teaches",
+      "hi": "शिक्षक, अध्यापक, गुरु"
+    },
+    "team": {
+      "en": "a group working together",
+      "hi": "दल, टीम"
+    },
+    "tear": {
+      "en": "a drop from the eye; also to rip",
+      "hi": "आँसू, फाड़ना"
+    },
+    "tease": {
+      "en": "to make fun of someone playfully",
+      "hi": "चिढ़ाना, छेड़ना"
+    },
+    "technical": {
+      "en": "related to skills and machines",
+      "hi": "तकनीकी"
+    },
+    "technology": {
+      "en": "use of science to make tools and machines",
+      "hi": "प्रौद्योगिकी, तकनीक"
+    },
+    "telephone": {
+      "en": "a device for talking at a distance",
+      "hi": "टेलीफ़ोन, दूरभाष"
+    },
+    "temper": {
+      "en": "mood; a tendency to get angry",
+      "hi": "स्वभाव, मिज़ाज, ग़ुस्सा"
+    },
+    "temple": {
+      "en": "a place of worship",
+      "hi": "मंदिर"
+    },
+    "tense": {
+      "en": "nervous, stressed; tight",
+      "hi": "तनावपूर्ण, बेचैन, तना हुआ"
+    },
+    "tension": {
+      "en": "worry or stress; also tightness",
+      "hi": "तनाव, चिंता, खिंचाव"
+    },
+    "tests": {
+      "en": "exams or trials to check ability",
+      "hi": "परीक्षाएँ, जाँच"
+    },
+    "thank": {
+      "en": "to show gratitude",
+      "hi": "धन्यवाद देना, शुक्रिया"
+    },
+    "thief": {
+      "en": "a person who steals",
+      "hi": "चोर"
+    },
+    "thieves": {
+      "en": "people who steal",
+      "hi": "चोर"
+    },
+    "think": {
+      "en": "to use the mind; to consider",
+      "hi": "सोचना, विचार करना"
+    },
+    "threat": {
+      "en": "a warning of harm; danger",
+      "hi": "ख़तरा, धमकी"
+    },
+    "thrill": {
+      "en": "a sudden feeling of excitement",
+      "hi": "रोमांच, उत्तेजना, सनसनी"
+    },
+    "thunder": {
+      "en": "the loud sound after lightning",
+      "hi": "गड़गड़ाहट, बादलों की गरज"
+    },
+    "tidy": {
+      "en": "neat and in order",
+      "hi": "साफ़-सुथरा, व्यवस्थित"
+    },
+    "tight": {
+      "en": "firmly fixed; strict",
+      "hi": "कसा हुआ, तंग, सख़्त"
+    },
+    "time": {
+      "en": "hours, minutes and days; a moment",
+      "hi": "समय, वक़्त"
+    },
+    "timid": {
+      "en": "shy and easily afraid",
+      "hi": "डरपोक, शर्मीला"
+    },
+    "tired": {
+      "en": "needing rest",
+      "hi": "थका हुआ"
+    },
+    "tiredness": {
+      "en": "the feeling of being tired",
+      "hi": "थकान, थकावट"
+    },
+    "together": {
+      "en": "with each other",
+      "hi": "साथ, एक साथ, मिलकर"
+    },
+    "tomorrow": {
+      "en": "the day after today",
+      "hi": "आने वाला कल"
+    },
+    "total": {
+      "en": "the complete amount, whole",
+      "hi": "कुल, पूरा"
+    },
+    "touch": {
+      "en": "to feel with your hand",
+      "hi": "छूना, स्पर्श"
+    },
+    "tough": {
+      "en": "difficult, or strong",
+      "hi": "कठिन, मज़बूत, सख़्त"
+    },
+    "tradition": {
+      "en": "a custom passed down generations",
+      "hi": "परंपरा, रीति"
+    },
+    "tragedy": {
+      "en": "a very sad event",
+      "hi": "त्रासदी, दुखद घटना"
+    },
+    "train": {
+      "en": "a railway vehicle; to teach skills",
+      "hi": "रेलगाड़ी, प्रशिक्षण देना"
+    },
+    "transfer": {
+      "en": "to move from one place to another",
+      "hi": "स्थानांतरण, तबादला"
+    },
+    "travel": {
+      "en": "to go from one place to another",
+      "hi": "यात्रा करना, सफ़र"
+    },
+    "treat": {
+      "en": "to behave towards; to give medical care",
+      "hi": "व्यवहार करना, इलाज करना, दावत"
+    },
+    "trees": {
+      "en": "tall woody plants",
+      "hi": "पेड़, वृक्ष"
+    },
+    "tremendous": {
+      "en": "very great, huge",
+      "hi": "ज़बरदस्त, विशाल, अत्यधिक"
+    },
+    "trouble": {
+      "en": "difficulty, a problem",
+      "hi": "परेशानी, मुसीबत"
+    },
+    "true": {
+      "en": "correct, real; loyal",
+      "hi": "सच, सही, वफ़ादार"
+    },
+    "trust": {
+      "en": "firm belief in someone's honesty",
+      "hi": "भरोसा, विश्वास"
+    },
+    "truth": {
+      "en": "what is true or real",
+      "hi": "सच, सत्य, सच्चाई"
+    },
+    "try": {
+      "en": "to attempt",
+      "hi": "कोशिश करना, प्रयास"
+    },
+    "type": {
+      "en": "a kind or sort; also to key in",
+      "hi": "प्रकार, किस्म, टाइप करना"
+    },
+    "ugly": {
+      "en": "unpleasant to look at",
+      "hi": "बदसूरत, कुरूप"
+    },
+    "ultimate": {
+      "en": "final; the best possible",
+      "hi": "अंतिम, परम, सर्वोच्च"
+    },
+    "umbrella": {
+      "en": "a cover against rain or sun",
+      "hi": "छाता, छतरी"
+    },
+    "umpire": {
+      "en": "an official who judges a game",
+      "hi": "अंपायर, निर्णायक"
+    },
+    "unable": {
+      "en": "not able to do something",
+      "hi": "असमर्थ, अक्षम"
+    },
+    "unbalance": {
+      "en": "lack of balance; to upset",
+      "hi": "असंतुलन, असंतुलित करना"
+    },
+    "unbearable": {
+      "en": "too painful to tolerate",
+      "hi": "असहनीय, असह्य"
+    },
+    "uncountable": {
+      "en": "too many to count",
+      "hi": "अनगिनत, अगणनीय"
+    },
+    "under": {
+      "en": "below, beneath",
+      "hi": "नीचे, के अधीन"
+    },
+    "understand": {
+      "en": "to know what something means",
+      "hi": "समझना"
+    },
+    "understanding": {
+      "en": "grasp of meaning; also kind and sympathetic",
+      "hi": "समझ, समझदारी, सहमति"
+    },
+    "unemployment": {
+      "en": "being without a job",
+      "hi": "बेरोज़गारी"
+    },
+    "unfair": {
+      "en": "not just or right",
+      "hi": "अनुचित, अन्यायपूर्ण"
+    },
+    "uniform": {
+      "en": "the same clothing worn by a group",
+      "hi": "वर्दी, एकसमान"
+    },
+    "union": {
+      "en": "a group joined together",
+      "hi": "संघ, संगठन, मेल"
+    },
+    "unit": {
+      "en": "a single part; also a military group",
+      "hi": "इकाई, टुकड़ी, दस्ता"
+    },
+    "unity": {
+      "en": "being joined together as one",
+      "hi": "एकता, एकजुटता"
+    },
+    "unnecessary": {
+      "en": "not needed",
+      "hi": "अनावश्यक, बेवजह"
+    },
+    "unresolved": {
+      "en": "not settled or solved",
+      "hi": "अनसुलझा, अनिर्णीत"
+    },
+    "untouchability": {
+      "en": "social evil of shunning lower-caste people",
+      "hi": "छुआछूत, अस्पृश्यता"
+    },
+    "up to date": {
+      "en": "having the latest information",
+      "hi": "नवीनतम, आधुनिक, ताज़ा"
+    },
+    "urge": {
+      "en": "a strong desire; to push someone",
+      "hi": "प्रबल इच्छा, आग्रह करना"
+    },
+    "utilize": {
+      "en": "to make use of",
+      "hi": "उपयोग करना, इस्तेमाल करना"
+    },
+    "vacancy": {
+      "en": "an unfilled job or room",
+      "hi": "रिक्ति, ख़ाली जगह"
+    },
+    "vacate": {
+      "en": "to leave empty",
+      "hi": "ख़ाली करना"
+    },
+    "vaccine": {
+      "en": "medicine that gives protection from disease",
+      "hi": "टीका, वैक्सीन"
+    },
+    "vague": {
+      "en": "not clear",
+      "hi": "अस्पष्ट, धुँधला"
+    },
+    "valid": {
+      "en": "legally acceptable; sound",
+      "hi": "मान्य, वैध"
+    },
+    "valley": {
+      "en": "low land between hills",
+      "hi": "घाटी"
+    },
+    "valorous": {
+      "en": "very brave",
+      "hi": "वीर, पराक्रमी, बहादुर"
+    },
+    "valour": {
+      "en": "great bravery, especially in battle",
+      "hi": "शौर्य, वीरता, बहादुरी"
+    },
+    "valuable": {
+      "en": "worth a lot; very useful",
+      "hi": "क़ीमती, मूल्यवान"
+    },
+    "value": {
+      "en": "worth, or to think highly of something",
+      "hi": "मूल्य, क़ीमत, महत्व"
+    },
+    "vanish": {
+      "en": "to disappear suddenly",
+      "hi": "ग़ायब होना, लुप्त होना"
+    },
+    "variety": {
+      "en": "many different kinds",
+      "hi": "विविधता, क़िस्म"
+    },
+    "various": {
+      "en": "many different",
+      "hi": "विभिन्न, तरह-तरह के"
+    },
+    "vast": {
+      "en": "very large",
+      "hi": "विशाल, विस्तृत"
+    },
+    "vegetable": {
+      "en": "a plant eaten as food",
+      "hi": "सब्ज़ी"
+    },
+    "vehicle": {
+      "en": "a machine for transport",
+      "hi": "वाहन, गाड़ी"
+    },
+    "velocity": {
+      "en": "speed in a given direction",
+      "hi": "वेग, गति"
+    },
+    "verdict": {
+      "en": "the decision of a court or judge",
+      "hi": "फ़ैसला, निर्णय"
+    },
+    "vibgyor": {
+      "en": "the seven colours of the rainbow",
+      "hi": "इंद्रधनुष के सात रंग"
+    },
+    "vice": {
+      "en": "a bad habit or moral fault",
+      "hi": "बुराई, दुर्गुण, ऐब"
+    },
+    "victim": {
+      "en": "a person harmed by something",
+      "hi": "पीड़ित, शिकार"
+    },
+    "victory": {
+      "en": "winning or success in a contest",
+      "hi": "जीत, विजय, फ़तह"
+    },
+    "vigorous": {
+      "en": "strong and energetic",
+      "hi": "ज़ोरदार, जोशीला, सशक्त"
+    },
+    "village": {
+      "en": "a small rural settlement",
+      "hi": "गाँव, ग्राम"
+    },
+    "violence": {
+      "en": "use of force to hurt",
+      "hi": "हिंसा"
+    },
+    "virtue": {
+      "en": "a good quality of character",
+      "hi": "गुण, सद्गुण, अच्छाई"
+    },
+    "visible": {
+      "en": "able to be seen",
+      "hi": "दिखाई देने वाला, दृश्य"
+    },
+    "vision": {
+      "en": "eyesight; a plan for the future",
+      "hi": "दृष्टि, दूरदर्शिता"
+    },
+    "visit": {
+      "en": "to go to see",
+      "hi": "मिलने जाना, दौरा"
+    },
+    "vulgar": {
+      "en": "rude and indecent",
+      "hi": "अशिष्ट, अश्लील, भद्दा"
+    },
+    "wage": {
+      "en": "pay for work; to carry on (a war)",
+      "hi": "मज़दूरी, वेतन, छेड़ना"
+    },
+    "wail": {
+      "en": "to cry loudly in grief",
+      "hi": "विलाप करना, रोना"
+    },
+    "wait": {
+      "en": "to stay until something happens",
+      "hi": "इंतज़ार करना, प्रतीक्षा"
+    },
+    "walk": {
+      "en": "to move on foot",
+      "hi": "चलना, सैर"
+    },
+    "wall": {
+      "en": "a side structure of a building",
+      "hi": "दीवार"
+    },
+    "war": {
+      "en": "armed conflict between groups or countries",
+      "hi": "युद्ध, जंग, लड़ाई"
+    },
+    "wards": {
+      "en": "hospital rooms; people under someone's care",
+      "hi": "वार्ड, संरक्षित व्यक्ति"
+    },
+    "warm": {
+      "en": "slightly hot; friendly",
+      "hi": "गर्म, गरमजोशी भरा"
+    },
+    "wash": {
+      "en": "to clean with water",
+      "hi": "धोना"
+    },
+    "waste": {
+      "en": "to use badly or throw away",
+      "hi": "बर्बाद करना, व्यर्थ, कचरा"
+    },
+    "watch": {
+      "en": "to look carefully; also a wristwatch",
+      "hi": "देखना, निगरानी, घड़ी"
+    },
+    "water": {
+      "en": "the clear liquid we drink",
+      "hi": "पानी, जल"
+    },
+    "weak": {
+      "en": "not strong",
+      "hi": "कमज़ोर, दुर्बल"
+    },
+    "weakness": {
+      "en": "lack of strength; a fault",
+      "hi": "कमज़ोरी, दुर्बलता"
+    },
+    "wealth": {
+      "en": "riches, money and property",
+      "hi": "धन, दौलत, संपत्ति"
+    },
+    "weapon": {
+      "en": "a tool used to fight or attack",
+      "hi": "हथियार, शस्त्र"
+    },
+    "wear": {
+      "en": "to have clothes on the body",
+      "hi": "पहनना"
+    },
+    "weep": {
+      "en": "to cry",
+      "hi": "रोना, आँसू बहाना"
+    },
+    "welcome": {
+      "en": "to greet gladly",
+      "hi": "स्वागत, स्वागत करना"
+    },
+    "wife": {
+      "en": "a married woman, spouse",
+      "hi": "पत्नी, बीवी"
+    },
+    "will": {
+      "en": "determination; a legal document for property",
+      "hi": "इच्छाशक्ति, वसीयत"
+    },
+    "win": {
+      "en": "to come first or succeed",
+      "hi": "जीतना, विजय"
+    },
+    "windy": {
+      "en": "with a lot of wind",
+      "hi": "हवादार, तेज़ हवा वाला"
+    },
+    "wisdom": {
+      "en": "good sense and sound judgment",
+      "hi": "बुद्धिमानी, विवेक, समझदारी"
+    },
+    "wish": {
+      "en": "a desire, a hope",
+      "hi": "इच्छा, कामना"
+    },
+    "withdraw": {
+      "en": "to pull back; also to take out money",
+      "hi": "पीछे हटना, वापस लेना, निकालना"
+    },
+    "women": {
+      "en": "adult females",
+      "hi": "महिलाएँ, औरतें, स्त्रियाँ"
+    },
+    "won": {
+      "en": "past of win; was victorious",
+      "hi": "जीता, जीत गया"
+    },
+    "wonderful": {
+      "en": "very good, amazing",
+      "hi": "अद्भुत, शानदार"
+    },
+    "word": {
+      "en": "a unit of language; a promise",
+      "hi": "शब्द, वचन"
+    },
+    "work": {
+      "en": "effort to do something; a job",
+      "hi": "काम, कार्य, मेहनत"
+    },
+    "world": {
+      "en": "the earth and all its people",
+      "hi": "दुनिया, संसार, विश्व"
+    },
+    "worry": {
+      "en": "to feel anxious about something",
+      "hi": "चिंता करना, फ़िक्र"
+    },
+    "worthy": {
+      "en": "deserving respect or attention",
+      "hi": "योग्य, लायक़, सम्माननीय"
+    },
+    "wound": {
+      "en": "an injury",
+      "hi": "घाव, ज़ख़्म"
+    },
+    "wrong": {
+      "en": "not correct; unjust",
+      "hi": "ग़लत, अनुचित"
+    },
+    "x-mas": {
+      "en": "Christmas",
+      "hi": "क्रिसमस, बड़ा दिन"
+    },
+    "xerox": {
+      "en": "a photocopy",
+      "hi": "फ़ोटोकॉपी, ज़ेरॉक्स"
+    },
+    "yard": {
+      "en": "open area by a building; 3 feet",
+      "hi": "आँगन, गज़"
+    },
+    "yell": {
+      "en": "to shout loudly",
+      "hi": "चिल्लाना"
+    },
+    "yes": {
+      "en": "a word of agreement",
+      "hi": "हाँ, जी हाँ"
+    },
+    "you": {
+      "en": "the person spoken to",
+      "hi": "तुम, आप"
+    },
+    "young": {
+      "en": "having lived a short time",
+      "hi": "युवा, जवान"
+    },
+    "youth": {
+      "en": "the time of being young; young people",
+      "hi": "युवावस्था, जवानी, युवा"
+    },
+    "zeal": {
+      "en": "great energy and enthusiasm",
+      "hi": "जोश, उत्साह"
+    },
+    "zenith": {
+      "en": "the highest point",
+      "hi": "शिखर, चरम सीमा"
+    },
+    "zero": {
+      "en": "nothing; the figure 0",
+      "hi": "शून्य, सिफ़र"
+    },
+    "zigzag": {
+      "en": "sharp turns from side to side",
+      "hi": "टेढ़ा-मेढ़ा, घुमावदार"
+    },
+    "zip": {
+      "en": "a fastener for clothes; energy",
+      "hi": "ज़िप, चेन"
+    },
+    "zodiac": {
+      "en": "the twelve astrological star signs",
+      "hi": "राशि चक्र, राशि"
+    },
+    "zone": {
+      "en": "an area with a special feature",
+      "hi": "क्षेत्र, ज़ोन"
+    },
+    "zoo": {
+      "en": "a place where animals are kept for viewing",
+      "hi": "चिड़ियाघर"
+    }
+  }
+}

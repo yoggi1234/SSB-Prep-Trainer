@@ -29,7 +29,25 @@ Electron app, zero runtime npm dependencies. Python is only needed for the optio
 TAT writing takes over the whole screen: the picture goes away and a large clock fills the window,
 with a full-width **Next slide** button in portrait and a medium one in landscape. A short chime marks
 the start, the move to writing, and the end (switch it off in Settings). A brief opening sheet shows
-what is being read on launch. The dashboard tiles are frosted green glass.
+what is being read on launch.
+
+**Home** is a grid of tiles, each with a military picture (tank for TAT, rifle for WAT, submarine for
+SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate are in the **☰ menu**. A
+**Military** theme (olive and khaki) is in Settings → Appearance.
+
+- **TAT and PPDT:** 30 seconds with the picture, then 4 minutes to write. Every timer, including the
+  lecturette's, can be changed in Settings.
+- **WAT:** every word shows a simple English and Hindi meaning. Words you have done move to
+  **Attempted WAT** and never come back in a normal set (you can move them back). Share your completed
+  words as a PDF, with or without photos of your answers.
+- **Your answers:** add a photo of what you wrote under WAT, under each TAT and PPDT picture you
+  attempted, and share them as a PDF.
+- **Your own material:** add WAT words (Excel or .txt) and TAT or PPDT pictures from inside those
+  screens or from Add material, which also explains how to turn a PDF list into Excel. New words get
+  their meanings looked up once online, then work offline.
+- **Suggestion box** at the foot of every screen: opens a short GitHub form (public; a free GitHub
+  account is needed) where you can attach a screenshot or a file.
+- Notices from the owner roll at the top of Home.
 
 ## Download the app
 

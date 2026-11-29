@@ -74,6 +74,31 @@ contextBridge.exposeInMainWorld('api', {
 
   // Plain meanings and model sentences for the built-in WAT words.
   watHints: () => ipcRenderer.invoke('wat:hints'),
+  // English + Hindi meaning of every built-in WAT word; online lookup for new words.
+  watMeanings: () => ipcRenderer.invoke('wat:meanings'),
+  wordLookup: (word) => ipcRenderer.invoke('word:lookup', word),
+  // Photos of handwritten responses, kept in the app's own folder.
+  photoSave: (id, dataUrl) => ipcRenderer.invoke('photo:save', id, dataUrl),
+  photoRead: (id) => ipcRenderer.invoke('photo:read', id),
+  photoDelete: (id) => ipcRenderer.invoke('photo:delete', id),
+  imageRead: (p) => ipcRenderer.invoke('image:read', p),
+  // Suggestions: a picture of the window; the master reads and closes the inbox.
+  screenCapture: () => ipcRenderer.invoke('screen:capture'),
+  inboxList: (repo) => ipcRenderer.invoke('inbox:list', repo),
+  inboxClose: (repo, number) => ipcRenderer.invoke('inbox:close', repo, number),
+  inboxFile: (repo, filePath, number) => ipcRenderer.invoke('inbox:file', repo, filePath, number),
+  // Anyone: send a suggestion and files to the owner's inbox (no account needed).
+  inboxReady: () => ipcRenderer.invoke('inbox:ready'),
+  inboxSend: (msg) => ipcRenderer.invoke('inbox:send', msg),
+  // Master only: the owner's keys, optionally locked with a password.
+  ownerStatus: () => ipcRenderer.invoke('owner:status'),
+  ownerSetSecret: (name, value) => ipcRenderer.invoke('owner:setSecret', name, value),
+  ownerLock: (password) => ipcRenderer.invoke('owner:lock', password),
+  ownerUnlock: (password) => ipcRenderer.invoke('owner:unlock', password),
+  ownerRelock: () => ipcRenderer.invoke('owner:relock'),
+  ownerUnlockForGood: (password) => ipcRenderer.invoke('owner:unlockForGood', password),
+  // Save a PDF made in the page so it can be shared.
+  shareFile: (payload) => ipcRenderer.invoke('file:share', payload),
   // Negative / Positive / Neutral action verbs, with their offline meanings.
   connectors: () => ipcRenderer.invoke('connectors:list'),
 

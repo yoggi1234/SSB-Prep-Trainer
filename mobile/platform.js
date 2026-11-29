@@ -244,6 +244,14 @@
       listTatImages: function () {
         return mineList();
       },
+      // The stable key ("mine:<n>") of one of your pictures, given the object URL
+      // this launch handed out, so the page can key tags and attempted pictures
+      // by something that survives a restart. Synchronous on purpose: every URL
+      // the page holds came from listTatImages/pickTatImages, which load the
+      // table first. '' for anything that is not one of your pictures.
+      tatImageKey: function (url) {
+        return mineKey[String(url || '')] || '';
+      },
       tatLastPick: function () {
         return Promise.resolve(lastPick);
       },

@@ -45,10 +45,11 @@ and run the packaged smoke. Never weaken a check to make it pass — a failing c
   destructive actions and urgency. Verify from computed styles in the running app (the smoke
   asserts the ground colour and a 7:1 contrast for body text in both palettes, and that
   `prefers-reduced-motion` stops the animations).
-- **The dashboard is the only navigation.** Sections are tiles, not a top menu: eleven tiles, one
-  highlighted at a time, arrow keys and Enter, and the highlight walks on its own until the person
-  touches it. Add a section by adding a tile and a `render()` branch. Removing a menu item is a
-  design decision, not a missing feature.
+- **Home and the ☰ menu are the only navigation** (owner's decision, 2026-11-29). Home is a grid
+  of ten tiles with a military picture each (`src/renderer/icons.js`); Settings, Add material, Bin,
+  Suggestions and Donate (and the Owner desk on the master) are in the menu (`TILES` entries with
+  `menu: true`). Arrow keys and Enter move on Home; nothing moves by itself. Add a section by adding
+  a `TILES` entry, an icon and a `render()` branch.
 - **Offline by default.** Online switches default off; CSP is `connect-src 'none'`. New network
   code belongs in the main process behind `onlineAllowed()`.
 - **Renderer is sandboxed.** `contextIsolation: true`, `nodeIntegration: false`; it talks only

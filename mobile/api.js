@@ -38,6 +38,7 @@
     ['digest', SSB.digest],
     ['museum', SSB.museum],
     ['topics', SSB.topics],
+    ['extras', SSB.extras],
     ['platform', SSB.platform]
   ];
 

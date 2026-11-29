@@ -19,7 +19,7 @@ const OUT = path.join(ROOT, 'mobile', 'www');
 
 // The phone bridge, in load order: each module puts its own window.api keys on
 // SSB, and api.js last assembles them. A module may rely on anything above it.
-const BRIDGE = ['store.js', 'net.js', 'material.js', 'online.js', 'edition.js', 'pdf.js', 'digest.js', 'museum.js', 'topics.js', 'platform.js', 'api.js'];
+const BRIDGE = ['store.js', 'net.js', 'material.js', 'online.js', 'edition.js', 'pdf.js', 'digest.js', 'museum.js', 'topics.js', 'extras.js', 'platform.js', 'api.js'];
 
 function copy(from, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -49,7 +49,7 @@ function main() {
       // Only the few hosts the online extras use are allowed. Everything else
       // stays locked out, exactly like the desktop CSP's connect-src 'none'.
       // img-src needs blob: because the pictures you add are shown as object URLs.
-      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
+      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com https://translate.googleapis.com https://api.dictionaryapi.dev; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
     )
     .replace(
       '<script src="app.js"></script>',
@@ -57,12 +57,19 @@ function main() {
     );
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
   copy(path.join(SRC, 'styles.css'), path.join(OUT, 'styles.css'));
+  // The notices window (opened from the rolling notice on Home).
+  copy(path.join(SRC, 'notices.css'), path.join(OUT, 'notices.css'));
+  copy(path.join(SRC, 'notices.js'), path.join(OUT, 'notices.js'));
   copy(path.join(SRC, 'app.js'), path.join(OUT, 'app.js'));
   if (fs.existsSync(path.join(SRC, 'logo.png'))) copy(path.join(SRC, 'logo.png'), path.join(OUT, 'logo.png'));
   // The cover shown on the tutorial video before it plays, and the guided tour
   // with its voice clips (tour/*.mp3).
   copy(path.join(SRC, 'tutorial-poster.jpg'), path.join(OUT, 'tutorial-poster.jpg'));
   copy(path.join(SRC, 'tour.js'), path.join(OUT, 'tour.js'));
+  // Military pictures for the Home grid and the menu.
+  copy(path.join(SRC, 'icons.js'), path.join(OUT, 'icons.js'));
+  // The weapon scene on the opening sheet.
+  copy(path.join(SRC, 'boot-anim.js'), path.join(OUT, 'boot-anim.js'));
   if (fs.existsSync(path.join(SRC, 'tour'))) copyDir(path.join(SRC, 'tour'), path.join(OUT, 'tour'));
   for (const f of BRIDGE) copy(path.join(ROOT, 'mobile', f), path.join(OUT, f));
 
@@ -96,7 +103,8 @@ function main() {
     'wat-hints/set-1.json',
     'wat-hints/set-2.json',
     'wat-hints/set-3.json',
-    'wat-hints/set-4.json'
+    'wat-hints/set-4.json',
+    'wat-meanings.json'
   ];
   for (const f of dataFiles) {
     const from = path.join(ROOT, 'data', f);
