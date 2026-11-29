@@ -5,7 +5,21 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
-## 2026-11-29 — Owner's 12-point request (not built, not released)
+## 2026-11-29 — Released 1.0.27
+
+Commit 662f32a on `feature/important-topics`; `main` fast-forwarded to it; GitHub release **v1.0.27**
+(latest) with `SSB-Prep-Trainer-1.0.27-android.apk` (34,234,924 bytes, SHA-256 f6649b68…11fa09, signed with
+the same release key as 1.0.26 — signer digests compared equal), `-win-x64.zip` (182,725,830, 1b8cb997…6e) and
+`-portable.exe` (127,780,450, ba60142e…c5); notes in English with a Hindi summary
+(D:\Claude\work\release\notes-1.0.27.md). Before it: desktop smoke 508 checks, failureCount 0, 0 console
+errors; `verify-package` all files match; 21/21 owner-point checks on the phone. The release APK was
+installed over the owner's phone app (1.0.26 → 1.0.27, his settings kept) and opened on the new Home.
+Build script: D:\Claude\work\scripts\build-1.0.27.ps1. Not exercised: sending a suggestion into a real
+inbox repo (the owner has not created `SSB-Prep-Inbox` yet) and a publish carrying `bulletin`/`donate`.
+
+---
+
+## 2026-11-29 — Owner's 12-point request (built and released as 1.0.27)
 
 Asked for by the owner in one list; numbered as he numbered them (there is no 4).
 
