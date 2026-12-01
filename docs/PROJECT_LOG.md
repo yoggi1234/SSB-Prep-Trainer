@@ -5,6 +5,27 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-01 — Released 1.0.28
+
+Commit 72577c5 (`feature/important-topics`, `main` fast-forwarded); GitHub release **v1.0.28** (latest) with
+`-android.apk` (35,414,738 bytes, SHA-256 5af19998…0363, same release signer as 1.0.27 — compared),
+`-win-x64.zip` (183,838,410, 436fb13c…d99d) and `-portable.exe` (128,581,959, cf5fca72…be9a); notes in
+D:\Claude\work\release\notes-1.0.28.md. The first upload failed on a dropped connection (DNS to
+uploads.github.com), leaving a draft; the files were uploaded to that draft and it was published.
+Before it: desktop smoke 521 checks, failureCount 0, 0 console errors; `verify-package` all match; on the
+owner's phone (debug copy, removed afterwards): first start (support message → profile), news board with
+live headlines, What's new, 11 tiles, Discover SRT/WAT/pictures live (museum needs an `AIC-User-Agent`
+header from the phone — added) and picture ❤️ Add, TAT model stories on the result screen. Release APK
+installed over the owner's app (1.0.27 → 1.0.28).
+
+Contents: profile + news board (top 3 per chosen section, every 4–5 h, owner notices in yellow, What's new
+for 4 h); WAT model sentences for all 1,228 words (`wat-hints/set-5.json`, 990 new, written for the app);
+TAT stories for 446/447 pictures (`tat-stories.json`) and PPDT stories for 446/447 (`ppdt-stories.json`;
+ppdt-272 is too blurred); Discover (learning search, ❤️ Add / 👎, WAT limited to common words via Datamuse
+frequency ≥ 5 per million and ≤ 11 letters); AI = the person's own Gemini key or Ask Gemini.
+
+---
+
 ## Discover — built in 1.0.28 (owner's design, 2026-12-01)
 
 **Built (2026-12-01).** An 11th Home tile, **Discover** (binoculars icon), with three tabs — WAT words,
