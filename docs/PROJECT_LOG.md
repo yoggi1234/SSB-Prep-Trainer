@@ -54,6 +54,18 @@ notification read "WOMEN government staff entitled to 180-day maternity leave"; 
 - `.gitignore`: key files (`*.jks *.pem *.p12 *.pfx .env key.properties`), `data/ai-keys.json`,
   `__pycache__/`.
 
+**Owner's late changes (same night).**
+- Discover's Pictures tab is now **Add your image** (owner: the museum finder brought prints,
+  paintings and objects that are not TAT/PPDT plates). Three buttons, for TAT and PPDT, TAT only, PPDT
+  only, reuse the existing upload (`uploadPicturesFor`, `pickTatImages`). The finder's picture code,
+  its main/mobile handlers and their pure smoke checks are left in place but unreachable from the
+  screen; the online picture search is no longer run by the smoke. Checked on the phone (test copy):
+  the tab, its three buttons, and the button opening the phone's photo picker.
+- Master Owner desk: **Share the app** keeps the newest release's Windows zip and APK in
+  `Documents\SSB Prep Trainer share` (downloaded from GitHub, checked against the release size,
+  older versions removed, re-checked every six hours while online). Save a copy…, Show in folder,
+  Copy link. Main takes only a file name from that folder (`share:*` handlers, master only).
+
 **Audit.** `docs/AUDIT-1.0.29.md`: desktop, Android, screens, licensing/privacy and stress results,
 each claim checked against the code. Not fixed here: everything listed there except the items above.
 

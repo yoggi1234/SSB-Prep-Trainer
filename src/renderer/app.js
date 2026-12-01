@@ -1059,6 +1059,8 @@
       lex.mode = 'list';
       lex.summary = null;
     }
+    // The share folder is read again each time the Owner desk opens.
+    if (view === 'owner' && S.view !== 'owner' && !S.shareBusy) S.shareSt = undefined;
     S.view = view;
     render();
   }
@@ -1499,7 +1501,7 @@
     version: '1.0.29',
     hours: 4,
     items: [
-      { text: 'Discover pictures are now black-and-white pencil sketches with people, like the real TAT and PPDT', go: 'discover' },
+      { text: 'Discover → Add your image: add your own photo or drawing for TAT or PPDT practice', go: 'discover' },
       { text: 'Practice from the web: TAT and PPDT picture searches, and links from the owner (in Discover)', go: 'discover' },
       { text: 'Phone: a WAT line and a news line arrive in your notification bar', go: '' },
       { text: 'Settings → Notifications: choose WAT, News, updates, news sections, how often and quiet hours', go: 'settings' },
@@ -2353,6 +2355,80 @@
   /* ---------------------------------------------------- owner desk (master) */
   // Only on the master PC: write the bulletin, set the donation QR (both sent
   // with Publish), and read the GitHub inbox of suggestions and material.
+  /* ---- Share the app (master PC): the latest user zip and APK, kept ready ---- */
+  function shareSize(n) {
+    return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB';
+  }
+  function shareCardHtml() {
+    if (!window.api.shareStatus) return '';
+    if (S.shareSt === undefined) {
+      S.shareSt = null;
+      window.api.shareStatus().then(function (st) {
+        S.shareSt = st || {};
+        // Kept current by itself: a check every six hours while online (never
+        // in the test run, which must not download a 180 MB release).
+        var testRun = window.__noStateGate || /[?&]smoke=1/.test(location.search);
+        if (!testRun && S.config.onlineEnabled && Date.now() - Number(S.shareSt.checkedAt || 0) > 6 * 3600 * 1000) shareRefresh(true);
+        if (S.view === 'owner') render();
+      });
+    }
+    var st = S.shareSt || {};
+    var files = st.files || [];
+    var label = function (n) { return /\.apk$/i.test(n) ? 'Phone app (APK)' : 'PC user copy (zip)'; };
+    return '<h2>Share the app</h2><div class="card" id="shareCard">' +
+      '<p class="small muted" style="margin-top:0">The latest user copy for PCs and the phone app, downloaded from the newest release and kept on this PC' +
+      (st.dir ? ' in <b>' + esc(st.dir) + '</b>' : '') + '. Save a copy to a pen drive, send it on WhatsApp or LocalSend, or copy the download link.</p>' +
+      (S.shareBusy ? '<p class="small">Getting the latest files… (the zip is about 180 MB)</p>' : '') +
+      (files.length ? files.map(function (f) {
+        return '<div class="att-row"><span><b>' + esc(label(f.name)) + '</b><br><span class="small muted">' + esc(f.name) + ' · ' + esc(shareSize(f.size)) + '</span></span>' +
+          '<span class="row"><button class="btn sm primary" data-share-save="' + esc(f.name) + '">Save a copy…</button>' +
+          '<button class="btn sm" data-share-show="' + esc(f.name) + '">Show in folder</button>' +
+          (f.url ? '<button class="btn sm" data-share-link="' + esc(f.url) + '">Copy link</button>' : '') + '</span></div>';
+      }).join('') : '<p class="small muted">' + (S.shareBusy ? '' : 'No files yet: press Get latest.') + '</p>') +
+      '<div class="row"><button class="btn" id="shareRefresh"' + (S.shareBusy ? ' disabled' : '') + '>Get latest</button>' +
+      (st.version ? '<span class="chip">' + esc(st.version) + '</span>' : '') +
+      (st.page ? '<button class="btn sm ghost" data-share-link="' + esc(st.page) + '">Copy release page link</button>' : '') + '</div>' +
+      '<div class="note import-out" id="shareOut"' + (S.shareMsg ? '' : ' hidden') + '>' + esc(S.shareMsg || '') + '</div></div>';
+  }
+  function shareRefresh(quiet) {
+    if (S.shareBusy) return;
+    S.shareBusy = true;
+    if (!quiet) S.shareMsg = '';
+    if (S.view === 'owner') render();
+    Promise.resolve(window.api.shareRefresh()).then(function (st) {
+      S.shareBusy = false;
+      S.shareSt = st || S.shareSt;
+      if (st && st.ok) S.shareMsg = st.fetched ? 'Updated to ' + st.version + '.' : 'Already the latest (' + (st.version || '?') + ').';
+      else S.shareMsg = st && st.error === 'offline' ? 'Turn on online lookup in Settings to get the latest files.' : 'Could not reach GitHub just now; the files you have stay ready.';
+      if (S.view === 'owner') render();
+    }, function () {
+      S.shareBusy = false;
+      if (S.view === 'owner') render();
+    });
+  }
+  function wireShareCard() {
+    var card = document.getElementById('shareCard');
+    if (!card) return;
+    var r = document.getElementById('shareRefresh');
+    if (r) r.addEventListener('click', function () { shareRefresh(false); });
+    card.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-share-save], [data-share-show], [data-share-link]') : null;
+      if (!b) return;
+      if (b.hasAttribute('data-share-save')) {
+        window.api.shareSaveAs(b.getAttribute('data-share-save')).then(function (res) {
+          if (res && res.ok) toast('Saved: ' + res.file);
+        });
+      } else if (b.hasAttribute('data-share-show')) {
+        window.api.shareShow(b.getAttribute('data-share-show'));
+      } else {
+        var url = b.getAttribute('data-share-link');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(function () { toast('Link copied.'); }, function () { toast(url); });
+        } else toast(url);
+      }
+    });
+  }
+
   function renderOwner() {
     if (!S.isMaster) return goto('home');
     if (S.ownerSt === undefined) {
@@ -2385,6 +2461,7 @@
     body(
       '<h1>Owner desk</h1>' +
       '<p class="lead">Notices and the donation QR go to every phone with <b>Publish</b> (Add material → Master copy). Phones pick them up on their own within six hours.</p>' +
+      shareCardHtml() +
       lockCard +
       '<h2>Bulletin</h2><div class="card">' +
       '<div class="field"><label>New notice<br><span class="small muted">Up to 280 letters</span></label><div class="ctl"><textarea id="owBul" rows="3" maxlength="280" class="textinput" placeholder="New WAT sets uploaded! If you have sets, send them from Suggestions."></textarea></div></div>' +
@@ -2486,6 +2563,7 @@
         });
       });
     });
+    wireShareCard();
     document.getElementById('owPublish').addEventListener('click', function () {
       if (st.locked && !st.open) { say('Unlock your keys first (Owner lock, above).'); return; }
       if (st.hasMaster === false) { say('Save the publishing key first (Owner lock and keys, above).'); return; }
@@ -9144,7 +9222,11 @@
   // turned down is fingerprinted so it does not come round again. No AI, no
   // account. State lives in S.config.discover, with every list capped.
   var DISC_KINDS = ['wat', 'srt', 'pic'];
-  var DISC_TABS = { wat: 'WAT words', srt: 'SRT situations', pic: 'Pictures' };
+  // The third tab is "Add your image" (owner's decision, 1.0.29): the
+  // museum-picture finder brought prints, paintings and objects that are not
+  // TAT/PPDT plates, so the tab now adds the person's own pictures instead.
+  // The finder's picture code is no longer reachable from the screen.
+  var DISC_TABS = { wat: 'WAT words', srt: 'SRT situations', pic: 'Add your image' };
   var DISC_REPEAT = 0.7; // a run with this share of repeats changes its query
   var DISC_EXPLORE = 0.25; // how often an untried query is tried instead of the best
   var DISC_SEEN_CAP = 2000; // fingerprints per kind: 6000 in all
@@ -10468,17 +10550,26 @@
       srt: 'No new situations here yet. Press Find more — they are written on this ' + (onPhone() ? 'phone' : 'computer') + ', even offline.',
       pic: 'No new pictures here yet. Press Find more.'
     };
+    var tabsHtml = '<div class="tabs disc-tabs" id="discTabs">' + DISC_KINDS.map(function (k) {
+      var n = k === 'pic' ? (S.tatImages || []).length : d.cards[k].length;
+      return '<button class="navlink' + (k === kind ? ' active' : '') + '" data-disctab="' + k + '">' + esc(DISC_TABS[k]) +
+        ' <span class="chip">' + n + '</span></button>';
+    }).join('') + '</div>';
+    var lead = '<h1>Discover</h1>' +
+      '<p class="lead">New WAT words and SRT situations, found for you, and your own pictures for TAT and PPDT. <b>❤️ Add</b> puts a word or situation into your set (or a new set you name) and tells the finder you liked it; ' +
+      '<b>👎 Not for me</b> hides it and steers the finder away. It learns which searches bring new things and changes the ones that keep bringing the same.</p>';
+    if (kind === 'pic') {
+      body(lead + discWebHtml() + tabsHtml + discMineHtml());
+      wireDiscover(kind);
+      wireDiscMine();
+      return;
+    }
     body(
-      '<h1>Discover</h1>' +
-      '<p class="lead">New WAT words, SRT situations and pictures, found for you. <b>❤️ Add</b> puts one into your set (or a new set you name) and tells the finder you liked it; ' +
-      '<b>👎 Not for me</b> hides it and steers the finder away. It learns which searches bring new things and changes the ones that keep bringing the same.</p>' +
+      lead +
       (online ? '' : '<div class="note">Online lookup is off, so this shows what was found before' +
-        (kind === 'srt' ? '; new situations are still written here.' : '.') + ' Turn it on in Settings to find new words and pictures.</div>') +
+        (kind === 'srt' ? '; new situations are still written here.' : '.') + ' Turn it on in Settings to find new words.</div>') +
       discWebHtml() +
-      '<div class="tabs disc-tabs" id="discTabs">' + DISC_KINDS.map(function (k) {
-        return '<button class="navlink' + (k === kind ? ' active' : '') + '" data-disctab="' + k + '">' + esc(DISC_TABS[k]) +
-          ' <span class="chip">' + d.cards[k].length + '</span></button>';
-      }).join('') + '</div>' +
+      tabsHtml +
       '<div class="row disc-bar"><button class="btn primary" id="discFind"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Finding…' : 'Find more') + '</button>' +
       '<span class="small disc-status" id="discStatus" role="status" aria-live="polite">' +
       esc(busy ? DISC.note[kind] || 'Looking…' : d.status[kind] || 'Press Find more to start.') + '</span></div>' +
@@ -10529,6 +10620,42 @@
     });
     if (kind === 'pic') discLoadThumbs();
     if (kind === 'wat') discMeaningTick();
+  }
+
+  /* ---- Add your image ---- */
+  // The person's own TAT/PPDT pictures: a photo, a drawing or a picture saved
+  // on the phone or PC. The same upload as Add material and the TAT/PPDT
+  // screens, so the pictures join the same sets.
+  function discMineHtml() {
+    var tat = myPictures('tat').length;
+    var ppdt = myPictures('ppdt').length;
+    var all = (S.tatImages || []).length;
+    return '<div class="card disc-mine" id="discMine">' +
+      '<h2 style="margin-top:0">Add your image</h2>' +
+      '<p class="small muted" style="margin-top:0">Add a picture for practice: a photo you took, a drawing, or a picture saved on your ' +
+      (onPhone() ? 'phone' : 'computer') + '. It joins your TAT or PPDT practice and stays on this device.</p>' +
+      '<div class="row"><button class="btn primary" data-mine-for="both">Add for TAT and PPDT…</button>' +
+      '<button class="btn" data-mine-for="tat">Add for TAT only…</button>' +
+      '<button class="btn" data-mine-for="ppdt">Add for PPDT only…</button></div>' +
+      '<p class="small"><span class="chip">' + all + ' added</span> <span class="chip">TAT ' + tat + '</span> <span class="chip">PPDT ' + ppdt + '</span></p>' +
+      '<p class="small muted">Only add pictures you took yourself or are free to use. A wrong picture can be taken out from the TAT or PPDT screen and brought back from the Bin.</p>' +
+      '</div>';
+  }
+  function wireDiscMine() {
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-mine-for]'), function (b) {
+      b.addEventListener('click', function () {
+        var test = b.getAttribute('data-mine-for');
+        if (test !== 'both') { uploadPicturesFor(test); return; }
+        Promise.resolve(window.api.pickTatImages()).then(function (list) {
+          S.tatImages = list || [];
+          return window.api.tatLastPick();
+        }).then(function (r) {
+          r = r || {};
+          toast((r.added || 0) + ' new picture(s) added for TAT and PPDT.' + (r.duplicates ? ' ' + r.duplicates + ' already in the app.' : ''));
+          render();
+        });
+      });
+    });
   }
 
   /* ---- Practice from the web ---- */
@@ -11580,8 +11707,12 @@
         var b = document.querySelector('[data-disctab="' + k + '"]');
         if (b) b.click();
         var act = document.querySelector('[data-disctab].active');
-        return !!act && act.getAttribute('data-disctab') === k && !!document.getElementById('discFind') && !!document.getElementById('discCards');
+        if (!act || act.getAttribute('data-disctab') !== k) return false;
+        // "Add your image" has the three upload buttons and no finder.
+        if (k === 'pic') return document.querySelectorAll('#discMine [data-mine-for]').length === 3 && !document.getElementById('discFind');
+        return !!document.getElementById('discFind') && !!document.getElementById('discCards');
       });
+      out.picLabel = (document.querySelector('[data-disctab="pic"]') || {}).textContent || '';
       DISC.tab = 'wat';
       render();
       return out;
@@ -11734,34 +11865,7 @@
         render();
         return discRun('wat').then(function (r2) {
           out.wat = { found: r2 ? r2.found : 0, status: discState().status.wat, words: discState().cards.wat.slice(0, 6).map(function (c) { return c.text; }) };
-          DISC.tab = 'pic';
-          render();
-          return discRun('pic');
-        }).then(function (r3) {
-          var c = discState().cards.pic[0];
-          out.pic = { found: r3 ? r3.found : 0, status: discState().status.pic, first: c ? { id: c.id, title: c.title, q: c.q } : null };
-          // The pictures arrive one a second or so; wait for them (15 s at most).
-          var t0 = Date.now();
-          var loaded = function () {
-            return Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img'), function (i) { return i.complete && i.naturalWidth > 0; }).length;
-          };
-          return new Promise(function (resolve) {
-            (function poll() {
-              if (loaded() >= out.pic.found || appEl.querySelectorAll('.disc-img.off').length || Date.now() - t0 > 15000) return resolve();
-              setTimeout(poll, 250);
-            })();
-          });
-        }).then(function () {
-          var imgs = Array.prototype.slice.call(appEl.querySelectorAll('.disc-img img'));
-          out.pic.imagesLoaded = imgs.filter(function (i) { return i.complete && i.naturalWidth > 0; }).length;
-          out.pic.failed = appEl.querySelectorAll('.disc-img.off').length;
-          out.pic.sketched = imgs.filter(function (i) { return /^data:image\/jpeg/.test(i.getAttribute('src') || ''); }).length;
-          out.pic.cssGrey = imgs.filter(function (i) { return i.classList.contains('disc-grey'); }).length;
-          out.pic.sources = discState().cards.pic.reduce(function (a, c) { a[c.src || '?'] = (a[c.src || '?'] || 0) + 1; return a; }, {});
-          out.pic.allPass = discState().cards.pic.every(function (c) { return discPicOk(c).ok; });
-          out.pic.titles = discState().cards.pic.slice(0, 8).map(function (c) { return c.title; });
-          out.pic.paused = Object.keys(DISC.pause).filter(discSrcPaused);
-          out.pic.engine = Object.keys(discState().queries.pic).map(function (k) { var r = discState().queries.pic[k]; return k + ' runs ' + r.runs + ' new ' + r.fresh + '/' + r.results; });
+          // No picture search since 1.0.29: that tab is "Add your image".
         });
       }).then(function () { return out; });
     },

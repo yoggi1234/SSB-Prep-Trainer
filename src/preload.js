@@ -107,6 +107,11 @@ contextBridge.exposeInMainWorld('api', {
   ownerUnlock: (password) => ipcRenderer.invoke('owner:unlock', password),
   ownerRelock: () => ipcRenderer.invoke('owner:relock'),
   ownerUnlockForGood: (password) => ipcRenderer.invoke('owner:unlockForGood', password),
+  // Master only: the latest user zip and APK kept ready to share.
+  shareStatus: () => ipcRenderer.invoke('share:status'),
+  shareRefresh: () => ipcRenderer.invoke('share:refresh'),
+  shareShow: (name) => ipcRenderer.invoke('share:show', name),
+  shareSaveAs: (name) => ipcRenderer.invoke('share:saveAs', name),
   // Save a PDF made in the page so it can be shared.
   shareFile: (payload) => ipcRenderer.invoke('file:share', payload),
   // Negative / Positive / Neutral action verbs, with their offline meanings.

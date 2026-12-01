@@ -731,6 +731,100 @@ ipcMain.handle('update:check', async () => {
   }
 });
 
+/* ------------------------------------------------- share the app (master) */
+// The owner's PC keeps the latest user copy (Windows zip) and phone APK in
+// Documents\SSB Prep Trainer share, fetched from the newest GitHub release, so
+// they can be saved to a pen drive or shared at any time, even offline.
+const SHARE_REPO = 'https://api.github.com/repos/yoggi1234/SSB-Prep-Trainer/releases/latest';
+const SHARE_PICK = [/-win-x64\.zip$/i, /-android\.apk$/i];
+function shareDir() {
+  return SMOKE ? path.join(os.tmpdir(), 'ssb-smoke-share') : path.join(app.getPath('documents'), 'SSB Prep Trainer share');
+}
+function shareMetaPath() {
+  return path.join(shareDir(), 'share.json');
+}
+function shareStatus() {
+  const dir = shareDir();
+  let meta = {};
+  try { meta = JSON.parse(fs.readFileSync(shareMetaPath(), 'utf8')) || {}; } catch (_) {}
+  let files = [];
+  try {
+    files = fs.readdirSync(dir).filter((n) => SHARE_PICK.some((re) => re.test(n))).map((n) => {
+      const st = fs.statSync(path.join(dir, n));
+      const a = (meta.assets || []).find((x) => x.name === n);
+      return { name: n, size: st.size, at: st.mtimeMs, url: a ? a.url : '' };
+    });
+  } catch (_) {}
+  return { ok: true, dir, files, version: meta.version || '', page: meta.page || '', checkedAt: meta.checkedAt || 0 };
+}
+// A file name from the share folder only (never a path from the page).
+function shareFile(name) {
+  const n = path.basename(String(name || ''));
+  if (!SHARE_PICK.some((re) => re.test(n))) return '';
+  const f = path.join(shareDir(), n);
+  return fs.existsSync(f) ? f : '';
+}
+let SHARE_BUSY = null;
+ipcMain.handle('share:status', () => (isMasterPc() ? shareStatus() : { ok: false, error: 'not-master' }));
+ipcMain.handle('share:refresh', () => {
+  if (!isMasterPc()) return { ok: false, error: 'not-master' };
+  if (!onlineAllowed() || SMOKE) return Object.assign(shareStatus(), { ok: false, error: 'offline' });
+  if (SHARE_BUSY) return SHARE_BUSY;
+  SHARE_BUSY = (async () => {
+    const dir = shareDir();
+    fs.mkdirSync(dir, { recursive: true });
+    const res = await fetch(SHARE_REPO, { signal: AbortSignal.timeout(15000), headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'SSB Prep Trainer' } });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const rel = await res.json();
+    const want = (rel.assets || []).filter((a) => SHARE_PICK.some((re) => re.test(a.name)) && /^[\w.-]+$/.test(a.name) && a.size > 0 && a.size < 600 * 1048576);
+    let fetched = 0;
+    for (const a of want) {
+      const dest = path.join(dir, a.name);
+      if (fs.existsSync(dest) && fs.statSync(dest).size === a.size) continue;
+      const dl = await fetch(a.browser_download_url, { signal: AbortSignal.timeout(20 * 60 * 1000), headers: { 'User-Agent': 'SSB Prep Trainer' } });
+      if (!dl.ok || !dl.body) throw new Error('HTTP ' + dl.status + ' for ' + a.name);
+      const part = dest + '.part';
+      const { Readable } = require('stream');
+      const { pipeline } = require('stream/promises');
+      await pipeline(Readable.fromWeb(dl.body), fs.createWriteStream(part));
+      if (fs.statSync(part).size !== a.size) { fs.rmSync(part, { force: true }); throw new Error('incomplete download of ' + a.name); }
+      fs.renameSync(part, dest);
+      fetched++;
+    }
+    // Older versions leave the folder once the new ones are complete.
+    const keep = new Set(want.map((a) => a.name));
+    for (const n of fs.readdirSync(dir)) {
+      if (SHARE_PICK.some((re) => re.test(n)) && !keep.has(n)) fs.rmSync(path.join(dir, n), { force: true });
+    }
+    fs.writeFileSync(shareMetaPath(), JSON.stringify({
+      version: String(rel.tag_name || ''), page: String(rel.html_url || ''), checkedAt: Date.now(),
+      assets: want.map((a) => ({ name: a.name, url: a.browser_download_url }))
+    }, null, 2));
+    appLog('share', 'refreshed', { version: rel.tag_name, fetched });
+    return Object.assign(shareStatus(), { fetched });
+  })().catch((err) => {
+    appLog('share', 'refresh failed', { error: err.message });
+    return Object.assign(shareStatus(), { ok: false, error: 'network', detail: err.message });
+  }).finally(() => { SHARE_BUSY = null; });
+  return SHARE_BUSY;
+});
+ipcMain.handle('share:show', (_e, name) => {
+  if (!isMasterPc()) return { ok: false };
+  const f = shareFile(name);
+  if (f) shell.showItemInFolder(f);
+  else shell.openPath(shareDir());
+  return { ok: true };
+});
+ipcMain.handle('share:saveAs', async (_e, name) => {
+  if (!isMasterPc()) return { ok: false, error: 'not-master' };
+  const f = shareFile(name);
+  if (!f) return { ok: false, error: 'missing' };
+  const r = await dialog.showSaveDialog(mainWindow, { defaultPath: path.join(app.getPath('downloads'), path.basename(f)) });
+  if (r.canceled || !r.filePath) return { ok: false, error: 'cancelled' };
+  fs.copyFileSync(f, r.filePath);
+  return { ok: true, file: r.filePath };
+});
+
 ipcMain.handle('ai:builtIn', () => {
   try {
     return JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'ai-keys.json'), 'utf8'));
@@ -4728,8 +4822,30 @@ async function runSmoke() {
       result: !!nf && nf.views[0] === 'Suggestions' && nf.views[1] === 'Donate' && nf.views[2] === 'Owner desk' && nf.military === '#141a10',
       got: nf && { views: nf.views, military: nf.military }
     });
+    // Share the app: a user zip and an APK in the share folder (made here, no
+    // download) show as rows; "Save a copy" writes the file where chosen.
+    fs.rmSync(shareDir(), { recursive: true, force: true });
+    fs.mkdirSync(shareDir(), { recursive: true });
+    fs.writeFileSync(path.join(shareDir(), 'SSB-Prep-Trainer-9.9.9-win-x64.zip'), 'zip bytes for the smoke');
+    fs.writeFileSync(path.join(shareDir(), 'SSB-Prep-Trainer-9.9.9-android.apk'), 'apk bytes');
+    fs.writeFileSync(path.join(shareDir(), 'notes.txt'), 'not shared');
+    fs.writeFileSync(shareMetaPath(), JSON.stringify({ version: 'v9.9.9', page: 'https://github.com/yoggi1234/SSB-Prep-Trainer/releases/tag/v9.9.9', checkedAt: Date.now(),
+      assets: [{ name: 'SSB-Prep-Trainer-9.9.9-win-x64.zip', url: 'https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/v9.9.9/SSB-Prep-Trainer-9.9.9-win-x64.zip' }] }));
+    try { fs.rmSync(SMOKE_EXPORT, { force: true }); } catch (_) {}
     await js('window.__smoke.goto("owner")', 'the Owner desk');
-    await wait(500);
+    await wait(700);
+    const share = await js('(function(){var c=document.getElementById("shareCard");var b=c?c.querySelector("[data-share-save]"):null;' +
+      'var out={card:!!c,rows:c?c.querySelectorAll("[data-share-save]").length:0,links:c?c.querySelectorAll("[data-share-link]").length:0,text:c?c.innerText.slice(0,400):""};' +
+      'return window.api.shareSaveAs(b?b.getAttribute("data-share-save"):"").then(function(r){out.save=r;' +
+      'return window.api.shareSaveAs("..\\\\..\\\\notes.txt")}).then(function(r){out.escape=r;return out})})()', 'Share the app on the Owner desk');
+    let shared = '';
+    try { shared = fs.readFileSync(SMOKE_EXPORT, 'utf8'); } catch (_) {}
+    results.push({
+      step: 'the master Owner desk keeps the latest user zip and APK ready to share: two rows, a copy link, Save a copy writes the file, and no other file can be asked for',
+      result: !!share && share.card && share.rows === 2 && share.links >= 2 && /PC user copy \(zip\)/.test(share.text) && /Phone app \(APK\)/.test(share.text) &&
+        !!share.save && share.save.ok && /^(zip|apk) bytes/.test(shared) && !!share.escape && share.escape.ok === false,
+      got: share && { rows: share.rows, links: share.links, save: share.save, escape: share.escape, shared }
+    });
     await takeShot('45-owner-desk');
     await js('window.__smoke.goto("suggest")', 'the Suggestions screen');
     await wait(500);
@@ -5171,9 +5287,9 @@ async function runSmoke() {
     /* ---- Discover (1.0.28): the learning finder, ❤️ Add and 👎 ---- */
     const disc = await js('window.__smoke.discoverInfo()', 'the Discover section');
     results.push({
-      step: 'Discover opens from its own Home tile with three tabs (WAT words, SRT situations, Pictures), Find more and a status line',
+      step: 'Discover opens from its own Home tile with three tabs (WAT words, SRT situations, Add your image with its three upload buttons), Find more and a status line',
       result: !!disc && disc.tile && disc.icon && disc.view === 'discover' && disc.h1 === 'Discover' &&
-        disc.tabs.join(',') === 'wat,srt,pic' && disc.tabOpens.length === 3 && disc.tabOpens.every(Boolean) &&
+        disc.tabs.join(',') === 'wat,srt,pic' && disc.tabOpens.length === 3 && disc.tabOpens.every(Boolean) && /^Add your image/.test(disc.picLabel) &&
         disc.find && disc.status && disc.cards && disc.dest,
       got: disc
     });
