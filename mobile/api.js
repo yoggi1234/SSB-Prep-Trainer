@@ -14,6 +14,9 @@
  *   digest.js    the phone's twelve-section edition and its fallback chain
  *   museum.js    public-domain plates kept in IndexedDB
  *   topics.js    the Important Topics Database: study PDFs from GitHub on demand
+ *   extras.js    Discover, the news board, meanings, suggestions
+ *   notify.js    WAT tips / News / App update notifications (local-notifications)
+ *   updates.js   signed web patches (capacitor-updater, manual mode)
  *   platform.js  gallery pictures, clipboard, wake lock, back button, diagnostics
  *
  * This file owns nothing but that assembly: one key, one module. A duplicate is
@@ -39,6 +42,8 @@
     ['museum', SSB.museum],
     ['topics', SSB.topics],
     ['extras', SSB.extras],
+    ['notify', SSB.notify],
+    ['updates', SSB.updates],
     ['platform', SSB.platform]
   ];
 

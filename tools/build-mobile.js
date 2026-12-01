@@ -7,6 +7,8 @@
  * not useful on a phone: the 43 bundled plates are the TAT pool there.
  *
  * Run: node tools/build-mobile.js
+ *      node tools/build-mobile.js --version 1.0.30   (tools/make-patch.js: the
+ *        version a phone patch reports in data/version.json)
  */
 'use strict';
 
@@ -19,7 +21,10 @@ const OUT = path.join(ROOT, 'mobile', 'www');
 
 // The phone bridge, in load order: each module puts its own window.api keys on
 // SSB, and api.js last assembles them. A module may rely on anything above it.
-const BRIDGE = ['store.js', 'net.js', 'material.js', 'online.js', 'edition.js', 'pdf.js', 'digest.js', 'museum.js', 'topics.js', 'extras.js', 'platform.js', 'api.js'];
+const BRIDGE = ['store.js', 'net.js', 'material.js', 'online.js', 'edition.js', 'pdf.js', 'digest.js', 'museum.js', 'topics.js', 'extras.js', 'notify.js', 'updates.js', 'platform.js', 'api.js'];
+// Shared pure code from the renderer folder that the bridge needs before it
+// loads: the patch manifest check (mobile/updates.js uses it at boot).
+const BRIDGE_CORE = ['patch-core.js'];
 
 function copy(from, to) {
   fs.mkdirSync(path.dirname(to), { recursive: true });
@@ -50,11 +55,12 @@ function main() {
       // stays locked out, exactly like the desktop CSP's connect-src 'none'.
       // img-src needs blob: because the pictures you add are shown as object URLs.
       // api.artic.edu / www.artic.edu: Discover's Pictures tab (search, then the IIIF picture).
-      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com https://translate.googleapis.com https://api.dictionaryapi.dev https://api.artic.edu https://www.artic.edu; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
+      // www.loc.gov / tile.loc.gov / cdn.loc.gov: its second source, the Library of Congress photos.
+      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu https://tile.loc.gov https://cdn.loc.gov; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com https://translate.googleapis.com https://api.dictionaryapi.dev https://api.artic.edu https://www.artic.edu https://www.loc.gov https://tile.loc.gov https://cdn.loc.gov; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
     )
     .replace(
       '<script src="app.js"></script>',
-      BRIDGE.map((f) => `<script src="${f}"></script>`).join('\n    ') + '\n    <script src="app.js"></script>'
+      BRIDGE_CORE.concat(BRIDGE).map((f) => `<script src="${f}"></script>`).join('\n    ') + '\n    <script src="app.js"></script>'
     );
   fs.writeFileSync(path.join(OUT, 'index.html'), html);
   copy(path.join(SRC, 'styles.css'), path.join(OUT, 'styles.css'));
@@ -62,6 +68,10 @@ function main() {
   copy(path.join(SRC, 'notices.css'), path.join(OUT, 'notices.css'));
   copy(path.join(SRC, 'notices.js'), path.join(OUT, 'notices.js'));
   copy(path.join(SRC, 'app.js'), path.join(OUT, 'app.js'));
+  // The notification lines and schedule (index.html loads it before app.js)
+  // and the patch manifest check.
+  copy(path.join(SRC, 'notify-core.js'), path.join(OUT, 'notify-core.js'));
+  for (const f of BRIDGE_CORE) copy(path.join(SRC, f), path.join(OUT, f));
   if (fs.existsSync(path.join(SRC, 'logo.png'))) copy(path.join(SRC, 'logo.png'), path.join(OUT, 'logo.png'));
   // The cover shown on the tutorial video before it plays, and the guided tour
   // with its voice clips (tour/*.mp3).
@@ -82,9 +92,14 @@ function main() {
   // Phone-only data: the News Timeline's starting events, and the app version
   // that the update check compares with the latest GitHub release.
   if (fs.existsSync(path.join(ROOT, 'mobile', 'data'))) copyDir(path.join(ROOT, 'mobile', 'data'), path.join(OUT, 'data'));
+  // A phone patch (tools/make-patch.js) passes its own version: it is what the
+  // patched app reports, and what the next patch has to be newer than.
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
+  const vArg = process.argv.indexOf('--version');
+  const version = vArg > 0 ? String(process.argv[vArg + 1] || '') : pkg.version;
+  if (!/^\d+(\.\d+){1,3}$/.test(version)) throw new Error('bad --version: ' + version);
   fs.mkdirSync(path.join(OUT, 'data'), { recursive: true });
-  fs.writeFileSync(path.join(OUT, 'data', 'version.json'), JSON.stringify({ version: pkg.version }));
+  fs.writeFileSync(path.join(OUT, 'data', 'version.json'), JSON.stringify({ version: version }));
 
   // Practice data. The 19 MB dictionary is included so the Word library is
   // whole on the phone; it is fetched on first use, not at boot.
@@ -168,6 +183,7 @@ function main() {
   })();
 
   console.log('mobile bundle:', OUT);
+  console.log('version:', version);
   console.log('plates:', plates, 'of', manifest.length, 'in the manifest');
   console.log('PPDT pictures:', ppdtPics, 'of', ppdt.length);
   console.log('hint files:', hintFiles.length);

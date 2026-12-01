@@ -139,12 +139,31 @@ function defaults() {
 function getStore() {
   if (store) return store;
   storePath = path.join(app.getPath('userData'), 'ssb-prep-store.json');
-  let loaded = null;
-  try {
-    loaded = JSON.parse(fs.readFileSync(storePath, 'utf8'));
-  } catch (_) {
-    loaded = null;
+  // The store, else its last good copy (.bak). A damaged file is kept aside
+  // as .damaged-<time> instead of being overwritten by the next save, which
+  // used to wipe every attempt, setting and the owner vault after a crash.
+  const readJson = (file) => {
+    try {
+      return JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (err) {
+      return err.code === 'ENOENT' ? undefined : null;
+    }
+  };
+  let loaded = readJson(storePath);
+  if (loaded === null) {
+    try {
+      fs.copyFileSync(storePath, storePath + '.damaged-' + Date.now());
+    } catch (_) {}
+    console.error('[store] the store file was damaged; trying the backup');
   }
+  if (!loaded) {
+    const bak = readJson(storePath + '.bak');
+    if (bak) {
+      loaded = bak;
+      console.error('[store] restored from the backup copy');
+    }
+  }
+  if (!loaded) loaded = null;
   const base = defaults();
   store = Object.assign(base, loaded || {});
   store.config = Object.assign(base.config, (loaded && loaded.config) || {});
@@ -159,7 +178,22 @@ function persist() {
   const data = getStore();
   try {
     fs.mkdirSync(path.dirname(storePath), { recursive: true });
-    fs.writeFileSync(storePath, JSON.stringify(data, null, 2), 'utf8');
+    // Write a new file and swap it in: a crash or power cut mid-write leaves
+    // the old store whole. The previous good store is kept as .bak.
+    const tmp = storePath + '.tmp';
+    const fd = fs.openSync(tmp, 'w');
+    try {
+      fs.writeSync(fd, JSON.stringify(data, null, 2), null, 'utf8');
+      fs.fsyncSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (fs.existsSync(storePath)) {
+      try {
+        fs.copyFileSync(storePath, storePath + '.bak');
+      } catch (_) {}
+    }
+    fs.renameSync(tmp, storePath);
     return true;
   } catch (err) {
     console.error('[store] write failed:', err.message);
@@ -244,14 +278,32 @@ function createWindow() {
 
 ipcMain.handle('data:load', () => readData());
 
-ipcMain.handle('config:get', () => getStore().config);
+// The owner's GitHub keys and the vault never go to the page: only whether a
+// key is saved. A script injected into the page (none is known) could
+// otherwise read the publishing key and push a release to every user.
+const PAGE_HIDDEN = ['masterToken', 'inboxKey', 'ownerVault'];
+function pageConfig() {
+  const cfg = Object.assign({}, getStore().config);
+  cfg.masterTokenSet = !!secret('masterToken');
+  for (const k of PAGE_HIDDEN) delete cfg[k];
+  return cfg;
+}
+
+ipcMain.handle('config:get', () => pageConfig());
 
 ipcMain.handle('config:set', (_e, patch) => {
-  Object.assign(getStore().config, patch || {});
+  // Keys and the vault change only through the owner:* handlers; prototype
+  // keys are never copied onto the settings object.
+  const clean = {};
+  for (const [k, v] of Object.entries(patch || {})) {
+    if (PAGE_HIDDEN.includes(k) || k === 'masterTokenSet' || k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+    clean[k] = v;
+  }
+  Object.assign(getStore().config, clean);
   persist();
   // Keys and whole written lectures do not belong in a log file.
-  appLog('config', 'set', Object.keys(patch || {}));
-  return getStore().config;
+  appLog('config', 'set', Object.keys(clean));
+  return pageConfig();
 });
 
 ipcMain.handle('attempts:list', () => getStore().attempts);
@@ -398,6 +450,19 @@ ipcMain.handle('tat:resurrect', (_e, id) => {
 
 ipcMain.handle('tat:bin', () => tatBin());
 
+// A picture file the app itself ships or keeps: an image under the bundled
+// data, the app's own folder, or one the person added. Absolute local paths
+// only (no UNC share, which would make Windows connect out).
+function appPicture(file) {
+  const raw = String(file || '');
+  if (!raw || /^\\\\|^\/\//.test(raw)) return false;
+  const f = path.resolve(raw);
+  if (!/\.(jpe?g|png|webp|gif)$/i.test(f)) return false;
+  const inside = (dir) => f.toLowerCase().startsWith(path.resolve(dir).toLowerCase() + path.sep);
+  const mine = (getStore().tatImages || []).some((x) => path.resolve(String(x)).toLowerCase() === f.toLowerCase());
+  return inside(DATA_DIR) || inside(app.getPath('userData')) || mine;
+}
+
 ipcMain.handle('tat:remove', (_e, payload) => {
   const p = payload || {};
   const id = String(p.id || '');
@@ -408,7 +473,10 @@ ipcMain.handle('tat:remove', (_e, payload) => {
   const kind = String(p.kind || 'library');
   const file = String(p.file || '');
   let saved = '';
-  if (file && kind !== 'mine') {
+  // Only the app's own pictures are copied into the bin: the page names the
+  // file, and copying any path it gives (then reading it back from the app
+  // folder with image:read) let a compromised page read any file on the PC.
+  if (file && kind !== 'mine' && appPicture(file)) {
     try {
       fs.mkdirSync(tatBinDir(), { recursive: true });
       const ext = path.extname(file) || '.jpg';
@@ -886,127 +954,336 @@ ipcMain.handle('tat:online', async (_e, opts) => {
 });
 
 /* -------------------------------------------------------------- Discover */
-// The Discover screen's Pictures tab: one page of public-domain works from the
-// Art Institute of Chicago for one search word, and - on ❤️ Add - one of them
-// saved as the person's own picture. Own pictures are absolute paths in
-// store.tatImages (as tat:pick makes them), so the file goes in the user
-// folder, where an app update never touches it. Requests keep the museum's
-// one-a-second pace (same gate idea as tat:online).
-let discoverGateAt = 0;
-async function discoverGate() {
-  const now = Date.now();
-  const wait = Math.max(0, discoverGateAt - now);
-  discoverGateAt = Math.max(now, discoverGateAt) + 1100;
-  if (wait) await new Promise((r) => setTimeout(r, wait));
+// The Discover screen's Pictures tab. TAT and PPDT plates are hazy black-and-
+// white pencil drawings of people in an everyday situation, so only that kind
+// is offered, from two free sources (the page names the source in each query,
+// "aic:" or "loc:", and learns which one brings more):
+//   aic  the Art Institute of Chicago (CC0). The museum itself is asked for
+//        prints, drawings and photographs only (never paintings, vessels or
+//        sculpture), and only low-colour ones: dominant-colour saturation 20
+//        or less, or none recorded.
+//   loc  the Library of Congress photo collections, above all the FSA/OWI
+//        black-and-white negatives of everyday life. Only items whose own
+//        rights advisory says they are free to use (locFree) are passed on.
+// The page then keeps the pictures that show people (discPicOk in app.js,
+// shared with the phone), turns each one into a pencil sketch on a canvas, and
+// on ❤️ Add sends that sketch back here to be saved. Own pictures are absolute
+// paths in store.tatImages (as tat:pick makes them), so the file goes in the
+// user folder, where an app update never touches it.
+
+// One request at a time per host, spaced out: the museum asks for one a
+// second (same idea as tat:online); loc.gov allows 20 JSON requests a minute
+// (an hour's block past that) and 150 image requests a minute.
+function makeGate(gapMs) {
+  let at = 0;
+  return async () => {
+    const now = Date.now();
+    const wait = Math.max(0, at - now);
+    at = Math.max(now, at) + gapMs;
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+  };
 }
+const discoverGate = makeGate(1100);
+const locGate = makeGate(3500);
+const locImageGate = makeGate(450);
+// Under heavy load loc.gov answers with a CAPTCHA page or 429 even below its
+// limits and asks callers to pause; the source then rests for 15 minutes and
+// the page uses the museum meanwhile. The CAPTCHA is never answered.
+let locPausedUntil = 0;
 
 function discoverDir() {
   return path.join(app.getPath('userData'), 'discover-pictures');
 }
 
+const AIC_DISCOVER_FIELDS =
+  'id,title,image_id,artist_display,date_display,artwork_type_title,classification_title,medium_display,color,subject_titles,term_titles';
+// Artwork types 18 Print, 14 Drawing and Watercolor, 2 Photograph (the page
+// drops the watercolours by their medium).
+function aicDiscoverUrl(q, page) {
+  const params = {
+    q,
+    query: {
+      bool: {
+        filter: [
+          { term: { is_public_domain: true } },
+          { terms: { artwork_type_id: [18, 14, 2] } },
+          { bool: { should: [{ range: { 'color.s': { lte: 20 } } }, { bool: { must_not: { exists: { field: 'color' } } } }] } }
+        ]
+      }
+    },
+    fields: AIC_DISCOVER_FIELDS,
+    limit: 30,
+    page
+  };
+  return AIC_API + '/artworks/search?params=' + encodeURIComponent(JSON.stringify(params));
+}
+
+function clip(v, n) {
+  return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+}
+function listOf(v) {
+  return (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map((x) => String(x));
+}
+
+function aicPictureItem(r) {
+  if (!r || !Number.isInteger(r.id) || r.id <= 0 || !/^[0-9a-f-]{36}$/i.test(String(r.image_id || ''))) return null;
+  return {
+    src: 'aic',
+    id: r.id,
+    imageId: String(r.image_id),
+    title: clip(r.title || 'Untitled', 160),
+    artist: clip(String(r.artist_display || '').split('\n')[0], 100),
+    date: clip(r.date_display, 40),
+    kind: clip([r.artwork_type_title, r.classification_title].filter(Boolean).join('; '), 120),
+    cls: clip(r.classification_title, 80),
+    medium: clip(r.medium_display, 160),
+    sat: r.color && Number.isFinite(r.color.s) ? r.color.s : null,
+    subj: listOf(r.subject_titles).concat(listOf(r.term_titles)).map((s) => clip(s, 60)).slice(0, 30)
+  };
+}
+
+// Free to use: the record's own rights advisory says "no known restrictions"
+// or "public domain", or it is one of the FSA/OWI black-and-white negatives
+// (made by a US government agency, public domain) - and it is not marked as
+// viewable on site only. "May be restricted", "not evaluated" or any
+// permission or copyright note leaves it out.
+const LOC_FSA = /farm security administration\/office of war information black-and-white/;
+function locFree(r) {
+  const it = (r && r.item) || {};
+  if (!r || r.access_restricted === true || it.access_restricted === true) return false;
+  const rights = []
+    .concat(listOf(r.rights_advisory), listOf(it.rights_advisory), listOf(r.rights), listOf(it.rights), listOf(it.rights_information))
+    .join(' ')
+    .toLowerCase();
+  const partof = listOf(r.partof).concat(listOf(it.partof)).join('|').toLowerCase();
+  if (/may be restricted|not evaluated|permission|restricted access|copyright (is )?(held|owned|restricted)|privacy/.test(rights)) return false;
+  return /no known restrictions|public domain|no known copyright/.test(rights) || LOC_FSA.test(partof);
+}
+
+// Picture addresses are checked here (and again before any fetch), so the
+// page can never make the main process fetch anything but a loc.gov picture.
+function locImageOk(u) {
+  return (
+    /^https:\/\/(tile|cdn)\.loc\.gov\/(storage-services\/)?service\/pnp\/[a-z0-9/._-]+\.(jpe?g|gif)$/i.test(u) ||
+    /^https:\/\/tile\.loc\.gov\/image-services\/iiif\/service:pnp:[a-z0-9:._-]+\/full\/[a-z0-9:,.!]+\/0\/default\.jpg$/i.test(u)
+  );
+}
+// image_url lists one picture in several sizes ("…_150px.jpg#h=150&w=118",
+// "…r.jpg#h=…&w=…", "…v.jpg#…"); the size closest to the one wanted is used.
+function locPick(list, want) {
+  let best = null;
+  for (const raw of listOf(list)) {
+    const m = /#h=(\d+)&w=(\d+)/.exec(raw);
+    const url = raw.trim().replace(/^\/\//, 'https://').replace(/^http:/, 'https:').replace(/#.*$/, '');
+    if (!locImageOk(url)) continue;
+    const w = m ? Number(m[2]) : /_150px|t\.gif$/.test(url) ? 150 : /r\.jpe?g$/.test(url) ? 640 : /v\.jpe?g$/.test(url) ? 1024 : 600;
+    const score = Math.abs(w - want) + (w < want * 0.6 ? 5000 : 0);
+    if (!best || score < best.score) best = { url, score };
+  }
+  return best ? best.url : '';
+}
+
+function locPictureItem(r) {
+  if (!r || typeof r !== 'object') return null;
+  const m = /\/item\/([a-z0-9]{4,40})\/?/i.exec(String(r.id || r.url || ''));
+  if (!m || !locFree(r)) return null;
+  const it = r.item || {};
+  const images = listOf(r.image_url).length ? r.image_url : it.image_url;
+  const img = locPick(images, 800);
+  if (!img) return null;
+  return {
+    src: 'loc',
+    id: m[1].toLowerCase(),
+    thumb: locPick(images, 400) || img,
+    img,
+    title: clip(r.title || it.title || 'Untitled', 160),
+    artist: clip(listOf(r.contributor).concat(listOf(it.contributor_names))[0], 100),
+    date: clip(r.date || it.date, 40),
+    kind: clip(listOf(r.original_format).concat(listOf(it.format)).join('; '), 120),
+    cls: '',
+    medium: clip(listOf(it.medium).concat(listOf(r.medium)).join('; '), 160),
+    sat: null,
+    subj: listOf(r.subject).concat(listOf(it.subjects), listOf(it.subject_headings)).map((s) => clip(s, 60)).slice(0, 30)
+  };
+}
+
+async function locSearch(q, page) {
+  if (Date.now() < locPausedUntil) return { ok: false, error: 'blocked' };
+  await locGate();
+  const res = await fetch(
+    'https://www.loc.gov/photos/?q=' + encodeURIComponent(q) + '&fa=online-format:image&fo=json&c=20&sp=' + page,
+    { signal: AbortSignal.timeout(15000), headers: { 'User-Agent': AIC_UA, Accept: 'application/json' } }
+  );
+  // A CAPTCHA page (HTML, often with 403) or 429 means "pause".
+  if (res.status === 403 || res.status === 429 || res.status === 503 || !/json/i.test(res.headers.get('content-type') || '')) {
+    locPausedUntil = Date.now() + 15 * 60 * 1000;
+    appLog('discover', 'loc.gov asked for a pause', { status: res.status });
+    return { ok: false, error: 'blocked' };
+  }
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const body = await res.json();
+  const results = Array.isArray(body.results) ? body.results : [];
+  const pg = body.pagination || {};
+  return { ok: true, q, page, totalPages: Number(pg.total) || 0, raw: results.length, items: results.map(locPictureItem).filter(Boolean) };
+}
+
 ipcMain.handle('discover:pictures', async (_e, opts) => {
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const src = opts && opts.src === 'loc' ? 'loc' : 'aic';
   const q = String((opts && opts.q) || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-  if (!q) return { ok: false, error: 'empty' };
+  if (!q) return { ok: false, src, error: 'empty' };
   const page = clampInt(opts && opts.page, 1, 20, 1);
-  const url =
-    AIC_API + '/artworks/search?q=' + encodeURIComponent(q) +
-    '&query%5Bterm%5D%5Bis_public_domain%5D=true&fields=id,title,image_id,artist_display&limit=20&page=' + page;
   try {
+    if (src === 'loc') return Object.assign({ src }, await locSearch(q, page));
     await discoverGate();
-    const res = await fetch(url, {
+    const res = await fetch(aicDiscoverUrl(q, page), {
       signal: AbortSignal.timeout(12000),
       headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'application/json' }
     });
-    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
+    if (res.status === 403 || res.status === 429) return { ok: false, src, error: 'blocked' };
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const body = await res.json();
-    const items = (body.data || [])
-      .filter((r) => r && Number.isInteger(r.id) && /^[0-9a-f-]{36}$/i.test(String(r.image_id || '')))
-      .map((r) => ({
-        id: r.id,
-        imageId: String(r.image_id),
-        title: String(r.title || 'Untitled').slice(0, 160),
-        artist: String(r.artist_display || '').split('\n')[0].slice(0, 100)
-      }));
+    const data = Array.isArray(body.data) ? body.data : [];
     const pg = body.pagination || {};
-    return { ok: true, q, page, totalPages: Number(pg.total_pages) || 0, items };
+    return { ok: true, src, q, page, totalPages: Number(pg.total_pages) || 0, raw: data.length, items: data.map(aicPictureItem).filter(Boolean) };
   } catch (err) {
-    return { ok: false, error: 'network', detail: err.message };
+    return { ok: false, src, error: 'network', detail: err.message };
   }
 });
 
+// Which picture a card means, checked: the id and the address are rebuilt or
+// matched here, so the page can never make this process fetch or write
+// anything else.
+function discoverRef(rec) {
+  if (rec && rec.src === 'loc') {
+    const id = String(rec.id || '').toLowerCase();
+    const full = String(rec.img || '');
+    const thumb = String(rec.thumb || '') || full;
+    if (!/^[a-z0-9]{4,40}$/.test(id) || !locImageOk(full) || !locImageOk(thumb)) return null;
+    return { key: 'loc-' + id, thumb, full, gate: locImageGate, headers: { 'User-Agent': AIC_UA, Accept: 'image/*' } };
+  }
+  const id = Number(rec && rec.id);
+  const imageId = String((rec && rec.imageId) || '');
+  if (!Number.isInteger(id) || id <= 0 || !/^[0-9a-f-]{36}$/i.test(imageId)) return null;
+  return {
+    key: 'aic-' + id,
+    thumb: AIC_IIIF + '/' + imageId + '/full/400,/0/default.jpg',
+    full: AIC_IIIF + '/' + imageId + '/full/843,/0/default.jpg',
+    gate: discoverGate,
+    headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'image/jpeg' }
+  };
+}
+
+async function discoverFetchImage(ref, url, ms, minBytes) {
+  await ref.gate();
+  const res = await fetch(url, { signal: AbortSignal.timeout(ms), headers: ref.headers });
+  if (res.status === 403 || res.status === 429) return { error: 'blocked' };
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const buf = Buffer.from(await res.arrayBuffer());
+  const img = nativeImage.createFromBuffer(buf);
+  if (buf.length < minBytes || img.isEmpty()) return { error: 'not-a-picture' };
+  return { img };
+}
+
+function jpegDataUrl(buf) {
+  return 'data:image/jpeg;base64,' + buf.toString('base64');
+}
+
+// A saved Discover picture must be the pencil sketch the page made: the
+// sampled pixels are grey (the three channels within a few levels, which a
+// JPEG of a grey picture keeps), so a colour picture can never slip in.
+function imageIsGrey(img) {
+  const bmp = img.toBitmap();
+  const n = Math.floor(bmp.length / 4);
+  if (!n) return false;
+  const step = Math.max(1, Math.floor(n / 5000));
+  let off = 0;
+  let seen = 0;
+  for (let i = 0; i < n; i += step) {
+    const o = i * 4;
+    if (Math.max(bmp[o], bmp[o + 1], bmp[o + 2]) - Math.min(bmp[o], bmp[o + 1], bmp[o + 2]) > 10) off++;
+    seen++;
+  }
+  return off <= seen * 0.01;
+}
+
 // A card's small picture, fetched here and kept on disk: the page itself
-// cannot load the museum's pictures (img-src has no web hosts, and the museum
-// turns away browser-style requests), and a kept copy still shows offline.
-// Only the newest 80 are kept.
+// cannot load web pictures (img-src has no web hosts, and the museum turns
+// away browser-style requests), and a kept copy still shows offline. It goes
+// to the page as data (the page draws it on a canvas to make the sketch, which
+// a file: picture would not allow everywhere). Only the newest 80 are kept.
 function discoverThumbDir() {
   return path.join(app.getPath('userData'), 'discover-thumbs');
 }
 ipcMain.handle('discover:thumb', async (_e, rec) => {
-  const id = Number(rec && rec.id);
-  const imageId = String((rec && rec.imageId) || '');
-  if (!Number.isInteger(id) || id <= 0 || !/^[0-9a-f-]{36}$/i.test(imageId)) return { ok: false, error: 'bad-picture' };
-  const file = path.join(discoverThumbDir(), 'aic-' + id + '.jpg');
-  if (fs.existsSync(file)) return { ok: true, file };
+  const ref = discoverRef(rec);
+  if (!ref) return { ok: false, error: 'bad-picture' };
+  const file = path.join(discoverThumbDir(), ref.key + '.jpg');
+  try {
+    if (fs.existsSync(file)) return { ok: true, file, dataUrl: jpegDataUrl(fs.readFileSync(file)) };
+  } catch (_) { /* unreadable: fetch it again */ }
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
   try {
-    await discoverGate();
-    const res = await fetch(AIC_IIIF + '/' + imageId + '/full/400,/0/default.jpg', {
-      signal: AbortSignal.timeout(15000),
-      headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'image/jpeg' }
-    });
-    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const buf = Buffer.from(await res.arrayBuffer());
-    const img = nativeImage.createFromBuffer(buf);
-    if (buf.length < 1024 || img.isEmpty()) return { ok: false, error: 'not-a-picture' };
+    const got = await discoverFetchImage(ref, ref.thumb, 15000, 1024);
+    if (got.error) return { ok: false, error: got.error };
+    const size = got.img.getSize();
+    const out = (size.width > 480 ? got.img.resize({ width: 480, quality: 'good' }) : got.img).toJPEG(80);
     fs.mkdirSync(discoverThumbDir(), { recursive: true });
-    fs.writeFileSync(file, img.toJPEG(78));
+    fs.writeFileSync(file, out);
     const kept = fs.readdirSync(discoverThumbDir())
       .map((n) => ({ n, t: fs.statSync(path.join(discoverThumbDir(), n)).mtimeMs }))
       .sort((a, b) => b.t - a.t);
     for (const old of kept.slice(80)) {
       try { fs.unlinkSync(path.join(discoverThumbDir(), old.n)); } catch (_) { /* in use: next time */ }
     }
-    return { ok: true, file };
+    return { ok: true, file, dataUrl: jpegDataUrl(out) };
   } catch (err) {
     return { ok: false, error: 'network', detail: err.message };
   }
 });
 
-// The id and image id are checked and the address is built here, so the page
-// can never make the main process fetch or write anything else.
-ipcMain.handle('discover:pictureSave', async (_e, rec) => {
+// The full picture for ❤️ Add, as data for the page to turn into the sketch.
+// Nothing is written: only the sketch is ever saved.
+ipcMain.handle('discover:picture', async (_e, rec) => {
+  const ref = discoverRef(rec);
+  if (!ref) return { ok: false, error: 'bad-picture' };
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
-  const id = Number(rec && rec.id);
-  const imageId = String((rec && rec.imageId) || '');
-  if (!Number.isInteger(id) || id <= 0 || !/^[0-9a-f-]{36}$/i.test(imageId)) return { ok: false, error: 'bad-picture' };
+  try {
+    const got = await discoverFetchImage(ref, ref.full, 20000, 2048);
+    if (got.error) return { ok: false, error: got.error };
+    const size = got.img.getSize();
+    const out = (size.width > 1000 ? got.img.resize({ width: 1000, quality: 'good' }) : got.img).toJPEG(90);
+    return { ok: true, dataUrl: jpegDataUrl(out), width: Math.min(size.width, 1000) };
+  } catch (err) {
+    return { ok: false, error: 'network', detail: err.message };
+  }
+});
+
+// ❤️ Add: the page sends the pencil sketch it drew (a JPEG data URL). It must
+// decode and be grey; it is saved at most 800 wide under a name built here.
+ipcMain.handle('discover:pictureSave', async (_e, rec) => {
+  const ref = discoverRef(rec);
+  if (!ref) return { ok: false, error: 'bad-picture' };
   const s = getStore();
-  const file = path.join(discoverDir(), 'aic-' + id + '.jpg');
+  const file = path.join(discoverDir(), ref.key + '.jpg');
   const visible = () => s.tatImages.filter((p) => !binnedKeys().has(String(p)));
   if (fs.existsSync(file) && s.tatImages.includes(file)) return { ok: true, already: true, file, images: visible() };
+  const m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String((rec && rec.jpeg) || ''));
+  if (!m || m[1].length > 8 * 1024 * 1024) return { ok: false, error: 'no-sketch' };
   try {
-    await discoverGate();
-    const res = await fetch(AIC_IIIF + '/' + imageId + '/full/843,/0/default.jpg', {
-      signal: AbortSignal.timeout(20000),
-      headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'image/jpeg' }
-    });
-    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const buf = Buffer.from(await res.arrayBuffer());
-    const img = nativeImage.createFromBuffer(buf);
-    if (buf.length < 2048 || img.isEmpty()) return { ok: false, error: 'not-a-picture' };
+    const img = nativeImage.createFromBuffer(Buffer.from(m[1], 'base64'));
+    if (img.isEmpty()) return { ok: false, error: 'not-a-picture' };
+    if (!imageIsGrey(img)) return { ok: false, error: 'not-a-sketch' };
     const size = img.getSize();
-    const out = (size.width > 640 ? img.resize({ width: 640, quality: 'good' }) : img).toJPEG(82);
+    const out = (size.width > 800 ? img.resize({ width: 800, quality: 'good' }) : img).toJPEG(86);
     fs.mkdirSync(discoverDir(), { recursive: true });
     fs.writeFileSync(file, out);
     if (!s.tatImages.includes(file)) s.tatImages.push(file);
     persist();
-    appLog('discover', 'picture saved', { id, bytes: out.length });
+    appLog('discover', 'picture saved', { key: ref.key, bytes: out.length });
     return { ok: true, file, images: visible() };
   } catch (err) {
-    return { ok: false, error: 'network', detail: err.message };
+    return { ok: false, error: 'save', detail: err.message };
   }
 });
 
@@ -1617,11 +1894,6 @@ ipcMain.handle('owner:unlockForGood', (_e, password) => {
 // anyone who studies the app can recover it, which is why the key must only
 // reach the separate inbox repo (Issues + Contents), never the app's repo.
 const SCRAMBLE = Buffer.from('ssb-prep-trainer/inbox/2026');
-function scrambleKey(s) {
-  const b = Buffer.from(String(s || ''), 'utf8');
-  for (let i = 0; i < b.length; i++) b[i] ^= SCRAMBLE[i % SCRAMBLE.length];
-  return 'x1.' + b.reverse().toString('base64');
-}
 function unscrambleKey(s) {
   const m = /^x1\.(.+)$/.exec(String(s || ''));
   if (!m) return '';
@@ -1637,9 +1909,11 @@ ipcMain.handle('content:publish', async (_e, payload) => {
   const token = secret('masterToken');
   if (!token) return { ok: false, error: 'no-token' };
   const pack = Object.assign({ format: 1, version: 1 }, payload || {});
-  const inboxKey = secret('inboxKey');
-  if (inboxKey) pack.inboxKey = scrambleKey(inboxKey);
-  else delete pack.inboxKey;
+  // The inbox key is never published (1.0.29 audit). pack.json is public and
+  // the scramble is undone by code inside every copy, so a published key let
+  // anyone read and delete every user's suggestions and files. It stays on
+  // this PC for reading the inbox; phones will send through a write-only relay.
+  delete pack.inboxKey;
   try {
     // The current file (for its sha and version), or the branch made fresh from main.
     let sha;
@@ -3074,6 +3348,282 @@ async function ipcClear() {
   getStore().attempts = [];
   persist();
   return true;
+}
+
+/*
+ * 1.0.29: the phone's notifications and signed web patches. Their logic is
+ * pure (src/renderer/notify-core.js, src/renderer/patch-core.js), so it is
+ * proved here without a phone or a plugin; the page parts run with a stand-in
+ * notification bridge. Nothing here uses the real patch-signing key: a test
+ * key pair is made for the run.
+ */
+async function smokeNotifyAndPatch(js, results, takeShot, wait) {
+  const NC = require(path.join(__dirname, 'renderer', 'notify-core.js'));
+  const PC = require(path.join(__dirname, 'renderer', 'patch-core.js'));
+  const words = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
+
+  // WAT lines: 5-8 words, the word in capitals, from the model sentences.
+  const hints = readWatHints();
+  const keys = Object.keys(hints);
+  const lines = keys.map((w) => [w, NC.watLine(w, hints[w])]).filter((x) => x[1]);
+  const badLines = lines.filter(([w, l]) => {
+    const n = words(l);
+    const caps = w.split(/\s+/).every((p) => l.split(/\s+/).some((tok) => tok === tok.toUpperCase() && NC.inflects(tok, p)));
+    return n < 5 || n > 8 || !caps || /[.!?]$/.test(l);
+  });
+  const owner = NC.watLine('laziness', { positive: 'Laziness is our enemy, fight it.' });
+  const cut = NC.watLine('escape', { positive: 'Escaping a bad habit is the first step towards a better life.' });
+  const none = NC.watLine('xyzzy', { positive: 'A sentence without the word in it at all.' });
+  results.push({
+    step: 'the WAT line picker gives 5-8 words with the WAT word in CAPITALS for nearly every built-in word',
+    result: keys.length > 200 && lines.length >= keys.length * 0.95 && badLines.length === 0 &&
+      owner === 'LAZINESS is our enemy, fight it' && cut === 'ESCAPING a bad habit is the first step' && none === '',
+    words: keys.length, lines: lines.length, bad: badLines.slice(0, 5), owner, cut, samples: lines.slice(0, 6).map((x) => x[1])
+  });
+
+  // News lines: a 5-8 word window of a real-looking headline, no " - Source".
+  const watWords = ['prize', 'government', 'courage', 'air force', 'next', 'flood'];
+  const prize = NC.newsLine('Government announces cash prize given to Olympic winners from Haryana - The Hindu', watWords);
+  const force = NC.newsLine('Indian Air Force jets fly past at Republic Day parade rehearsal', watWords);
+  const plain = NC.newsLine('Supreme Court to hear plea on electoral bonds next week', watWords);
+  const short = NC.newsLine('Courage wins', watWords);
+  const okNews = (r, want) => !!r && words(r.text) >= 5 && words(r.text) <= 8 && r.text.split(/\s+/).join(' ').includes(want) && !/Hindu|\s-\s/.test(r.text);
+  results.push({
+    step: 'the news trimmer keeps a 5-8 word window around the WAT word in CAPITALS and drops the source',
+    result: okNews(prize, 'PRIZE') && prize.word === 'prize' && okNews(force, 'AIR FORCE') && !/Republic$/.test(force.text) && plain === null && short === null,
+    prize, force, plain, short
+  });
+
+  // The lines a phone showed in the 1.0.29 test, and their kin, never come
+  // back: a score card or date ("News MATCH 93, 24 Jan 2027"), a verb without
+  // who did it ("ACCUSES Israel of ..."), a word inside a name ("UNITED
+  // Nations", "Press INFORMATION Bureau"), a headline about violence.
+  const bad = {
+    score: NC.newsLine('India vs Australia Match 93, 24 Jan 2027 live score', ['match', 'score']),
+    day: NC.newsLine('World Water Day 22 March', ['water']),
+    name: NC.newsLine('Press Information Bureau releases new data on exports', ['information']),
+    united: NC.newsLine('United Nations marks a quiet anniversary', ['united']),
+    crime: NC.newsLine('Man stabbed to death in Pune market brawl', ['death', 'market']),
+    shout: NC.newsLine('INDIAN ARMY CONTINGENT DEPARTS FOR JOINT EXERCISE', ['depart', 'joint'])
+  };
+  const subject = NC.newsLine('United Nations accuses Israel of war crimes in Lebanon', ['accuse', 'united']);
+  const soldiers = NC.newsLine('600 Nigerian soldiers complete jungle warfare course in India', ['complete']);
+  const grapes = NC.newsLine('Grapes exports rise to record high in Nashik', ['grapes']);
+  results.push({
+    step: 'news lines keep who did it and never send a score, a date, a name fragment, a shouted or a violent headline',
+    result: Object.keys(bad).every((k) => bad[k] === null) &&
+      !!subject && subject.text === 'United Nations ACCUSES Israel of war crimes' &&
+      !!soldiers && soldiers.text === '600 Nigerian soldiers COMPLETE jungle warfare course' &&
+      !!grapes && /^GRAPES /.test(grapes.text),
+    bad, subject: subject && subject.text, soldiers: soldiers && soldiers.text, grapes: grapes && grapes.text
+  });
+
+  // The schedule: each frequency, the active hours, the once-a-day time.
+  const now = new Date(2026, 11, 1, 18, 20).getTime();
+  const hm = (t) => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+  const hourly = NC.slots(now, {}, 48);
+  const two = NC.slots(now, { freq: '2h' }, 48);
+  const four = NC.slots(now, { freq: '4x' }, 48);
+  const daily = NC.slots(now, { freq: 'daily' }, 48);
+  const custom = NC.slots(now, { from: '09:00', to: '12:00' }, 48);
+  const night = NC.slots(now, { freq: '2h', from: '20:00', to: '02:00' }, 24);
+  const dailyAt = NC.slots(now, { freq: 'daily', dailyAt: '10:30' }, 48);
+  const dailyOff = NC.slots(now, { freq: 'daily', dailyAt: '23:30' }, 48);
+  const inside = (list, from, to) => list.every((t) => { const m = hm(t); return from < to ? m >= from && m < to : m >= from || m < to; });
+  const sched = {
+    hourly: hourly.length, two: two.length, four: four.length, daily: daily.length,
+    custom: custom.map(hm), night: night.map(hm), dailyAt: dailyAt.map(hm), dailyOff: dailyOff.length
+  };
+  results.push({
+    step: 'the notification scheduler builds the right slots for each frequency and skips quiet hours',
+    // From Tue 18:20 for 48 h, active 07:00-22:00: hourly 19-21, 07-21, 07-18 = 30;
+    // every 2 h 19, 21, 07..21, 07..17 = 16; 4x a day 20:15 + 4 + 3 = 8.
+    result: hourly.length === 30 && inside(hourly, 420, 1320) && hourly.every((t) => hm(t) % 60 === 0) &&
+      two.length === 16 && inside(two, 420, 1320) && two.every((t) => (hm(t) - 420) % 120 === 0) &&
+      four.length === 8 && inside(four, 420, 1320) &&
+      daily.length === 2 && daily.every((t) => hm(t) === 480) &&
+      JSON.stringify(sched.night) === JSON.stringify([1200, 1320, 0]),
+    got: sched
+  });
+  results.push({
+    step: 'the scheduler honours the active hours and the once-a-day time (nothing outside the hours)',
+    result: JSON.stringify(sched.custom) === JSON.stringify([540, 600, 660, 540, 600, 660]) &&
+      JSON.stringify(sched.dailyAt) === JSON.stringify([630, 630]) && sched.dailyOff === 0 &&
+      NC.active(new Date(2026, 11, 1, 21, 59).getTime(), {}) && !NC.active(new Date(2026, 11, 1, 22, 0).getTime(), {}) &&
+      !NC.active(new Date(2026, 11, 2, 6, 59).getTime(), {}) && NC.active(new Date(2026, 11, 2, 7, 0).getTime(), {}),
+    got: sched
+  });
+
+  // The plan: WAT at each slot, News 30 s later, only from the ticked sections.
+  const heads = [
+    { section: 'defence', title: 'Army chief praises courage of soldiers at Siachen post' },
+    { section: 'sports', title: 'Young archer wins gold prize at Asian championship' }
+  ];
+  const planOf = (sections) => NC.plan({
+    now, settings: { sections }, hours: 24, pool: ['courage', 'prize'],
+    lines: { courage: 'COURAGE is doing right when it is hard', prize: 'A PRIZE rewards effort, not luck alone' },
+    headlines: heads, words: ['courage', 'prize', 'young', 'soldier'], newsAt: now
+  });
+  const pSports = planOf(['sports']);
+  const pNone = planOf([]);
+  const pBoth = planOf(['sports', 'defence']);
+  const newsOf = (p) => p.filter((n) => n.kind === 'news');
+  results.push({
+    step: 'the notification plan uses only headlines from the ticked news sections, 30 seconds after each WAT',
+    result: newsOf(pSports).length > 0 && newsOf(pSports).every((n) => /young|archer|prize/i.test(n.body) && !/COURAGE|SOLDIER/.test(n.body)) &&
+      newsOf(pNone).length === 0 && pNone.filter((n) => n.kind === 'wat').length === pSports.filter((n) => n.kind === 'wat').length &&
+      newsOf(pBoth).some((n) => /COURAGE|SOLDIER/.test(n.body)) &&
+      newsOf(pSports).every((n) => pSports.some((w) => w.kind === 'wat' && n.at - w.at === 30000)) &&
+      new Set(pBoth.map((n) => n.id)).size === pBoth.length,
+    sports: newsOf(pSports).map((n) => n.body), both: newsOf(pBoth).map((n) => n.body).slice(0, 4), wat: pSports.filter((n) => n.kind === 'wat').length
+  });
+
+  // Every WAT word comes up: n slots in a row give n different words for each
+  // frequency (the 1.0.29 stress test found hourly slots reached only 301 of
+  // 1,204 words). And a plan rebuilt at every app start rotates the headlines
+  // instead of sending the first one again every hour.
+  const cover = {};
+  for (const freq of ['hourly', '2h', '4x', 'daily']) {
+    const pool = Array.from({ length: 1204 }, (_, i) => 'w' + i);
+    const per = { hourly: 15, '2h': 8, '4x': 4, daily: 1 }[freq];
+    const ts = NC.slots(now, { freq }, (Math.ceil(1204 / per) + 2) * 24).slice(0, 1204);
+    cover[freq] = new Set(ts.map((t) => NC.pickWord(pool, t, { freq }))).size;
+  }
+  const sent = [];
+  let at = now;
+  for (let h = 0; h < 12; h++) {
+    const p = NC.plan({ now: at, settings: { sections: ['sports', 'defence'] }, hours: 48, pool: ['courage'],
+      lines: { courage: 'COURAGE is doing right when it is hard' }, headlines: heads, words: ['courage', 'prize', 'young', 'soldier'], newsAt: at });
+    const n = p.find((x) => x.kind === 'news');
+    if (!n) break;
+    sent.push(n.body);
+    at = n.at + 5 * 60 * 1000;
+  }
+  results.push({
+    step: 'every WAT word comes up in turn, and reopening the app every hour does not resend one headline',
+    result: Object.values(cover).every((c) => c === 1204) && sent.length === 12 && new Set(sent).size === 2 &&
+      sent.every((s, i) => i === 0 || s !== sent[i - 1]),
+    cover, sent
+  });
+
+  // The patch manifest: signed with a test key it passes; tampered, unsigned,
+  // for a newer APK, not newer, or signed by another key it is refused.
+  const { privateKey, publicKey } = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const other = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const pub = publicKey.export({ type: 'spki', format: 'der' }).toString('base64');
+  const sign = (m, key) => Object.assign({}, m, {
+    signature: crypto.sign('sha256', Buffer.from(PC.canonical(m), 'utf8'), { key: key || privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64')
+  });
+  const base = {
+    version: '1.0.30', minApk: '1.0.29', url: 'https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.30/ssb-patch-1.0.30.zip',
+    sha256: crypto.createHash('sha256').update('zip bytes').digest('hex'), size: 1234567, notes: ['Smoke note one', 'Smoke note two'], published: '2026-12-01T12:00:00.000Z'
+  };
+  const signed = sign(base);
+  const tampered = Object.assign({}, signed, { sha256: crypto.createHash('sha256').update('other bytes').digest('hex') });
+  const ctx = { publicKey: pub, native: '1.0.29', running: '1.0.29' };
+  const verdicts = {
+    signed: await PC.check(signed, ctx),
+    tampered: await PC.check(tampered, ctx),
+    notes: await PC.check(Object.assign({}, signed, { notes: ['Something else'] }), ctx),
+    unsigned: await PC.check(Object.assign({}, base), ctx),
+    otherKey: await PC.check(sign(base, other.privateKey), ctx),
+    needsApk: await PC.check(sign(Object.assign({}, base, { minApk: '1.0.31' })), ctx),
+    notNewer: await PC.check(signed, Object.assign({}, ctx, { running: '1.0.30' })),
+    httpUrl: await PC.check(sign(Object.assign({}, base, { url: 'http://example.com/x.zip' })), ctx)
+  };
+  results.push({
+    step: 'the patch manifest verifier accepts a manifest signed with a test key and rejects a tampered one',
+    result: verdicts.signed.ok === true && verdicts.tampered.error === 'bad-signature' && verdicts.notes.error === 'bad-signature' &&
+      verdicts.unsigned.error === 'unsigned' && verdicts.otherKey.error === 'bad-signature' && verdicts.needsApk.error === 'needs-apk' &&
+      verdicts.notNewer.error === 'not-newer' && verdicts.httpUrl.error === 'bad-url' &&
+      PC.compare('1.0.30', '1.0.29.4') === 1 && PC.compare('1.0.29', '1.0.29.0') === 0,
+    got: verdicts
+  });
+  // The holes the 1.0.29 stress test found stay shut: an older signed patch
+  // when the running version cannot be read, a signed manifest with its
+  // fields turned into arrays or strings (same signed text), another host.
+  const older = sign(Object.assign({}, base, { version: '1.0.20' }));
+  const holes = {
+    replayBlank: await PC.check(older, Object.assign({}, ctx, { running: '' })),
+    replayUndef: await PC.check(older, { publicKey: pub, native: '1.0.29' }),
+    arrayVersion: await PC.check(Object.assign({}, signed, { version: [signed.version] }), ctx),
+    stringSize: await PC.check(Object.assign({}, signed, { size: String(signed.size) }), ctx),
+    otherHost: await PC.check(sign(Object.assign({}, base, { url: 'https://github.com.evil.com/x.zip' })), ctx),
+    badDate: await PC.check(sign(Object.assign({}, base, { published: '2026-99-99Tgarbage' })), ctx)
+  };
+  results.push({
+    step: 'the patch check refuses a rollback when the running version is unknown, retyped fields and other hosts',
+    result: holes.replayBlank.error === 'unknown-version' && holes.replayUndef.error === 'unknown-version' &&
+      holes.arrayVersion.error === 'bad-version' && holes.stringSize.error === 'bad-size' &&
+      holes.otherHost.error === 'bad-url' && holes.badDate.error === 'bad-published',
+    got: holes
+  });
+  const inPage = await js('window.__smoke.patchVerify(' + JSON.stringify(signed) + ',' + JSON.stringify(tampered) + ',' + JSON.stringify(pub) + ')',
+    'patch manifest check in the page (Chromium WebCrypto)');
+  // The key built into the phone app parses as a P-256 public key (not in a
+  // packaged PC build, which carries no phone code).
+  let appKey = 'not checked';
+  const updatesJs = path.join(ROOT, 'mobile', 'updates.js');
+  if (fs.existsSync(updatesJs)) {
+    const m = /var PUBLIC_KEY = '([A-Za-z0-9+/=]+)'/.exec(fs.readFileSync(updatesJs, 'utf8'));
+    try {
+      const k = crypto.createPublicKey({ key: Buffer.from(m[1], 'base64'), format: 'der', type: 'spki' });
+      appKey = k.asymmetricKeyDetails && k.asymmetricKeyDetails.namedCurve;
+    } catch (err) {
+      appKey = 'unreadable: ' + err.message;
+    }
+  }
+  results.push({
+    step: 'the page WebCrypto agrees: the signed patch passes, the tampered one fails, and the app key is P-256',
+    result: !!inPage && inPage.signed && inPage.signed.ok === true && inPage.tampered && inPage.tampered.error === 'bad-signature' &&
+      (appKey === 'prime256v1' || appKey === 'not checked'),
+    inPage, appKey
+  });
+
+  // Home: the WAT of the hour row, the neon word, nf headlines kept off the board.
+  const home = await js('window.__smoke.notifyHome()', 'WAT of the hour on Home');
+  const cs = home && home.colours;
+  const distinct = (t) => !!cs && !!cs[t] && !!cs[t].word && cs[t].word !== cs[t].notice && cs[t].word !== cs[t].newTag && cs[t].word !== cs[t].text;
+  results.push({
+    step: 'Home shows the WAT of the hour above the headlines, the same line the notification sends, its word in neon green in both themes',
+    result: !!home && home.row && home.pinnedOutsideRoll && !!home.line && home.line === home.expected &&
+      home.word.length > 1 && home.word === home.word.toUpperCase() && words(home.line) >= 5 && words(home.line) <= 8 &&
+      distinct('mist') && distinct('alpine') && cs.mist.word !== cs.alpine.word && home.nfHidden,
+    got: home
+  });
+  await takeShot('60-wat-of-the-hour');
+
+  // The phone's update row (drawn on the PC page without a phone).
+  const rows = await js('window.__smoke.patchRows()', 'the update row on the news board');
+  results.push({
+    step: 'the update row reads "Update X is ready: notes" with Download, shows progress, then Restart, and never restarts during a test',
+    result: !!rows && rows.available.text === 'Update 1.0.30 is ready: First smoke note; Second smoke note' && rows.available.button === 'download:Download' &&
+      /Downloading update 1\.0\.30… 42%/.test(rows.downloading.text) && rows.downloading.bar &&
+      /Restart to finish the update/.test(rows.ready.text) && rows.ready.button === 'restart:Restart' &&
+      rows.failed.button === 'retry:Try again' && /nb-update/.test(rows.firstPinned) &&
+      rows.running === true && /Finish this test first/.test(rows.duringTest),
+    got: rows
+  });
+
+  // Settings -> Notifications, through a stand-in bridge.
+  const flow = await js('window.__smoke.notifyFlow()', 'Settings -> Notifications with a stand-in bridge');
+  await wait(200);
+  await takeShot('61-notification-settings');
+  const f = flow || {};
+  const toMin = (s) => { const p = String(s).split(':'); return +p[0] * 60 + +p[1]; };
+  results.push({
+    step: 'Settings -> Notifications saves each change and rebuilds the schedule at once (what, which news, when)',
+    result: !!flow && f.card && f.toggles === 3 && f.sectionBoxes === 11 &&
+      f.twoHourly.saved === '2h' && f.twoHourly.times.length > 0 && f.twoHourly.times.every((t) => (toMin(t) - 420) % 120 === 0) &&
+      f.active.from === '09:00' && f.active.to === '12:00' && f.active.times.length > 0 && f.active.times.every((t) => toMin(t) >= 540 && toMin(t) < 720) &&
+      f.daily.dailyAt === '10:30' && f.daily.shown && f.daily.times.length === 2 && f.daily.times.every((t) => t === '10:30') &&
+      f.dailyOutside.scheduled === 0 && /outside your active hours/.test(f.dailyOutside.warn) &&
+      f.sections.saved === 'sports' && f.sections.allSports && f.sections.thirtySecondsAfter && f.sections.newsBodies.every((b) => !/Hindu/.test(b)) &&
+      f.sections.dailyRowDisplay === 'none' &&
+      f.newsOff.saved === false && f.newsOff.news === 0 &&
+      JSON.stringify(f.test.kinds) === JSON.stringify(['WAT', 'News']) && f.rebuilds >= 6,
+    got: flow
+  });
 }
 
 async function runSmoke() {
@@ -4638,8 +5188,105 @@ async function runSmoke() {
         discMut.keptWhenNew && /^Old search gave repeats — trying .+ instead$/.test(discMut.note) &&
         !!discMut.srt && discMut.srt.to !== 'fire' && !!discMut.pic && discMut.pic.to !== 'villagers' &&
         discMut.srtBank.setups >= 40 && discMut.srtBank.events >= 60 && /(He|She)…$/.test(discMut.srtBank.sample) &&
-        discMut.seeds.wat >= 25 && discMut.seeds.pic >= 25,
+        discMut.seeds.wat >= 25 && discMut.seeds.pic >= 25 && discMut.seeds.picQueries === discMut.seeds.pic * 2 &&
+        discMut.picLabel === "'workers' (Library of Congress) page 2",
       got: discMut
+    });
+
+    // Pictures are TAT/PPDT plates only (1.0.29): the check on made-up records.
+    const discF = await js('window.__smoke.discoverFilter()', 'the Discover picture check on made-up records');
+    const vf = (discF && discF.verdict) || {};
+    results.push({
+      step: 'Discover pictures: a colour painting, a colour print, a saturated print, a vase, an empty landscape or street, a nude study, a colour transparency and an unchecked 1.0.28 card are refused; low-colour drawings, a village fair and photographs with people pass',
+      result: !!discF && !vf.painting.ok && vf.colourPrint.why === 'colour' && vf.saturated.why === 'saturation' && vf.vase.why === 'object' &&
+        vf.landscape.why === 'no-people' && vf.emptyStreet.why === 'no-people' && vf.nude.why === 'unfit' && vf.old.why === 'unchecked' &&
+        vf.locColour.why === 'colour' && vf.drawing.ok && vf.fair.ok && vf.noColourData.ok && vf.locPhoto.ok,
+      got: vf
+    });
+    results.push({
+      step: 'Discover drops picture cards and source-less picture queries kept from 1.0.28 on load, and keeps a card that passes',
+      result: !!discF && discF.cardsLeft.join(',') === 'p:91' && discF.queriesLeft.join(',') === 'aic:farm family print' && discF.nextLeft === '' &&
+        discF.plain === 'workers|mother and child' && discF.parts.src === 'loc' && discF.parts.words === 'family scene' && discF.parts.page === 3,
+      got: discF && { cardsLeft: discF.cardsLeft, queriesLeft: discF.queriesLeft, nextLeft: discF.nextLeft, plain: discF.plain, parts: discF.parts }
+    });
+
+    // The Library of Congress reader on a made-up answer (no network): only
+    // items marked free to use, on a loc.gov picture host, are passed on.
+    const locSample = {
+      results: [
+        { id: 'http://www.loc.gov/item/fsa1998018539/PP/', title: 'Farmer and his sons plowing, Georgia', partof: ['farm security administration/office of war information black-and-white negatives'],
+          original_format: ['photo, print, drawing'], subject: ['farmers', 'plowing'], item: { rights_advisory: ['No known restrictions. For information, see U.S. Farm Security Administration/Office of War Information Black & White Photographs'], medium: '1 negative : nitrate ; 35mm' },
+          image_url: ['//cdn.loc.gov/service/pnp/fsa/8b20000/8b27000/8b27200/8b27276_150px.jpg#h=150&w=118', 'https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b27000/8b27200/8b27276r.jpg#h=640&w=503', 'https://tile.loc.gov/storage-services/service/pnp/fsa/8b20000/8b27000/8b27200/8b27276v.jpg#h=1024&w=805'] },
+        { id: 'http://www.loc.gov/item/2016999999/', title: 'Workers at a mill', original_format: ['photo, print, drawing'], item: { rights_advisory: ['Rights status not evaluated.'] },
+          image_url: ['https://tile.loc.gov/storage-services/service/pnp/cph/3a00000/3a01000/3a01000/3a01020r.jpg#h=600&w=800'] },
+        { id: 'http://www.loc.gov/item/2017000001/', title: 'Children at school', access_restricted: true, item: { rights_advisory: ['No known restrictions on publication.'] },
+          image_url: ['https://tile.loc.gov/storage-services/service/pnp/cph/3a00000/3a01000/3a01000/3a01021r.jpg#h=600&w=800'] },
+        { id: 'http://www.loc.gov/item/2017000002/', title: 'Market day', item: { rights_advisory: ['No known restrictions on publication.'] }, image_url: ['https://evil.example/x.jpg'] },
+        { id: 'http://www.loc.gov/item/fsa2000000003/PP/', title: 'Family at supper', partof: ['farm security administration/office of war information black-and-white negatives'],
+          image_url: ['https://tile.loc.gov/storage-services/service/pnp/fsa/8c00000/8c00000/8c00003r.jpg#h=480&w=640'] }
+      ]
+    };
+    const locItems = locSample.results.map(locPictureItem).filter(Boolean);
+    results.push({
+      step: 'the Library of Congress reader keeps only free-to-use items (no known restrictions, or FSA/OWI) with a loc.gov picture, picks a medium size, and the bridge refuses any other picture address',
+      result: locItems.map((x) => x.id).join(',') === 'fsa1998018539,fsa2000000003' &&
+        /8b27276v\.jpg$/.test(locItems[0].img) && /8b27276r\.jpg$/.test(locItems[0].thumb) && /^https:\/\/tile\.loc\.gov\//.test(locItems[0].img) &&
+        discoverRef({ src: 'loc', id: 'fsa1998018539', img: 'https://evil.example/x.jpg' }) === null &&
+        discoverRef({ src: 'loc', id: 'fsa1998018539', img: locItems[0].img, thumb: 'file:///C:/Windows/win.ini' }) === null &&
+        !!discoverRef({ src: 'loc', id: 'fsa1998018539', img: locItems[0].img, thumb: locItems[0].thumb }) &&
+        discoverRef({ src: 'aic', id: 5, imageId: '../../x' }) === null,
+      got: locItems.map((x) => ({ id: x.id, img: x.img, thumb: x.thumb }))
+    });
+
+    // The sketch: a grey JPEG of the same size, from a colourful test canvas;
+    // the main process takes only a grey picture as a saved Discover picture.
+    const sk = await js('window.__smoke.discoverSketch()', 'the pencil-sketch converter on a test canvas');
+    const skJpeg = sk && sk.jpeg;
+    if (sk) delete sk.jpeg; // keep the report small
+    // A colour picture made here (BGRA): a red-to-blue sweep.
+    const colourPx = Buffer.alloc(320 * 200 * 4);
+    for (let i = 0; i < 320 * 200; i++) {
+      colourPx[i * 4] = 220 - Math.round((i % 320) * 0.6);
+      colourPx[i * 4 + 1] = 70;
+      colourPx[i * 4 + 2] = 30 + Math.round((i % 320) * 0.6);
+      colourPx[i * 4 + 3] = 255;
+    }
+    const colourImg = nativeImage.createFromBitmap(colourPx, { width: 320, height: 200 });
+    const skImg = skJpeg ? nativeImage.createFromDataURL(skJpeg) : null;
+    results.push({
+      step: 'the pencil-sketch converter turns a colourful test canvas into a grey JPEG of the same size, which the main process accepts as grey (and refuses a colour picture)',
+      result: !!sk && sk.source.colourfulShare > 0.9 &&
+        [sk.direct, sk.viaPicture].every((x) => x.mime === 'image/jpeg' && x.width === 320 && x.height === 200 && x.maxDiff <= 6) &&
+        !!skImg && !skImg.isEmpty() && skImg.getSize().width === 320 && imageIsGrey(skImg) &&
+        !colourImg.isEmpty() && colourImg.toJPEG(90).length > 1000 && !imageIsGrey(colourImg),
+      got: sk
+    });
+    const skSave = await js(
+      'Promise.all([window.api.discoverPictureSave({ src: "aic", id: 999999001, imageId: "00000000-0000-4000-8000-000000000001", jpeg: ' + JSON.stringify(skJpeg || '') + ' }),' +
+        ' window.api.discoverPictureSave({ src: "aic", id: 999999002, imageId: "00000000-0000-4000-8000-000000000002", jpeg: ' + JSON.stringify(jpegDataUrl(colourImg.toJPEG(90))) + ' }),' +
+        ' window.api.discoverPictureSave({ src: "aic", id: 999999003, imageId: "00000000-0000-4000-8000-000000000003" })])' +
+        '.then(function (r) { return r.map(function (x) { return { ok: !!x.ok, error: x.error || "", file: x.file ? String(x.file).split(/[\\\\/]/).pop() : "" }; }); })',
+      'saving a Discover picture: the sketch is kept, a colour picture and a save with no sketch are refused'
+    );
+    results.push({
+      step: 'a Discover picture is saved only as the grey sketch the page drew: a colour picture and a save with no sketch are refused',
+      result: !!skSave && skSave[0].ok && skSave[0].file === 'aic-999999001.jpg' && !skSave[1].ok && skSave[1].error === 'not-a-sketch' && !skSave[2].ok && skSave[2].error === 'no-sketch',
+      got: skSave
+    });
+
+    // Practice from the web: two ready-made picture links, and the owner's links checked again.
+    smokeSheet.length = 0;
+    const web = await js('window.__smoke.discoverWeb()', 'Discover: Practice from the web');
+    await wait(400);
+    const tatUrl = 'https://www.google.com/search?q=SSB%20TAT%20pictures&tbm=isch';
+    results.push({
+      step: 'Discover shows Practice from the web with two Google Images links (TAT and PPDT pictures) and the note, opens them in the browser, and shows only the valid http(s) owner link from the pack',
+      result: !!web && web.section && web.searches.length === 2 && /TAT pictures/.test(web.searches[0]) && /PPDT pictures/.test(web.searches[1]) &&
+        web.urls[0] === tatUrl && web.urls[1] === 'https://www.google.com/search?q=SSB%20PPDT%20pictures%20hazy&tbm=isch' &&
+        web.links.join('|') === 'Smoke TAT set' && web.hosts.join('|') === 'example.org' && web.note &&
+        smokeSheet.indexOf(tatUrl) >= 0 && smokeSheet.indexOf('https://example.org/tat-set') >= 0 && smokeSheet.length === 2 &&
+        web.packLinks.length === 1 && web.packLinks[0].url === 'https://example.org/a' && web.packLinks[0].kind === 'GD',
+      got: { web, opened: smokeSheet.slice() }
     });
     const discAdd = await js('window.__smoke.discoverAdd()', '❤️ Add into a new named set');
     results.push({
@@ -4663,15 +5310,44 @@ async function runSmoke() {
         /(He|She)…$/.test(live.srt.sample),
       got: live && live.srt
     });
-    // The words and pictures depend on the network, so they are recorded, not asserted.
+    // The words and pictures depend on the network, so they are recorded; what
+    // was found must still be plates only, each shown as a sketch.
+    const lp = live && live.pic;
+    results.push({
+      step: 'pictures found online (when any) all pass the plate check and every card picture shown is a pencil sketch',
+      result: !lp || !lp.found || (lp.allPass && lp.sketched === lp.imagesLoaded && lp.cssGrey === 0),
+      got: lp ? { found: lp.found, allPass: lp.allPass, imagesLoaded: lp.imagesLoaded, sketched: lp.sketched, sources: lp.sources, status: lp.status } : null
+    });
+    // For the owner to look at (only when asked for): six found pictures as
+    // they would be saved. Not recorded in the report (the pictures are large).
+    if (process.env.SSB_SKETCH_SAMPLES && lp && lp.found) {
+      try {
+        const samples = await mainWindow.webContents.executeJavaScript('window.__smoke.discoverSamples(6)', true);
+        const dir = process.env.SSB_SKETCH_SAMPLES;
+        fs.mkdirSync(dir, { recursive: true });
+        const index = [];
+        samples.forEach((s, i) => {
+          if (!s.jpeg) { index.push(i + 1 + '. ' + s.title + ' - not drawn (' + s.error + ')'); return; }
+          const name = String(i + 1).padStart(2, '0') + '-' + s.src + '-' + String(s.id).replace(/[^a-z0-9]/gi, '') + '.jpg';
+          fs.writeFileSync(path.join(dir, name), Buffer.from(s.jpeg.split(',')[1], 'base64'));
+          index.push(name + '  ' + s.width + 'x' + s.height + '  ' + s.title + '  [' + s.q + '; ' + s.why + ']');
+        });
+        fs.writeFileSync(path.join(dir, 'index.txt'), index.join('\n') + '\n', 'utf8');
+        results.push({ step: 'sketch samples written for the owner', value: index });
+      } catch (err) {
+        results.push({ step: 'sketch samples written for the owner', value: 'not written: ' + err.message });
+      }
+    }
     await js('window.__smoke.discoverLiveSave()', 'Discover ❤️ Add on a found picture (online only)');
     const wn = await js('window.__smoke.whatsNewInfo()', "What's new rows on the Home board");
     results.push({
       step: "after an update the Home board leads with What's new rows (own tag, unlike a headline's) for four hours, even with no headlines, then drops them",
-      result: !!wn && wn.items === 6 && wn.on.board && wn.on.rows === wn.items && wn.on.first && /^New in 1\.0\.28$/.test(wn.on.tag) && wn.on.discoverGo &&
+      result: !!wn && wn.items === 6 && wn.on.board && wn.on.rows === wn.items && wn.on.first && /^New in 1\.0\.29$/.test(wn.on.tag) && wn.on.discoverGo &&
         wn.mixed.rows === wn.items && wn.mixed.first && wn.mixed.distinct && wn.off.rows === 0,
       got: wn
     });
+
+    await smokeNotifyAndPatch(js, results, takeShot, wait);
 
     results.push({
       step: 'all three test data packs load with their full content',
@@ -4718,7 +5394,24 @@ async function runSmoke() {
 
 /* ------------------------------------------------------------------- boot */
 
+// One copy at a time: two copies each keep the whole store in memory and the
+// last to save wins (a second copy could even write a removed key back). A
+// second start brings the open window forward instead.
+const FIRST_COPY = SMOKE || app.requestSingleInstanceLock();
+if (!FIRST_COPY) {
+  app.quit();
+} else if (!SMOKE) {
+  app.on('second-instance', () => {
+    const win = BrowserWindow.getAllWindows()[0];
+    if (win) {
+      if (win.isMinimized()) win.restore();
+      win.focus();
+    }
+  });
+}
+
 app.whenReady().then(() => {
+  if (!FIRST_COPY) return;
   initLogger();
   initDigestPaths();
   createWindow();

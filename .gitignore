@@ -36,3 +36,15 @@ mobile/www/
 
 # Smoke-run report: holds local file paths, so it stays on this machine.
 screenshots/report.json
+
+# Never commit keys or caches (1.0.29 audit)
+__pycache__/
+*.pyc
+*.jks
+*.keystore
+*.pem
+*.p12
+*.pfx
+.env
+key.properties
+data/ai-keys.json

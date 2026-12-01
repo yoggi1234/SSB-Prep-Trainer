@@ -49,14 +49,34 @@ SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate ar
   account is needed) where you can attach a screenshot or a file.
 - Notices from the owner roll at the top of Home.
 
+**New in 1.0.29 (phone first; in progress)**
+- **Notifications (Android):** every hour by default, inside your active hours (07:00–22:00), a **WAT**
+  notification — a 5–8 word line from the word's model sentences with the word in CAPITALS, e.g.
+  "LAZINESS is our enemy, fight it", words you have not attempted first — and about 30 seconds later a
+  **News** one: a 5–8 word piece of a real headline from your news board that holds a WAT word
+  ("PRIZE given to Olympic winners"). Asked once after the profile on first start. **Settings →
+  Notifications** chooses what (WAT tips, News, App updates), which news sections, how often (every hour,
+  every 2 hours, 4 times a day, once a day at a time you pick) and the active hours, and has **Send a test
+  notification**. A tap on a WAT opens the WAT setup; a tap on News opens Home.
+- **WAT of the hour** on the Home news board (phone and PC): the same line, the word in neon green.
+- **Updates without a new APK (Android):** screen and feature changes arrive as small signed updates.
+  When one is ready the news board says "Update X is ready: …" with **Download** (on Wi-Fi it downloads
+  by itself), then **Restart** to finish — or it applies at the next start. Never during a running test.
+  Afterwards its notes show as "New in X" for 4 hours. Only updates signed by the owner's key are
+  installed; a broken one rolls back by itself.
+
 **New in 1.0.28**
 - **Profile** on first start (your state and the news you want; change it in Settings), and a bigger
   **news board** on Home: the top 3 headlines of each chosen section, refreshed every 4–5 hours, tap to
   read. The owner's notices show in yellow, and a short "What's new" list after each update.
 - **Model answers built in:** 5 sentences for every WAT word (1,228), 5 TAT stories and 5 PPDT stories
   for every picture — offline, no AI needed.
-- **Discover:** finds new WAT words, SRT situations and public-domain pictures, learns from what you
-  add (❤️ Add) or turn down (👎), and puts them in your own sets like a playlist.
+- **Discover:** finds new WAT words, SRT situations and pictures, learns from what you
+  add (❤️ Add) or turn down (👎), and puts them in your own sets like a playlist. Pictures are only
+  black-and-white drawings, prints and photographs of people (Art Institute of Chicago, public domain;
+  Library of Congress, no known restrictions) — never colour paintings, objects or empty landscapes — and
+  each one is shown and saved as a pencil sketch, like a TAT/PPDT plate. "Practice from the web" opens
+  Google Images for TAT and PPDT pictures, and the owner's chosen links, in your browser.
 - **AI is optional:** only your own free Gemini key, or tap **Ask Gemini**.
 
 ## Download the app
@@ -116,6 +136,29 @@ Commons. The page's requests run through Capacitor's native HTTP, so no browser 
 them. The News Digest's Python engine is desktop-only, so the phone runs a JavaScript port of it and
 draws the same 12-page colour PDF. Exports of attempts copy to the clipboard, and pictures you add
 are kept on the phone.
+
+### Phone notifications and updates
+
+Two Capacitor plugins (devDependencies, pinned): `@capacitor/local-notifications` 8.3.1 and
+`@capgo/capacitor-updater` 8.54.2 (open source, used in manual mode — no Capgo account, cloud, stats or
+update server; `capacitor.config.json` turns every URL off).
+
+- **Notifications** are planned in the page (`src/renderer/notify-core.js`: the WAT line picker, the
+  headline trimmer and the scheduler, all pure functions the desktop smoke tests) and handed to the
+  plugin by `mobile/notify.js`: the next 48 hours are scheduled whenever the app opens or resumes, the
+  news board refreshes or a setting changes (the old schedule is cancelled first). One channel, "Tips
+  and news". They are **inexact** on purpose (Android may deliver a few minutes late, and the News one
+  may arrive before its WAT); the app does not ask for the exact-alarm permission
+  (`mobile/android.json` → `removePermissions` strips the one the plugin declares).
+- **Updates** (`mobile/updates.js`): the owner builds a patch with `tools/make-patch.js` — a zip of
+  `mobile/www` plus a manifest (`patch.json`) signed with his ECDSA P-256 key — and publishes the zip as a
+  GitHub pre-release asset and the manifest on the `content` branch (see `docs/WORKFLOW.md`). The phone
+  checks the manifest at start and at most every 4 hours (with Online lookup on), verifies the signature
+  with the public key built into the app, refuses anything unsigned, tampered, meant for a newer APK
+  (`minApk`) or not newer than what runs, and gives the plugin the signed SHA-256: the plugin hashes the
+  zip it downloaded and throws it away on a mismatch. A patch that cannot draw Home within 30 seconds is
+  rolled back to the version before it and never offered again. A new APK always wins over patches
+  (`resetWhenUpdate`). The PC build has none of this; it keeps its installers.
 
 ## Using each test
 
@@ -196,8 +239,10 @@ data/tat-images/  the bundled public-domain picture library (2,001 files)
 data/tat-classic/ the classic TAT set (43 plates, user-supplied; see NOTICE.txt)
 data/wat-hints/   plain meanings + five model sentences for every built-in WAT word
 digest-tool/      the separate Python news-digest engine (shipped outside the asar)
-src/renderer/     the interface: index.html, styles.css, app.js
-tools/            build and verification scripts
+src/renderer/     the interface: index.html, styles.css, app.js; notify-core.js (notification
+                  lines and schedule) and patch-core.js (phone patch signature check)
+mobile/           the phone's window.api modules (notify.js, updates.js, …) and Android resources
+tools/            build and verification scripts; make-patch.js builds a signed phone patch
 screenshots/      images captured from the running app by the smoke test
 docs/             architecture, workflow, debugging and the project log
 AGENTS.md         handover instructions for the next developer or AI

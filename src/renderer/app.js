@@ -1466,18 +1466,29 @@
     return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
   }
   var NB_BUSY = false;
-  function refreshNewsBoard(force) {
+  function refreshNewsBoard(force, quiet) {
     if (NB_BUSY || !window.api.newsBoard || !S.config || !S.config.onlineEnabled) return;
     var nb = S.config.newsBoard || {};
     if (!force && nb.at && Date.now() - nb.at < NB_EVERY) return;
     NB_BUSY = true;
-    window.api.newsBoard({ sections: boardSections(), per: 3 }).then(function (r) {
+    // Sections ticked only for News notifications are fetched with the board
+    // and marked `nf`: they feed the notifications, never the board itself.
+    var shown = boardSections();
+    var onBoard = {};
+    shown.forEach(function (s) { onBoard[s.key] = 1; });
+    var prev = nb.items || [];
+    window.api.newsBoard({ sections: shown.concat(notifyOnlySections(onBoard)), per: 3 }).then(function (r) {
       NB_BUSY = false;
       if (r && r.ok) {
-        S.config.newsBoard = { at: r.at, items: r.items };
+        var items = (r.items || []).map(function (h) { return onBoard[h.section] ? h : Object.assign({}, h, { nf: 1 }); });
+        S.config.newsBoard = { at: r.at, items: items };
         window.api.setConfig({ newsBoard: S.config.newsBoard });
         if (S.view === 'home') render();
-      } else if (force) toast('Could not fetch the news just now.');
+        // New headlines: one News notification now (active hours, at most
+        // every 30 minutes), and the schedule ahead rebuilt with them.
+        notifyNewsNow(prev);
+        rebuildNotifications();
+      } else if (force && !quiet) toast('Could not fetch the news just now.');
     }, function () { NB_BUSY = false; });
   }
   // What's new: for four hours after this version first starts, the board leads
@@ -1485,36 +1496,50 @@
   // green tag), apart from the headlines and the owner's yellow notices. After
   // that only news and notices remain. A row may open the screen it is about.
   var WHATS_NEW = {
-    version: '1.0.28',
+    version: '1.0.29',
     hours: 4,
     items: [
-      { text: 'News board on Home: top headlines from your sections, notices in yellow', go: '' },
-      { text: 'Profile: pick your state and news sections (Settings → My profile)', go: 'profile' },
-      { text: 'Discover: find new WAT words, SRT situations and pictures — ❤️ Add to your sets', go: 'discover' },
-      { text: 'Every WAT word now has 5 model sentences', go: '' },
-      { text: 'Every picture now has 5 model TAT stories, and PPDT stories', go: '' },
-      { text: 'AI is optional: only your own Gemini key, or tap Ask Gemini', go: '' }
+      { text: 'Discover pictures are now black-and-white pencil sketches with people, like the real TAT and PPDT', go: 'discover' },
+      { text: 'Practice from the web: TAT and PPDT picture searches, and links from the owner (in Discover)', go: 'discover' },
+      { text: 'Phone: a WAT line and a news line arrive in your notification bar', go: '' },
+      { text: 'Settings → Notifications: choose WAT, News, updates, news sections, how often and quiet hours', go: 'settings' },
+      { text: 'WAT of the hour now leads the Home board', go: '' },
+      { text: 'Phone: the app updates itself — download, restart, done (it rolls back if a patch fails)', go: '' }
     ]
   };
+  // A phone running a web patch (see "Phone updates" below) shows that patch's
+  // own notes as its What's new, with the patch version on the tag; everywhere
+  // else this file's WHATS_NEW.
+  function whatsNew() {
+    var p = S.patchState && S.patchState.notes;
+    if (p && p.version && Array.isArray(p.notes) && p.notes.length) {
+      return { version: String(p.version), hours: 4, items: p.notes.map(function (t) { return { text: String(t), go: '' }; }) };
+    }
+    return WHATS_NEW;
+  }
   // First start of this version (an update or a new install): the clock starts.
   function noteWhatsNew() {
-    if (!S.config || S.config.whatsNewVersion === WHATS_NEW.version) return;
-    S.config.whatsNewVersion = WHATS_NEW.version;
+    var wn = whatsNew();
+    if (!S.config || S.config.whatsNewVersion === wn.version) return;
+    S.config.whatsNewVersion = wn.version;
     S.config.whatsNewSince = Date.now();
     window.api.setConfig({ whatsNewVersion: S.config.whatsNewVersion, whatsNewSince: S.config.whatsNewSince });
   }
   function whatsNewItems() {
+    var wn = whatsNew();
     var since = Number((S.config && S.config.whatsNewSince) || 0);
-    if (!S.config || S.config.whatsNewVersion !== WHATS_NEW.version || !since) return [];
+    if (!S.config || S.config.whatsNewVersion !== wn.version || !since) return [];
     var age = Date.now() - since;
-    if (age < 0 || age >= WHATS_NEW.hours * 3600 * 1000) return [];
-    return WHATS_NEW.items.map(function (it) { return { kind: 'new', text: it.text, go: it.go }; });
+    if (age < 0 || age >= wn.hours * 3600 * 1000) return [];
+    return wn.items.map(function (it) { return { kind: 'new', text: it.text, go: it.go }; });
   }
 
   // Headlines, with a notice after every four so the owner's messages stand apart.
+  // Headlines fetched only for News notifications (`nf`) stay off the board.
   function boardItems() {
     var notices = bulletinItems().map(function (n) { return { kind: 'notice', text: n.text, at: n.at }; });
-    var heads = ((S.config && S.config.newsBoard && S.config.newsBoard.items) || []).map(function (h) { return Object.assign({ kind: 'news' }, h); });
+    var heads = ((S.config && S.config.newsBoard && S.config.newsBoard.items) || []).filter(function (h) { return h && !h.nf; })
+      .map(function (h) { return Object.assign({ kind: 'news' }, h); });
     var out = [];
     var ni = 0;
     heads.forEach(function (h, i) {
@@ -1533,14 +1558,17 @@
       (unread ? '<span class="chip ok">New notice</span>' : '') +
       '<span class="small muted nb-when">' + (nb.at ? 'updated ' + ago(nb.at)
         : S.config.onlineEnabled ? 'fetching your headlines…' : 'turn on Online lookup in Settings for news') + '</span>' +
-      '<button class="btn sm ghost" id="nbRefresh">Refresh</button></div>';
+      '<button class="btn sm ghost" id="nbRefresh">Refresh</button></div>' +
+      // Pinned above the rolling list: an app update (phone) and the WAT of the hour.
+      '<div class="nb-pinned" id="nbPinned">' + boardPinnedHtml() + '</div>';
     if (!items.length) {
       return '<div class="bulletin newsboard" id="bulletin">' + head +
         '<div class="nb-empty small muted">Top headlines from the sections in your profile appear here. Tap one to read it.</div></div>';
     }
+    var wnVersion = whatsNew().version;
     var rows = items.map(function (it) {
       if (it.kind === 'new') {
-        return '<li class="nb-new"' + (it.go ? ' data-new-go="' + esc(it.go) + '"' : '') + '><span class="nb-tag">New in ' + esc(WHATS_NEW.version) + '</span>' +
+        return '<li class="nb-new"' + (it.go ? ' data-new-go="' + esc(it.go) + '"' : '') + '><span class="nb-tag">New in ' + esc(wnVersion) + '</span>' +
           '<span class="nb-text">' + esc(it.text) + '</span></li>';
       }
       return it.kind === 'notice'
@@ -1593,13 +1621,16 @@
         toast('Profile saved.');
         goto('home');
         refreshNewsBoard(true);
+        // First start: the notification permission is asked once, right here.
+        if (first) askNotifyOnce();
+        else rebuildNotifications();
       });
     });
     document.getElementById('pfSkip').addEventListener('click', function () {
       if (!first) return goto('settings');
       var next = Object.assign({}, p, { done: true, sections: chosen, at: new Date().toISOString().slice(0, 10) });
       S.config.profile = next;
-      window.api.setConfig({ profile: next }).then(function () { goto('home'); refreshNewsBoard(false); });
+      window.api.setConfig({ profile: next }).then(function () { goto('home'); refreshNewsBoard(false); askNotifyOnce(); });
     });
   }
   // Tapping the strip opens every notice in a window (notices.js); "Send your
@@ -1628,6 +1659,15 @@
     var rf = document.getElementById('nbRefresh');
     if (rf) rf.addEventListener('click', function (e) { e.stopPropagation(); toast('Fetching the latest headlines…'); refreshNewsBoard(true); });
     b.addEventListener('click', function (e) {
+      // The pinned rows: Download / Restart / Try again on an update, and the
+      // WAT of the hour, which opens the WAT setup.
+      var pb = e.target.closest && e.target.closest('[data-patch]');
+      if (pb) { e.stopPropagation(); patchAction(pb.getAttribute('data-patch')); return; }
+      var pin = e.target.closest && e.target.closest('.nb-pin');
+      if (pin) {
+        if (pin.classList.contains('nb-wat')) openTile('wat');
+        return;
+      }
       var li = e.target.closest && e.target.closest('li');
       // A What's new row opens the screen it is about, or does nothing.
       if (li && li.classList.contains('nb-new')) {
@@ -1638,6 +1678,478 @@
       if (li && li.getAttribute('data-notice')) { openNotices(false); return; }
       if (!li && bulletinItems().length) openNotices(false);
     });
+  }
+
+  /* ------------------------------------- WAT of the hour and notifications */
+  // Every slot (hourly by default, inside the active hours) the phone shows a
+  // WAT notification - a 5-8 word line from the word's model sentences with
+  // the word in CAPITALS - and about 30 seconds later a News one: a 5-8 word
+  // piece of a cached headline that holds a WAT word. The lines, the times and
+  // the plan are pure functions in notify-core.js (window.SSB_NOTIFY); the phone
+  // bridge (mobile/notify.js) only schedules them. Home shows the same WAT line
+  // as "WAT of the hour", on the PC as well, with the word in neon green.
+  var NC = window.SSB_NOTIFY || null;
+  var WAT_LINES = null;
+
+  // The notification bridge: the phone's, or the smoke suite's stand-in.
+  function notifyBridge() {
+    if (window.__notifyStub) return window.__notifyStub;
+    return window.api && window.api.notifySchedule ? window.api : null;
+  }
+
+  function notifyDefaultSections() {
+    var p = profile();
+    var keys = (p.sections && p.sections.length ? p.sections : ['national', 'defence', 'international']).slice();
+    if (p.state) keys.push('state');
+    return keys;
+  }
+
+  // Settings -> Notifications, with the defaults filled in. News sections
+  // default to the profile's (and its state), until the person ticks their own.
+  function notifySettings() {
+    var raw = (S.config && S.config.notify) || {};
+    var o = NC ? NC.settings(raw) : Object.assign({}, raw);
+    o.sections = Array.isArray(raw.sections) ? raw.sections.slice() : notifyDefaultSections();
+    return o;
+  }
+
+  // Board sections that only News notifications want, fetched with the board.
+  function notifyOnlySections(onBoard) {
+    if (!notifyBridge()) return [];
+    var n = notifySettings();
+    if (!n.news) return [];
+    return NEWS_SECTIONS.filter(function (s) { return n.sections.indexOf(s.key) >= 0 && !onBoard[s.key]; });
+  }
+
+  // { word: line } for every word with model sentences, built once.
+  function watLines() {
+    var hints = S.hints || {};
+    var count = Object.keys(hints).length;
+    if (WAT_LINES && WAT_LINES.count === count) return WAT_LINES.map;
+    var map = {};
+    if (NC) Object.keys(hints).forEach(function (w) {
+      var line = NC.watLine(w, hints[w]);
+      if (line) map[w] = line;
+    });
+    WAT_LINES = { count: count, map: map };
+    return map;
+  }
+
+  // Words to send, in a fixed order: those not attempted yet, or all of them
+  // once fewer than 20 are left.
+  function notifyWatPool() {
+    var all = Object.keys(watLines()).sort();
+    var fresh = all.filter(function (w) { return !isWatDone(w); });
+    return fresh.length >= 20 ? fresh : all;
+  }
+
+  // Every WAT word in the app's sets, for finding one in a headline.
+  function watWordsAll() {
+    var seen = {};
+    var out = [];
+    var add = function (w) {
+      var k = wkey(w);
+      if (k && !seen[k]) { seen[k] = 1; out.push(k); }
+    };
+    allSets('wat').forEach(function (s) { (s.items || []).forEach(add); });
+    Object.keys(S.hints || {}).forEach(add);
+    return out;
+  }
+
+  function watOfHour(now) {
+    if (!NC) return null;
+    var pool = notifyWatPool();
+    if (!pool.length) return null;
+    var set = notifySettings();
+    var slot = NC.lastSlot(now || Date.now(), set);
+    var w = NC.pickWord(pool, slot, set);
+    return w ? { word: w, line: watLines()[w], slot: slot } : null;
+  }
+
+  // The line as HTML with the WAT word's capitals in the neon class.
+  function watLineHtml(line, word) {
+    var parts = String(word || '').split(/\s+/);
+    return String(line || '').split(' ').map(function (tok) {
+      var isWord = /[A-Z]/.test(tok) && tok === tok.toUpperCase() && parts.some(function (p) { return NC && NC.inflects(tok, p); });
+      return isWord ? '<b class="nb-wat-word">' + esc(tok) + '</b>' : esc(tok);
+    }).join(' ');
+  }
+
+  function buildNotifyPlan(now) {
+    var nb = (S.config && S.config.newsBoard) || {};
+    return NC.plan({
+      now: now,
+      settings: notifySettings(),
+      hours: 48,
+      pool: notifyWatPool(),
+      lines: watLines(),
+      headlines: nb.items || [],
+      words: watWordsAll(),
+      newsAt: nb.at || 0
+    });
+  }
+
+  // Cancel the old schedule and set the next 48 hours: at every app start, on
+  // resume, after a news board refresh and whenever Settings change.
+  var NOTIFY_SOON = null;
+  function rebuildNotifications() {
+    var b = notifyBridge();
+    if (!b || !NC || !S.config) return Promise.resolve(null);
+    var plan = buildNotifyPlan(Date.now());
+    S.notifyPlan = plan;
+    S.notifyBuiltAt = Date.now();
+    return Promise.resolve(b.notifySchedule(plan)).then(function (r) {
+      S.notifyLast = r || null;
+      return r;
+    }, function () { return null; });
+  }
+  function rebuildNotificationsSoon() {
+    clearTimeout(NOTIFY_SOON);
+    NOTIFY_SOON = setTimeout(function () {
+      rebuildNotifications().then(showNotifyNext);
+    }, 250);
+  }
+
+  // A board refresh brought headlines that were not there before: one News
+  // notification now, inside the active hours, at most every 30 minutes.
+  function notifyNewsNow(prevItems) {
+    var b = notifyBridge();
+    if (!b || !NC || !S.config) return null;
+    var n = notifySettings();
+    var now = Date.now();
+    if (!n.news || !NC.active(now, n) || now - Number(S.config.notifyNewsAt || 0) < 30 * 60 * 1000) return null;
+    var old = {};
+    (prevItems || []).forEach(function (h) { old[String(h && h.title)] = 1; });
+    var fresh = NC.headlinesFor(((S.config.newsBoard || {}).items || []).filter(function (h) { return !old[String(h.title)]; }), n.sections);
+    var words = watWordsAll();
+    for (var i = 0; i < fresh.length; i++) {
+      var got = NC.newsLine(fresh[i].title, words);
+      if (!got) continue;
+      S.config.notifyNewsAt = now;
+      window.api.setConfig({ notifyNewsAt: now });
+      var item = { id: 79001, title: 'News', body: got.text, extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: fresh[i].link || '' } };
+      b.notifyNow([item]);
+      return item;
+    }
+    return null;
+  }
+
+  // Settings -> "Send a test notification": one WAT and one News now, from the
+  // current settings (switches and news sections), whatever the time.
+  function notifyTest() {
+    var b = notifyBridge();
+    if (!b || !NC) return Promise.resolve({ ok: false, error: 'unsupported' });
+    var n = notifySettings();
+    var list = [];
+    var w = watOfHour(Date.now());
+    if (n.wat && w && w.line) list.push({ id: 79002, title: 'WAT', body: w.line, extra: { kind: 'wat', word: w.word, line: w.line } });
+    var noNews = false;
+    if (n.news) {
+      var heads = NC.headlinesFor(((S.config.newsBoard || {}).items || []), n.sections);
+      var words = watWordsAll();
+      var got = null;
+      for (var i = 0; i < heads.length && !got; i++) {
+        got = NC.newsLine(heads[i].title, words);
+        if (got) got.link = heads[i].link || '';
+      }
+      if (got) list.push({ id: 79003, title: 'News', body: got.text, extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: got.link } });
+      else noNews = true;
+    }
+    if (!list.length) return Promise.resolve({ ok: false, error: noNews ? 'no-news' : 'all-off', sent: [] });
+    return Promise.resolve(b.notifyNow(list)).then(function (r) {
+      return Object.assign({ sent: list, noNews: noNews }, r || {});
+    });
+  }
+
+  // "Update <version> ready - tap to update", when App updates are on.
+  function notifyUpdateReady(version) {
+    var b = notifyBridge();
+    if (!b || !notifySettings().updates) return;
+    b.notifyNow([{ id: 79010, title: 'App update', body: 'Update ' + version + ' ready — tap to update', extra: { kind: 'update', version: version } }]);
+  }
+
+  // Asked once: after the profile builder on a first start, or at the first
+  // start of this version for someone whose profile is already done.
+  function askNotifyOnce() {
+    var b = notifyBridge();
+    if (!b || !b.notifyPermission || !S.config) return;
+    var raw = S.config.notify || {};
+    if (raw.asked) return;
+    S.config.notify = Object.assign({}, raw, { asked: true });
+    window.api.setConfig({ notify: S.config.notify });
+    b.notifyPermission().then(function (r) {
+      if (!r || !r.granted) return;
+      rebuildNotifications();
+      var n = notifySettings();
+      toast('Notifications are on: a WAT tip and a news line ' + notifyFreqText(n) + ', ' + n.from + '–' + n.to + '. Change them in Settings → Notifications.');
+    }, function () {});
+  }
+
+  function notifyFreqText(n) {
+    return n.freq === '2h' ? 'every 2 hours' : n.freq === '4x' ? '4 times a day' : n.freq === 'daily' ? 'once a day at ' + n.dailyAt : 'every hour';
+  }
+
+  // A tap on a notification: WAT opens the WAT setup, News opens Home, an
+  // update restarts into it. A running test is never left for it.
+  function handleNotifyTap(x) {
+    x = x || {};
+    S.lastTap = x;
+    if (testRunning()) { toast('Finish this test first.'); return; }
+    if (x.kind === 'wat') {
+      openTile('wat');
+      if (x.line) toast(x.line);
+    } else if (x.kind === 'update') {
+      goto('home');
+      if (S.patch && S.patch.phase === 'ready') patchAction('restart');
+    } else goto('home');
+  }
+
+  // A test, a PPDT round or a lecturette in progress.
+  function testRunning() {
+    return !!S.session || (S.view === 'ppdt' && !!S.pp && S.pp.mode === 'run') || (S.view === 'lecturette' && !!lectState().run);
+  }
+
+  // Settings -> Notifications (only where notifications exist: the phone).
+  function notifyCardHtml() {
+    if (!notifyBridge() || !NC) return '';
+    var n = notifySettings();
+    var p = profile();
+    var opt = function (v, label) { return '<option value="' + v + '"' + (n.freq === v ? ' selected' : '') + '>' + label + '</option>'; };
+    var tog = function (label, sub, key) {
+      return '<div class="field"><label>' + label + '<br><span class="small muted">' + sub + '</span></label>' +
+        '<div class="ctl"><button class="toggle' + (n[key] ? ' on' : '') + '" data-nttoggle="' + key + '" aria-label="' + esc(label) + '"></button></div></div>';
+    };
+    var secs = [{ key: 'state', label: p.state ? 'My state (' + p.state + ')' : 'My state (pick it in your profile)' }]
+      .concat(NEWS_SECTIONS.map(function (s) { return { key: s.key, label: s.label }; }));
+    return '<h2>Notifications</h2>' +
+      '<div class="card" id="ntCard">' +
+      '<p class="small" id="ntStatus" style="margin-top:0">Checking whether notifications are allowed…</p>' +
+      tog('WAT tips', 'A short line with a WAT word in CAPITALS, cut from its model sentences — words you have not attempted come first.', 'wat') +
+      tog('News', 'About 30 seconds later: a piece of a real headline that holds a WAT word.', 'news') +
+      tog('App updates', 'When an update for the app has downloaded.', 'updates') +
+      '<div class="field"><label for="ntFreq">How often</label><div class="ctl"><select id="ntFreq" class="textinput">' +
+      opt('hourly', 'Every hour') + opt('2h', 'Every 2 hours') + opt('4x', '4 times a day') + opt('daily', 'Once a day') + '</select></div></div>' +
+      '<div class="field" id="ntDailyRow"' + (n.freq === 'daily' ? '' : ' hidden') + '><label for="ntDaily">Time<br><span class="small muted">For once a day</span></label>' +
+      '<div class="ctl"><input type="time" id="ntDaily" class="textinput" value="' + esc(n.dailyAt) + '" /></div></div>' +
+      '<div class="field"><label>Active hours<br><span class="small muted">Nothing is sent outside them.</span></label>' +
+      '<div class="ctl"><span class="small muted">from</span><input type="time" id="ntFrom" class="textinput" value="' + esc(n.from) + '" />' +
+      '<span class="small muted">to</span><input type="time" id="ntTo" class="textinput" value="' + esc(n.to) + '" /></div></div>' +
+      '<p class="small nt-warn" id="ntWarn"></p>' +
+      '<h3>Which news</h3><div class="pf-grid">' + secs.map(function (s) {
+        return '<label class="pf-opt"><input type="checkbox" data-ntsec="' + s.key + '"' + (n.sections.indexOf(s.key) >= 0 ? ' checked' : '') + ' /> ' + esc(s.label) + '</label>';
+      }).join('') + '</div>' +
+      '<p class="small muted">Only headlines from the ticked sections are used. A ticked section that is not on your news board is fetched with it, for the notifications only.</p>' +
+      '<div class="row"><button class="btn" id="ntTest">Send a test notification</button>' +
+      '<button class="btn primary" id="ntAllow" hidden>Allow notifications</button><span class="small muted" id="ntOut"></span></div>' +
+      '<p class="small muted" id="ntNext"></p>' +
+      '</div>';
+  }
+
+  // "Next: Tue 19:00, 20:00 ..." under the card, and the daily-time warning.
+  function showNotifyNext() {
+    var el = document.getElementById('ntNext');
+    var warn = document.getElementById('ntWarn');
+    if (!el || !NC) return;
+    var n = notifySettings();
+    var times = NC.slots(Date.now(), n, 48).slice(0, 6).map(function (t) {
+      var d = new Date(t);
+      return d.toLocaleDateString(undefined, { weekday: 'short' }) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    });
+    var r = S.notifyLast;
+    el.textContent = (!n.wat && !n.news) ? 'WAT tips and News are both off.'
+      : times.length ? 'Next: ' + times.join(', ') + (r && r.ok ? ' · ' + r.count + ' scheduled' : '') : 'Nothing to send in the next two days.';
+    if (warn) {
+      var day = new Date();
+      var mins = NC.minutes(n.dailyAt);
+      var outside = n.freq === 'daily' && !NC.active(new Date(day.getFullYear(), day.getMonth(), day.getDate(), 0, mins).getTime(), n);
+      warn.textContent = outside ? 'The once-a-day time is outside your active hours, so nothing will be sent. Move one of them.' : '';
+    }
+  }
+
+  function wireNotifyCard() {
+    var card = document.getElementById('ntCard');
+    var b = notifyBridge();
+    if (!card || !b) return;
+    var save = function (patch) {
+      S.config.notify = Object.assign({}, S.config.notify || {}, patch);
+      window.api.setConfig({ notify: S.config.notify });
+      rebuildNotificationsSoon();
+      showNotifyNext();
+    };
+    var status = function () {
+      var st = document.getElementById('ntStatus');
+      var allow = document.getElementById('ntAllow');
+      Promise.resolve(b.notifyStatus ? b.notifyStatus() : { granted: true }).then(function (s) {
+        if (!st) return;
+        st.textContent = s && s.granted ? 'Notifications are allowed on this phone.' : 'Notifications are not allowed yet.';
+        if (allow) allow.hidden = !!(s && s.granted);
+      });
+    };
+    Array.prototype.forEach.call(card.querySelectorAll('[data-nttoggle]'), function (t) {
+      t.addEventListener('click', function () {
+        var key = t.getAttribute('data-nttoggle');
+        var on = !notifySettings()[key];
+        t.classList.toggle('on', on);
+        var patch = {};
+        patch[key] = on;
+        save(patch);
+      });
+    });
+    document.getElementById('ntFreq').addEventListener('change', function (e) {
+      document.getElementById('ntDailyRow').hidden = e.target.value !== 'daily';
+      save({ freq: e.target.value });
+    });
+    [['ntFrom', 'from'], ['ntTo', 'to'], ['ntDaily', 'dailyAt']].forEach(function (pair) {
+      document.getElementById(pair[0]).addEventListener('change', function (e) {
+        if (NC.minutes(e.target.value) < 0) return;
+        var patch = {};
+        patch[pair[1]] = e.target.value;
+        save(patch);
+      });
+    });
+    Array.prototype.forEach.call(card.querySelectorAll('[data-ntsec]'), function (c) {
+      c.addEventListener('change', function () {
+        var keys = Array.prototype.filter.call(card.querySelectorAll('[data-ntsec]'), function (x) { return x.checked; })
+          .map(function (x) { return x.getAttribute('data-ntsec'); });
+        save({ sections: keys });
+        // A section the board does not carry is fetched for the notifications.
+        refreshNewsBoard(true, true);
+      });
+    });
+    document.getElementById('ntTest').addEventListener('click', function () {
+      var out = document.getElementById('ntOut');
+      out.textContent = 'Sending…';
+      notifyTest().then(function (r) {
+        if (r && r.ok) out.textContent = 'Sent' + (r.noNews ? ' (WAT only: no headline from your ticked sections holds a WAT word yet).' : '.');
+        else if (r && r.error === 'all-off') out.textContent = 'WAT tips and News are both off.';
+        else if (r && r.error === 'no-news') out.textContent = 'No headline from your ticked sections holds a WAT word yet. Refresh the news board.';
+        else if (r && r.error === 'not-allowed') { out.textContent = 'Notifications are not allowed. Tap Allow notifications.'; status(); }
+        else out.textContent = 'Could not send: ' + ((r && r.error) || 'unknown');
+      });
+    });
+    document.getElementById('ntAllow').addEventListener('click', function () {
+      Promise.resolve(b.notifyPermission()).then(function () { status(); rebuildNotificationsSoon(); });
+    });
+    status();
+    showNotifyNext();
+  }
+
+  /* ----------------------------------------------- phone updates (patches) */
+  // The phone's screens and features update without a new APK: a signed web
+  // patch (mobile/updates.js checks the owner's signature and the zip's SHA-256).
+  // Checked at start and at most every 4 hours; downloaded at once on Wi-Fi,
+  // else by Download on the news board. When it is ready: "Restart to finish
+  // the update" (one tap), or it applies by itself at the next start. Never
+  // while a test, a PPDT round or a lecturette runs. The PC has none of this.
+  var PATCH_EVERY = 4 * 3600 * 1000;
+  function patchSupported() {
+    return onPhone() && !!(window.api && window.api.patchCheck) && !!(S.patchState && S.patchState.supported);
+  }
+  function onWifi() {
+    var c = navigator.connection;
+    return !!(c && c.type === 'wifi');
+  }
+
+  // Resolves to patchCheck's answer, or null when no check was made.
+  function checkPatch(force) {
+    if (!patchSupported() || S.patchBusy || window.__noStateGate || !S.config) return Promise.resolve(null);
+    if (S.patch && (S.patch.phase === 'downloading' || S.patch.phase === 'ready')) return Promise.resolve(null);
+    var last = Number(S.config.patchCheckedAt || 0);
+    if (!force && Date.now() - last < PATCH_EVERY) return Promise.resolve(null);
+    S.patchBusy = true;
+    S.config.patchCheckedAt = Date.now();
+    window.api.setConfig({ patchCheckedAt: S.config.patchCheckedAt });
+    return window.api.patchCheck().then(function (r) {
+      S.patchBusy = false;
+      if (!r || !r.ok) {
+        if (S.config.patchPending) { S.config.patchPending = ''; window.api.setConfig({ patchPending: '' }); }
+        return r;
+      }
+      S.patch = { phase: 'available', m: r.patch, pct: 0 };
+      // Remembered so the row comes back after a restart, before the next 4-hour check.
+      S.config.patchPending = r.patch.version;
+      window.api.setConfig({ patchPending: r.patch.version });
+      if (onWifi()) downloadPatch();
+      else drawPatchRow();
+      return r;
+    }, function () { S.patchBusy = false; return null; });
+  }
+
+  function downloadPatch() {
+    var p = S.patch;
+    if (!p || p.phase === 'downloading' || p.phase === 'ready') return;
+    p.phase = 'downloading';
+    p.pct = 0;
+    drawPatchRow();
+    window.api.patchDownload(p.m, function (pct) { p.pct = pct; drawPatchRow(); }).then(function (r) {
+      if (r && r.ok) {
+        p.phase = 'ready';
+        S.config.patchPending = '';
+        window.api.setConfig({ patchPending: '' });
+        notifyUpdateReady(p.m.version);
+      } else {
+        p.phase = 'failed';
+        p.error = (r && r.error) || 'download';
+      }
+      drawPatchRow();
+    });
+  }
+
+  function patchAction(what) {
+    if (what === 'download' || what === 'retry') {
+      if (S.patch && what === 'retry') S.patch.phase = 'available';
+      downloadPatch();
+      return;
+    }
+    if (what === 'restart') {
+      if (testRunning()) { toast('Finish this test first; the update waits.'); return; }
+      if (!S.patch || S.patch.phase !== 'ready' || !window.api.patchApply) return;
+      toast('Restarting to finish the update…');
+      window.api.patchApply().then(function (r) {
+        if (r && r.ok) return;
+        S.patch.phase = 'failed';
+        S.patch.error = 'apply';
+        drawPatchRow();
+      });
+    }
+  }
+
+  function patchRowHtml() {
+    var p = S.patch;
+    if (!p || !p.m) return '';
+    var v = esc(p.m.version);
+    var notes = (p.m.notes || []).map(String).join('; ');
+    var text;
+    var btn = '';
+    if (p.phase === 'downloading') {
+      text = 'Downloading update ' + v + '… ' + Math.round(p.pct || 0) + '%' +
+        '<span class="nb-progress" aria-hidden="true"><i style="width:' + Math.round(p.pct || 0) + '%"></i></span>';
+    } else if (p.phase === 'ready') {
+      text = 'Update ' + v + ' is downloaded. Restart to finish the update.';
+      btn = '<button class="btn sm primary" data-patch="restart">Restart</button>';
+    } else if (p.phase === 'failed') {
+      text = 'Update ' + v + ' could not be ' + (p.error === 'apply' ? 'applied' : 'downloaded') + '.';
+      btn = '<button class="btn sm" data-patch="retry">Try again</button>';
+    } else {
+      text = 'Update ' + v + ' is ready: ' + esc(notes || 'improvements');
+      btn = '<button class="btn sm primary" data-patch="download">Download</button>';
+    }
+    return '<div class="nb-pin nb-update" id="nbUpdate"><span class="nb-tag">Update</span><span class="nb-text">' + text + '</span>' + btn + '</div>';
+  }
+
+  function boardPinnedHtml() {
+    var w = watOfHour(Date.now());
+    var wat = w && w.line
+      ? '<div class="nb-pin nb-wat" role="button" tabindex="0" title="Open WAT"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(w.line, w.word) + '</span></div>'
+      : '';
+    return patchRowHtml() + wat;
+  }
+
+  // Progress and state changes redraw only the pinned rows, so the rolling
+  // headlines do not jump.
+  function drawPatchRow() {
+    var el = document.getElementById('nbPinned');
+    if (el) el.innerHTML = boardPinnedHtml();
   }
   // Notices and the donation QR arrive with the content pack; fetch it quietly
   // at most every six hours when online, so a phone sees new notices without
@@ -1867,8 +2379,8 @@
       '<details class="small"><summary><b>Set up the inbox once (no account needed by users)</b></summary><ol>' +
       '<li>On github.com: New repository → name <b>SSB-Prep-Inbox</b> → <b>Private</b> → Create.</li>' +
       '<li>Settings → Developer settings → Fine-grained tokens → Generate new token: Repository access <b>Only select repositories → SSB-Prep-Inbox</b>; Permissions: <b>Issues: Read and write</b>, <b>Contents: Read and write</b>; expiry 1 year.</li>' +
-      '<li>Paste it above as the <b>Inbox key</b>, write <b>yoggi1234/SSB-Prep-Inbox</b> as the inbox repo below, Save, then <b>Publish now</b>.</li>' +
-      '<li>Phones get the key with the next content update (within six hours). The key only reaches the inbox repo, so even if someone digs it out of the app the worst they can do is spam the inbox; then make a new key, paste it here and Publish.</li></ol></details>' +
+      '<li>Paste it above as the <b>Inbox key</b>, write <b>yoggi1234/SSB-Prep-Inbox</b> as the inbox repo below, Save.</li>' +
+      '<li>The key stays on this PC: <b>Publish never sends it</b>. A key inside the app could be dug out and would let anyone read and delete every suggestion and file. Phones can send suggestions again once a small write-only relay holds the key.</li></ol></details>' +
       '</div>';
     body(
       '<h1>Owner desk</h1>' +
@@ -1887,6 +2399,18 @@
       '<div class="field"><label>Note (optional)</label><div class="ctl"><input id="owNote" class="textinput" maxlength="160" value="' + esc(d.note || '') + '" /></div></div>' +
       '<div class="row"><button class="btn" id="owQr">' + (d.qr ? 'Replace QR picture' : 'Choose QR picture') + '</button>' +
       '<button class="btn" id="owDonSave">Save</button>' + (d.qr ? '<button class="btn ghost" id="owQrDel">Remove QR</button>' : '') + '</div></div>' +
+      '<h2>Practice links</h2><div class="card" id="owLinks">' +
+      '<p class="small muted" style="margin-top:0">Links to practice material on other sites, shown under “Practice from the web” in Discover on every phone after <b>Publish</b>. ' +
+      'They open in the person\'s browser; nothing from those sites is copied into the app. Up to 40.</p>' +
+      '<div class="row"><input id="owLinkTitle" class="textinput" maxlength="80" placeholder="Title, e.g. 50 PPDT pictures" />' +
+      '<input id="owLinkUrl" class="textinput" maxlength="500" placeholder="https://…" />' +
+      '<select id="owLinkKind" class="textinput">' + DISC_LINK_KINDS.map(function (k) { return '<option value="' + k + '">' + k + '</option>'; }).join('') + '</select>' +
+      '<button class="btn" id="owLinkAdd">Add link</button></div>' +
+      (discCleanLinks(S.config.masterLinks).length ? discCleanLinks(S.config.masterLinks).map(function (l, i) {
+        return '<div class="att-row"><span class="chip">' + esc(l.kind) + '</span><span>' + esc(l.title) + ' <span class="small muted">' + esc(l.host) + '</span></span>' +
+          '<button class="btn sm ghost" data-link-del="' + i + '">Remove</button></div>';
+      }).join('') : '<p class="small muted">No links yet.</p>') +
+      '</div>' +
       '<h2>Inbox: suggestions and material</h2><div class="card">' +
       '<div class="field"><label>GitHub repo for the inbox</label><div class="ctl"><input id="owRepo" class="textinput" value="' + esc(inboxRepo()) + '" /> <button class="btn sm" id="owRepoSave">Save</button></div></div>' +
       '<div class="row"><button class="btn primary" id="owInbox">Check the inbox</button></div>' +
@@ -1988,6 +2512,29 @@
       });
     });
     document.getElementById('owDonSave').addEventListener('click', function () { saveDonate({}); toast('Saved. Publish to send it.'); });
+    // Practice links: kept cleaned (discCleanLink), sent with Publish.
+    var saveLinks = function (list) {
+      S.config.masterLinks = list.map(function (l) { return { title: l.title, url: l.url, kind: l.kind }; });
+      return window.api.setConfig({ masterLinks: S.config.masterLinks }).then(render);
+    };
+    document.getElementById('owLinkAdd').addEventListener('click', function () {
+      var l = discCleanLink({
+        title: document.getElementById('owLinkTitle').value,
+        url: document.getElementById('owLinkUrl').value,
+        kind: document.getElementById('owLinkKind').value
+      });
+      if (!l) { toast('Give it a title and a web address that starts with http:// or https://.'); return; }
+      var list = discCleanLinks(S.config.masterLinks);
+      if (list.length >= 40) { toast('40 links at most: remove one first.'); return; }
+      saveLinks(list.concat([l])).then(function () { toast('Link added. Publish to send it to every phone.'); });
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-link-del]'), function (b) {
+      b.addEventListener('click', function () {
+        var list = discCleanLinks(S.config.masterLinks);
+        list.splice(parseInt(b.getAttribute('data-link-del'), 10), 1);
+        saveLinks(list);
+      });
+    });
     var del = document.getElementById('owQrDel');
     if (del) del.addEventListener('click', function () { saveDonate({ qr: '' }); });
     document.getElementById('owRepoSave').addEventListener('click', function () {
@@ -6722,7 +7269,9 @@
     }).filter(function (b) { return b.text; }).slice(0, 20);
     var d = S.config.masterDonate || {};
     var donate = { qr: /^data:image\//.test(d.qr || '') ? d.qr : '', upi: String(d.upi || '').slice(0, 80), note: String(d.note || '').slice(0, 160) };
-    return { format: 1, wat: pick('wat'), srt: pick('srt'), lect: lect, bulletin: bulletin, donate: donate, inboxRepo: inboxRepo() };
+    // Practice links for Discover (phones check them again before showing).
+    var links = discCleanLinks(S.config.masterLinks).map(function (l) { return { title: l.title, url: l.url, kind: l.kind }; });
+    return { format: 1, wat: pick('wat'), srt: pick('srt'), lect: lect, bulletin: bulletin, donate: donate, inboxRepo: inboxRepo(), links: links };
   }
 
   function masterCardHtml() {
@@ -6732,7 +7281,7 @@
       S.ownerSt = null;
       window.api.ownerStatus().then(function (st) { S.ownerSt = st || {}; if (S.view === 'add') renderAdd(); });
     }
-    var has = S.ownerSt ? S.ownerSt.hasMaster !== false : !!S.config.masterToken;
+    var has = S.ownerSt ? S.ownerSt.hasMaster !== false : !!S.config.masterTokenSet;
     var last = S.config.masterPublished;
     return '<h2>Master copy: send to every phone</h2>' +
       '<div class="card"><p class="small muted" style="margin-top:0">Your own WAT and SRT sets (the ones marked <b>mine</b>) are published from this PC. ' +
@@ -6768,7 +7317,7 @@
     pub.addEventListener('click', function () {
       if (!S.config.onlineEnabled) { say('Turn on Online lookup in Settings first.'); return; }
       var pk = masterPack();
-      if (!pk.wat.length && !pk.srt.length && !pk.bulletin.length && !pk.donate.qr) { say('There is nothing to send yet. Import WAT words or SRT situations above, or write a notice on the Owner desk.'); return; }
+      if (!pk.wat.length && !pk.srt.length && !pk.bulletin.length && !pk.donate.qr && !pk.links.length) { say('There is nothing to send yet. Import WAT words or SRT situations above, or write a notice on the Owner desk.'); return; }
       pub.disabled = true;
       pub.textContent = 'Publishing…';
       window.api.contentPublish(pk).then(function (r) {
@@ -7439,8 +7988,14 @@
           'Everything else works with no connection.', 'onlineEnabled') +
         '</div>' +
 
+        notifyCardHtml() +
+
         '<h2>Updates</h2>' +
-        '<div class="card"><div class="row"><button class="btn" id="updateNow">Check for updates</button><span class="small muted" id="updateOut"></span></div></div>' +
+        '<div class="card"><div class="row"><button class="btn" id="updateNow">Check for updates</button><span class="small muted" id="updateOut"></span></div>' +
+        (patchSupported() ? '<p class="small muted" id="patchOut" style="margin-bottom:0">Running version ' + esc(S.patchState.running || '') +
+          (S.patchState.native && S.patchState.native !== S.patchState.running ? ' (app ' + esc(S.patchState.native) + ')' : '') +
+          '. Screen and feature updates arrive by themselves and show on the news board.</p>' : '') +
+        '</div>' +
 
         '<h2>AI writing</h2>' +
         '<div class="card">' +
@@ -7583,7 +8138,18 @@
           wireExternal(out);
         } else out.textContent = 'You have ' + u.current + ', the latest.';
       });
+      // On a phone: a screen-and-feature update (signed patch) as well.
+      var pout = document.getElementById('patchOut');
+      if (pout) {
+        checkPatch(true).then(function (r) {
+          if (S.patch && S.patch.m && S.patch.phase !== 'failed') pout.textContent = 'Update ' + S.patch.m.version + ' found: it is on the news board on Home.';
+          else if (r && !r.ok && (r.error === 'none' || r.error === 'not-newer')) pout.textContent = 'No newer screen update than ' + (S.patchState.running || '') + '.';
+          else if (r && !r.ok && r.error === 'needs-apk') pout.textContent = 'Update ' + (r.version || '') + ' needs a newer app: download the new APK above.';
+          else if (r && !r.ok) pout.textContent = 'Screen update: ' + (r.error === 'offline' ? 'turn Online lookup on to check.' : 'could not check (' + r.error + ').');
+        });
+      }
     });
+    wireNotifyCard();
     var pfOpen = document.getElementById('pfOpen');
     if (pfOpen) pfOpen.addEventListener('click', function () { goto('profile'); });
     document.getElementById('aiTest').addEventListener('click', function () {
@@ -8587,20 +9153,108 @@
   var DISC_TOKEN_CAP = 400;
   var DISC_PER_RUN = { wat: 12, srt: 8, pic: 8 };
   var DISC_PICFOR = { both: 'TAT and PPDT', tat: 'TAT only', ppdt: 'PPDT only' };
-  var DISC = { tab: 'wat', busy: {}, note: {}, seenMap: null, saveTimer: null, meanTimer: null, sheetOpen: false, autoTried: {}, thumbs: {}, thumbFail: {}, thumbBusy: false };
+  var DISC = { tab: 'wat', busy: {}, note: {}, seenMap: null, saveTimer: null, meanTimer: null, sheetOpen: false, autoTried: {}, thumbs: {}, thumbFail: {}, thumbBusy: false, pause: {}, checkedFor: null };
 
   var DISC_SEEDS = {
     wat: ['courage', 'duty', 'team', 'village', 'family', 'sports', 'science', 'discipline', 'nation', 'disaster',
       'exam', 'travel', 'hospital', 'school', 'leadership', 'honesty', 'friendship', 'army', 'farmer', 'river',
       'mountain', 'health', 'success', 'failure', 'patience', 'sacrifice', 'honour', 'freedom', 'justice', 'trust',
       'adventure', 'kindness', 'victory', 'effort', 'environment', 'community', 'journey', 'responsibility'],
-    // Words that bring pictures of people doing something, which is what a
-    // TAT or PPDT story needs.
-    pic: ['villagers', 'soldiers', 'workers', 'family', 'rescue', 'sport', 'market', 'farmers', 'fishermen', 'children',
-      'school', 'harvest', 'sailors', 'crowd', 'travellers', 'mother and child', 'street scene', 'festival', 'labourers',
-      'boat', 'horseman', 'camp', 'shepherd', 'blacksmith', 'musicians', 'procession', 'storm', 'fire', 'flood',
-      'hunters', 'doctor', 'teacher', 'students', 'wrestlers', 'dancers', 'nurse', 'railway']
+    // Scenes a TAT or PPDT story needs: people doing something, with the kind
+    // of picture wanted (the museum ranks drawings and prints up for those
+    // words; for the Library of Congress the words are left out, see
+    // discPicPlain). Each runs on both sources: "aic:<seed>", "loc:<seed>".
+    pic: ['drawing of workers', 'village people drawing', 'family scene etching', 'soldiers sketch', 'children playing drawing',
+      'farmer drawing', 'market scene print', 'street scene lithograph', 'fishermen etching', 'mother and child drawing',
+      'students reading sketch', 'doctor and patient drawing', 'harvest workers etching', 'peasants working drawing',
+      'men talking drawing', 'women working etching', 'school children print', 'blacksmith workshop print',
+      'travellers road drawing', 'sailors boat etching', 'shepherd boy drawing', 'miners at work lithograph',
+      'teacher and pupils etching', 'family meal drawing', 'old man and boy sketch', 'farm family print', 'railway workers drawing',
+      'workers photograph', 'children photograph', 'family photograph', 'street photograph', 'card players etching',
+      'beggar etching', 'musicians street etching']
   };
+  var DISC_PIC_SRC = { aic: 'Art Institute of Chicago', loc: 'Library of Congress' };
+  var DISC_PIC_MEDIUM = /\b(drawings?|sketch(es)?|etchings?|prints?|lithographs?|charcoal|pencil|graphite|woodcuts?|engravings?|ink|chalk|crayon|photographs?)\b/g;
+
+  // What a TAT/PPDT plate is: a black-and-white drawing, print or photograph
+  // of people in an everyday situation. One check for both sources, the PC
+  // and the phone, and for the cards kept from before (which carry no medium
+  // and so do not pass). Everything matched is the record's own title,
+  // classification, medium and subject words.
+  var PIC_MEDIUM_OK = /\b(drawings?|prints?|sketch(es)?|etchings?|lithographs?|charcoal|graphite|pencil|crayon|ink|chalk|woodcuts?|engravings?|drypoints?|aquatints?|mezzotints?|photogravures?|photo|photos|photographs?|photographic|gelatin silver|albumen|platinum|negatives?)\b/i;
+  // Colour media, read from the classification and the first part of the
+  // medium ("Pen and brown ink, heightened with white watercolor" is ink).
+  var PIC_MEDIUM_BAD = /\b(oil|oils|paintings?|tempera|gouache|watercolou?rs?|pastels?|acrylics?|enamel|fresco|miniature|sculpture|vessels?|ceramics?|textiles?|furniture)\b/i;
+  var PIC_COLOUR = /\b(colou?r|colou?rs|colou?red|polychrome|chromolithograph\w*|photochrom\w*|hand-colou?red|autochrome\w*|transparenc(y|ies))\b/i;
+  var PIC_SAT_MAX = 20; // the museum's dominant-colour saturation, when it has one
+  var PIC_PEOPLE = new RegExp('\\b(people|persons?|man|men|woman|women|boys?|girls?|child|children|kids?|bab(y|ies)|infants?|family|families|figures?|' +
+    'workers?|workm[ae]n|labou?rers?|labou?r|soldiers?|troops|sailors?|farmers?|farmhands?|peasants?|villagers?|crowds?|mothers?|fathers?|' +
+    'sons?|daughters?|brothers?|sisters?|couples?|students?|pupils?|teachers?|schoolchildren|doctors?|nurses?|patients?|musicians?|dancers?|' +
+    'players?|hunters?|fisherm[ae]n|shepherds?|herdsm[ae]n|blacksmiths?|miners?|weavers?|spinners?|potters?|carpenters?|masons?|cooks?|' +
+    'vendors?|peddlers?|pedlars?|merchants?|traders?|shoppers?|travell?ers?|pilgrims?|riders?|horsem[ae]n|beggars?|guards?|officers?|' +
+    'policem[ae]n|firem[ae]n|refugees?|migrants?|tenants?|sharecroppers?|pickers?|harvesters?|reapers?|mowers?|plou?ghm[ae]n|wives|wife|' +
+    'husbands?|grandmothers?|grandfathers?|youths?|lads?|gentlem[ae]n|ladies|lady|friends?|neighbou?rs?|spectators?|audience|gathering|' +
+    'meeting|procession|parade|picnic|everyday life|genre|occupations|group portraits?|playing|working|reading|talking)\\b', 'i');
+  // Gatherings that are people even when no person is named, counted only
+  // when nothing says "landscape" (a street or a village alone is often empty:
+  // Whistler's "Street at Saverne" has one tiny figure).
+  var PIC_PLACE = /\b(market|marketplace|bazaar|fair|festival|wedding|dance|feast|celebration|urban life|farm life|rural life)\b/i;
+  var PIC_LAND = /\b(landscapes?|seascapes?|cityscapes?|views? of|view from|approach to|panorama|scenery|mountains?|hills?|hillside|valley|rivers?|lakes?|canal|shore|coast|beach|fields?|meadow|trees?|woods|forest|ruins|clouds|sky|bridges?|roads?|path|streets?|buildings?|architecture|cathedral|castle|church|houses?|cottages?|town|city|wilderness)\b/i;
+  var PIC_OBJECT = /\b(still lifes?|still-life|vases?|vessels?|pots?|pottery|jars?|jugs?|bowls?|teapots?|cups?|goblets?|bottles?|ewers?|urns?|amphora|krater|kylix|dish(es)?|flowers?|bouquet|fruits?|specimens?|ornaments?|ornamental|designs? for|patterns?|wallpaper|textiles?|furniture|chairs?|maps?|coins?|medals?|abstract(ions?)?|compositions?|alphabets?|letters?|lettering|calligraphy|architectural|elevation|floor plan|trademarks?|posters?|book ?plates?|title pages?|frontispiece|hands|skulls?|skeletons?|anatomy|costume)\b/i;
+  // Not for a practice plate: nudes, the dead and violence, and religious or
+  // mythological scenes (a TAT story is about everyday people).
+  var PIC_UNFIT = /\b(nudes?|naked|nudity|erotic\w*|bathers?|bathing|baths?|corpses?|dead|death|executions?|hang(ing|ed)|lynch\w*|massacre|murder\w*|suicide|torture|brawl|combat|slaves?|slavery|burial|graves?|cemetery|coffins?|crucifixion|christ|jesus|virgin|madonna|manger|nativity|saints?|apostles?|genie|winged|angels?|biblical|bible|holy|passion|gods?|goddess(es)?|venus|cupids?|bacchus|mytholog\w*|allegor\w*|nymphs?|satyrs?|demons?|devils?|monsters?|witch(es)?|caricatures?|calavera|psyche|disasters of war)\b/i;
+  // One head or a figure study is not a situation.
+  var PIC_SOLO = /^(portrait|self-portrait|head|bust|profile|study of a (man|woman|head|girl|boy))\b|\b(self-portrait|portrait bust|bust of|head of|heads of)\b/i;
+  var PIC_STUDY = /\b(studies|study for|study of|figure study|sheet of|half-length|academ\w+|recto|verso|model|anatom\w+)\b/i;
+  var PIC_GROUP = /\b(family|group|children|couple|and|with|mother|father|crowd|men|women)\b/i;
+
+  // c: a picture card or candidate ({title, meta: {k kind, c classification,
+  // m medium, s saturation or null, t subject words}}). Says why not, for the
+  // smoke test and for anyone reading the code.
+  function discPicOk(c) {
+    var m = c && c.meta;
+    if (!m || typeof m !== 'object') return { ok: false, why: 'unchecked' };
+    var medium = String(m.m || '');
+    var title = String(c.title || '');
+    var subj = String(m.t || '');
+    if (!PIC_MEDIUM_OK.test(String(m.k || '') + ' ' + medium)) return { ok: false, why: 'medium' };
+    if (PIC_MEDIUM_BAD.test(String(m.c || '') + ' ' + medium.split(/[,;(]/)[0]) || PIC_COLOUR.test(medium)) return { ok: false, why: 'colour' };
+    if (typeof m.s === 'number' && m.s > PIC_SAT_MAX) return { ok: false, why: 'saturation' };
+    if (PIC_UNFIT.test(title + '; ' + subj)) return { ok: false, why: 'unfit' };
+    if (PIC_OBJECT.test(title)) return { ok: false, why: 'object' };
+    if (PIC_SOLO.test(title) && !PIC_GROUP.test(title)) return { ok: false, why: 'portrait' };
+    if (PIC_STUDY.test(title)) return { ok: false, why: 'study' };
+    var text = title + '; ' + subj;
+    if (PIC_PEOPLE.test(text)) return { ok: true, why: 'people' };
+    if (PIC_PLACE.test(text) && !PIC_LAND.test(text)) return { ok: true, why: 'place' };
+    return { ok: false, why: 'no-people' };
+  }
+
+  // A picture query: "aic:family scene etching@2" = the museum, page 2.
+  // Queries kept from 1.0.28 have no source and are dropped (discState).
+  function discPicParts(q) {
+    var base = discBase('pic', q);
+    var m = /^(aic|loc):(.+)$/.exec(base);
+    var src = m ? m[1] : 'aic';
+    var seed = (m ? m[2] : base).trim();
+    return { src: src, seed: seed, words: src === 'loc' ? discPicPlain(seed) || seed : seed, page: discPage(q) };
+  }
+  // The scene words without the kind of picture: "drawing of workers" → "workers".
+  function discPicPlain(seed) {
+    return String(seed || '').replace(DISC_PIC_MEDIUM, ' ').replace(/\s+/g, ' ').trim()
+      .replace(/^(of|in|a|the) /, '').replace(/ (of|in|a|the)$/, '');
+  }
+  function discPicMedium(seed) {
+    var m = String(seed || '').match(DISC_PIC_MEDIUM);
+    return m ? m[0] : 'drawing';
+  }
+  function discSrcPaused(src) {
+    return (DISC.pause[src] || 0) > Date.now();
+  }
+  function discQOk(kind, q) {
+    return kind !== 'pic' || !discSrcPaused(discPicParts(q).src);
+  }
 
   // Words a WAT set must never carry, whatever the word source returns.
   var DISC_BLOCK_STEM = /^(fuck|shit|bitch|whore|slut|porn|cunt|pussy|asshole|retard|nigg|fag)/;
@@ -8788,6 +9442,19 @@
       if (!d.strat[k] || typeof d.strat[k] !== 'object') d.strat[k] = {};
       if (!Array.isArray(d.cards[k])) d.cards[k] = [];
     });
+    // 1.0.28 searched the museum for any kind of work and brought colour
+    // paintings and pots: its picture searches (no source) are forgotten, and
+    // kept picture cards that do not pass today's check go, on every load.
+    if (d.pv !== 2) {
+      Object.keys(d.queries.pic).forEach(function (q) { if (!/^(aic|loc):/.test(q)) delete d.queries.pic[q]; });
+      if (d.next.pic && !/^(aic|loc):/.test(d.next.pic)) delete d.next.pic;
+      d.strat.pic = {};
+      d.pv = 2;
+    }
+    if (DISC.checkedFor !== d) {
+      DISC.checkedFor = d;
+      d.cards.pic = d.cards.pic.filter(function (c) { return discPicOk(c).ok; });
+    }
     return d;
   }
 
@@ -8847,6 +9514,10 @@
       var p = String(q || '').split('|');
       return (SRT_CATS[p[0]] || p[0]) + (p[1] ? ' ' + (SRT_PLACES[p[1]] || p[1]) : '');
     }
+    if (kind === 'pic') {
+      var pp = discPicParts(q);
+      return '\'' + pp.words + '\' (' + (pp.src === 'loc' ? 'Library of Congress' : 'museum') + ')' + (pp.page > 1 ? ' page ' + pp.page : '');
+    }
     var page = discPage(q);
     return '\'' + discBase(kind, q) + '\'' + (page > 1 ? (kind === 'wat' ? ' (more words)' : ' page ' + page) : '');
   }
@@ -8888,8 +9559,8 @@
         if (p && p.id) m['p:' + String(p.id).replace(/^aic-/, '')] = 1;
       });
       (S.tatImages || []).forEach(function (f) {
-        var x = /aic-(\d+)\.jpe?g$/i.exec(String(f || ''));
-        if (x) m['p:' + x[1]] = 1;
+        var x = /(aic|loc)-([a-z0-9]+)\.jpe?g$/i.exec(String(f || ''));
+        if (x) m['p:' + (x[1].toLowerCase() === 'loc' ? 'loc-' : '') + x[2].toLowerCase()] = 1;
       });
       Object.keys(discState().added).forEach(function (id) { m['p:' + id] = 1; });
     }
@@ -8955,8 +9626,17 @@
     if (!r) return 0.6 + boost;
     return r.y + 0.5 * (r.likes - r.dislikes) / (r.likes + r.dislikes + 2) + boost;
   }
+  // Picture seeds run on each source that is not resting (see discRun).
   function discSeeds(kind) {
-    return kind === 'srt' ? Object.keys(SRT_CATS) : DISC_SEEDS[kind];
+    if (kind === 'srt') return Object.keys(SRT_CATS);
+    if (kind === 'pic') {
+      var out = [];
+      DISC_SEEDS.pic.forEach(function (s) {
+        Object.keys(DISC_PIC_SRC).forEach(function (src) { if (!discSrcPaused(src)) out.push(src + ':' + s); });
+      });
+      return out;
+    }
+    return DISC_SEEDS[kind];
   }
   function discPick(kind) {
     var d = discState();
@@ -8964,12 +9644,12 @@
     if (d.next[kind]) {
       var nx = d.next[kind];
       delete d.next[kind];
-      return nx;
+      if (discQOk(kind, nx)) return nx;
     }
     var seeds = discSeeds(kind);
     var untried = seeds.filter(function (s) { return !Q[s] || !Q[s].runs; })
-      .concat(Object.keys(Q).filter(function (k) { return !Q[k].runs && seeds.indexOf(k) < 0; }));
-    var good = Object.keys(Q).filter(function (k) { return Q[k].runs > 0 && Q[k].y >= 0.3; });
+      .concat(Object.keys(Q).filter(function (k) { return !Q[k].runs && seeds.indexOf(k) < 0 && discQOk(kind, k); }));
+    var good = Object.keys(Q).filter(function (k) { return Q[k].runs > 0 && Q[k].y >= 0.3 && discQOk(kind, k); });
     var best = function (list) {
       var top = null;
       var ts = -1e9;
@@ -9009,7 +9689,11 @@
   function discRelated(kind, base, cands) {
     var Q = discState().queries[kind];
     if (kind === 'pic') {
-      return (discState().related[base] || []).filter(function (w) { return w !== base && !Q[w]; })[0] || null;
+      // A word related to the scene, on the same source ("aic:labourers drawing").
+      var pp = discPicParts(base);
+      return (discState().related[discPicPlain(pp.seed)] || []).map(function (w) {
+        return pp.src + ':' + (pp.src === 'aic' ? w + ' ' + discPicMedium(pp.seed) : w);
+      }).filter(function (k) { return k !== base && !Q[k]; })[0] || null;
     }
     var best = null;
     var bs = -1e9;
@@ -9041,6 +9725,10 @@
       if (page < 2) put('page', base + '@2');
     } else if (kind === 'pic') {
       if (page < 8 && (!extra || !extra.totalPages || extra.totalPages > page)) put('page', base + '@' + (page + 1));
+      // The same scene from the other source: which one pays off is learned too.
+      var pp = discPicParts(q);
+      var other = pp.src === 'aic' ? 'loc' : 'aic';
+      if (!discSrcPaused(other)) put('source', other + ':' + pp.seed);
       put('related', discRelated(kind, base, cands));
       put('theme', discNextTheme(kind, base));
     } else {
@@ -9073,10 +9761,15 @@
       if (!c || !c.fp || inRun[c.fp]) return;
       inRun[c.fp] = 1;
       total++;
-      if (seen[c.fp] || inApp[c.fp] || (c.tk && inApp[c.tk])) return;
+      // A picture is also known by its title: a museum often holds several
+      // impressions of one print.
+      if (seen[c.fp] || inApp[c.fp] || (c.tk && (inApp[c.tk] || (kind === 'pic' && seen[c.tk])))) return;
       fresh.push(c);
     });
     var runYield = total ? fresh.length / total : 0;
+    // Pictures: the candidates are only those that passed the plate check, so
+    // a run that leaves too few of them to fill the screen counts as a poor one.
+    if (kind === 'pic') runYield *= Math.min(1, total / DISC_PER_RUN.pic);
     var r = discQ(kind, q);
     r.y = r.runs ? 0.5 * r.y + 0.5 * runYield : runYield;
     r.runs++;
@@ -9168,19 +9861,58 @@
       }, fail);
     }
     if (!window.api.discoverPictures) return Promise.resolve({ ok: false, error: 'unsupported' });
-    return Promise.resolve(window.api.discoverPictures({ q: base, page: page })).then(function (res) {
-      if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'network' };
-      return {
-        ok: true,
-        totalPages: res.totalPages,
-        cands: (res.items || []).map(function (it) {
-          return { fp: 'p:' + it.id, id: it.id, imageId: it.imageId, title: it.title, artist: it.artist, q: q };
-        })
-      };
+    var pp = discPicParts(q);
+    if (discSrcPaused(pp.src)) return Promise.resolve({ ok: false, error: 'blocked', src: pp.src });
+    return Promise.resolve(window.api.discoverPictures({ src: pp.src, q: pp.words, page: pp.page })).then(function (res) {
+      if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'network', src: pp.src };
+      // Only what passes the plate check is a candidate; one per title.
+      var dup = {};
+      var cands = [];
+      (res.items || []).forEach(function (it) {
+        var c = discPicCand(it, q);
+        if (!c || dup[c.tk] || !discPicOk(c).ok) return;
+        dup[c.tk] = 1;
+        cands.push(c);
+      });
+      return { ok: true, totalPages: res.totalPages, cands: cands, raw: (res.items || []).length };
     }, fail);
   }
 
-  // Related words for a picture word (Datamuse, as for WAT), fetched once in
+  // A found picture as a card candidate. meta keeps what discPicOk reads, so
+  // a kept card can be checked again on the next load.
+  function discPicCand(it, q) {
+    var src = it && it.src === 'loc' ? 'loc' : 'aic';
+    var id = src === 'loc' ? String((it && it.id) || '').toLowerCase() : Number(it && it.id);
+    if (src === 'loc' ? !/^[a-z0-9]{4,40}$/.test(id) : !(id > 0 && Math.floor(id) === id)) return null;
+    var title = String(it.title || 'Untitled').slice(0, 160);
+    var c = {
+      fp: 'p:' + (src === 'loc' ? 'loc-' : '') + id,
+      tk: 'pt:' + discHash(title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()),
+      src: src,
+      id: id,
+      title: title,
+      artist: String(it.artist || '').slice(0, 100),
+      meta: {
+        k: String(it.kind || '').slice(0, 120),
+        c: String(it.cls || '').slice(0, 80),
+        m: String(it.medium || '').slice(0, 160),
+        s: typeof it.sat === 'number' ? it.sat : null,
+        t: (Array.isArray(it.subj) ? it.subj : []).map(String).join('; ').slice(0, 600)
+      },
+      q: q
+    };
+    if (src === 'aic') c.imageId = String(it.imageId || '');
+    else { c.thumb = String(it.thumb || ''); c.img = String(it.img || ''); }
+    return c;
+  }
+  // What the bridge needs to fetch a card's picture (it checks it again).
+  function discPicRec(card) {
+    return card.src === 'loc'
+      ? { src: 'loc', id: card.id, thumb: card.thumb, img: card.img, title: card.title }
+      : { src: 'aic', id: card.id, imageId: card.imageId, title: card.title };
+  }
+
+  // Related words for a picture scene (Datamuse, as for WAT), fetched once in
   // the background so a worn-out picture search can turn to one of them.
   function discFillRelated(base) {
     var d = discState();
@@ -9224,7 +9956,7 @@
 
   function discErrText(kind, err) {
     if (err === 'offline') return 'Turn on Online lookup in Settings to find more.';
-    if (err === 'blocked') return 'The museum asked for a pause — try again in a minute.';
+    if (err === 'blocked') return kind === 'pic' ? 'The picture libraries asked for a pause — try again in a few minutes.' : 'The source asked for a pause — try again in a minute.';
     if (err === 'unsupported') return 'This part is not available in this version.';
     return 'Could not reach the ' + (kind === 'pic' ? 'museum' : 'word source') + ' just now — check the internet and try again.';
   }
@@ -9252,9 +9984,20 @@
     var attempt = function (q, tries) {
       DISC.note[kind] = 'Looking for ' + discQLabel(kind, q) + '…';
       discPaint();
-      if (kind === 'pic') discFillRelated(discBase(kind, q));
+      if (kind === 'pic') discFillRelated(discPicPlain(discPicParts(q).seed));
       return discFetch(kind, q).then(function (res) {
-        if (!res.ok) return { error: res.error };
+        if (!res.ok) {
+          // A picture source that asks for a pause rests for 15 minutes; the
+          // same scene is tried on the other one straight away.
+          if (kind === 'pic' && res.error === 'blocked' && res.src) {
+            DISC.pause[res.src] = Date.now() + 15 * 60 * 1000;
+            var pp = discPicParts(q);
+            var other = (res.src === 'aic' ? 'loc' : 'aic') + ':' + pp.seed;
+            notes.push(DISC_PIC_SRC[res.src] + ' asked for a pause — using the ' + (res.src === 'aic' ? 'Library of Congress' : 'museum'));
+            if (tries < 1 && !discSrcPaused(other.slice(0, 3))) return attempt(other, tries + 1);
+          }
+          return { error: res.error };
+        }
         var run = discRecordRun(kind, q, res.cands, { inApp: inApp, totalPages: res.totalPages });
         ran.push(run);
         run.fresh.forEach(function (c) {
@@ -9264,6 +10007,10 @@
           notes.push(discMutNote(kind, run.mutated.to));
           if (tries < 1 && found.length < want) return attempt(run.mutated.to, tries + 1);
           d.next[kind] = run.mutated.to;
+        } else if (kind === 'pic' && tries < 1 && found.length < want) {
+          // Few plates passed the check: one more scene straight away.
+          var more = discNextTheme(kind, discBase(kind, q));
+          if (more) return attempt(more, tries + 1);
         }
         return null;
       });
@@ -9272,15 +10019,12 @@
       DISC.busy[kind] = false;
       DISC.note[kind] = '';
       if (found.length) {
-        discMarkSeen(kind, found.map(function (c) { return c.fp; }));
+        discMarkSeen(kind, found.map(function (c) { return c.fp; }).concat(kind === 'pic' ? found.map(function (c) { return c.tk; }) : []));
         var now = Date.now();
         var cards = found.map(function (c) {
           var card = { k: kind, fp: c.fp, q: c.q, at: now };
           if (kind === 'pic') {
-            card.id = c.id;
-            card.imageId = c.imageId;
-            card.title = c.title;
-            card.artist = c.artist;
+            ['tk', 'src', 'id', 'imageId', 'thumb', 'img', 'title', 'artist', 'meta'].forEach(function (f) { if (c[f] !== undefined) card[f] = c[f]; });
           } else card.text = c.text;
           if (kind === 'srt') { card.cat = c.cat; card.grp = c.grp; }
           return card;
@@ -9314,7 +10058,7 @@
     var r = d.queries[card.k][card.q];
     if (r) { if (like) r.likes++; else r.dislikes++; }
     discNudge(discCardTokens(card), like ? 1 : -1);
-    discMarkSeen(card.k, [card.fp]);
+    discMarkSeen(card.k, [card.fp].concat(card.tk ? [card.tk] : []));
     d.cards[card.k] = d.cards[card.k].filter(function (c) { return c.fp !== card.fp; });
     // A word you liked becomes a search of its own, to be tried later.
     if (like && card.k === 'wat' && /^[a-z]{4,12}$/.test(card.text || '')) discQ('wat', card.text, card.q, 'liked');
@@ -9366,24 +10110,34 @@
     });
   }
 
-  // ❤️ Add for a picture: saved among your own pictures (on the PC in the
-  // app's user folder, on the phone with your other pictures), tagged for TAT,
-  // PPDT or both exactly as an uploaded picture is.
+  // ❤️ Add for a picture: the full picture is fetched, drawn as a pencil
+  // sketch here, and that sketch is saved among your own pictures (on the PC in
+  // the app's user folder, on the phone with your other pictures), tagged for
+  // TAT, PPDT or both exactly as an uploaded picture is.
   function discAddPicture(card, picFor, el) {
     var btn = el && el.closest ? el.closest('.disc-card') : null;
     btn = btn ? btn.querySelector('[data-disc-add]') : null;
-    if (!window.api.discoverPictureSave) { toast('Saving pictures is not available in this version.'); return Promise.resolve({ ok: false }); }
+    if (!window.api.discoverPictureSave || !window.api.discoverPicture) { toast('Saving pictures is not available in this version.'); return Promise.resolve({ ok: false }); }
     if (!(S.config && S.config.onlineEnabled)) { toast('Turn on Online lookup in Settings to save this picture.'); return Promise.resolve({ ok: false, error: 'offline' }); }
-    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
-    return Promise.resolve(window.api.discoverPictureSave({ id: card.id, imageId: card.imageId, title: card.title })).then(function (res) {
+    if (btn) { btn.disabled = true; btn.textContent = 'Drawing…'; }
+    var rec = discPicRec(card);
+    return Promise.resolve(window.api.discoverPicture(rec)).then(function (pic) {
+      if (!pic || !pic.ok) return pic || { ok: false };
+      return discSketch(pic.dataUrl || pic.url, { max: 800 }).then(function (sk) {
+        rec.jpeg = sk.dataUrl;
+        return window.api.discoverPictureSave(rec);
+      }, function () { return { ok: false, error: 'sketch' }; });
+    }).then(function (res) {
       if (!res || !res.ok) {
         if (btn) { btn.disabled = false; btn.textContent = '❤️ Add'; }
-        toast(res && res.error === 'blocked' ? 'The museum asked for a pause — try again in a minute.' : 'Could not save the picture just now. Check the internet and try again.');
+        toast(res && res.error === 'blocked' ? 'The picture library asked for a pause — try again in a few minutes.'
+          : res && res.error === 'sketch' ? 'This picture could not be turned into a sketch here. Try another one.'
+            : 'Could not save the picture just now. Check the internet and try again.');
         return res || { ok: false };
       }
       var d = discState();
       d.last.pic = picFor;
-      d.added[card.id] = res.key || res.file || 1;
+      d.added[card.src === 'loc' ? 'loc-' + card.id : card.id] = res.key || res.file || 1;
       if (Array.isArray(res.images)) S.tatImages = res.images;
       else if (res.url && (S.tatImages || []).indexOf(res.url) < 0) S.tatImages = (S.tatImages || []).concat([res.url]);
       var tags = Object.assign({}, S.config.picFor || {});
@@ -9526,8 +10280,120 @@
     if (!m.en && !m.hi) return '<span class="muted">' + (S.config && S.config.onlineEnabled ? 'Meaning on its way…' : 'Meaning shows when online.') + '</span>';
     return (m.en ? esc(m.en) : '') + (m.hi ? (m.en ? '<br>' : '') + '<span class="disc-hi">' + esc(m.hi) + '</span>' : '');
   }
-  function discImgUrl(imageId) {
-    return 'https://www.artic.edu/iiif/2/' + encodeURIComponent(String(imageId || '')) + '/full/400,/0/default.jpg';
+  // The phone's last resort for a card picture: the WebView loads the web
+  // address itself (its CSP allows these hosts). Never used on the PC.
+  function discImgUrl(card) {
+    if (card.src === 'loc') return /^https:\/\/(tile|cdn)\.loc\.gov\//.test(card.thumb || '') ? card.thumb : '';
+    return 'https://www.artic.edu/iiif/2/' + encodeURIComponent(String(card.imageId || '')) + '/full/400,/0/default.jpg';
+  }
+
+  /* ---- the pencil-sketch look of a TAT/PPDT plate ---- */
+  // Drawn on a canvas here, so the PC and the phone make the same picture. The
+  // classic pencil-drawing trick: grey (slightly softened) → inverted →
+  // blurred → colour-dodged over the grey, which leaves the edges as strokes
+  // on white paper. Then a third of the grey shading comes back (faces and dark clothes stay
+  // readable, the "hazy" look), a fixed graphite grain is laid on the strokes,
+  // and black is lifted to soft pencil grey. Tuned on museum prints and
+  // documentary photographs (samples in docs/PROJECT_LOG.md).
+  var DISC_SKETCH = { smooth: 1, radius: 0.009, gamma: 1.9, tone: 0.32, black: 50, grain: 0.12 };
+  function discBoxBlur(a, w, h, r) {
+    var tmp = new Float32Array(a.length);
+    var k = 1 / (2 * r + 1);
+    var x, y, s, row;
+    for (y = 0; y < h; y++) {
+      row = y * w;
+      s = a[row] * (r + 1);
+      for (x = 1; x <= r; x++) s += a[row + Math.min(x, w - 1)];
+      for (x = 0; x < w; x++) {
+        tmp[row + x] = s * k;
+        s += a[row + Math.min(x + r + 1, w - 1)] - a[row + Math.max(x - r, 0)];
+      }
+    }
+    for (x = 0; x < w; x++) {
+      s = tmp[x] * (r + 1);
+      for (y = 1; y <= r; y++) s += tmp[Math.min(y, h - 1) * w + x];
+      for (y = 0; y < h; y++) {
+        a[y * w + x] = s * k;
+        s += tmp[Math.min(y + r + 1, h - 1) * w + x] - tmp[Math.max(y - r, 0) * w + x];
+      }
+    }
+  }
+  // px: RGBA pixels of a w×h picture, changed in place.
+  function discSketchPixels(px, w, h) {
+    var o = DISC_SKETCH;
+    var n = w * h;
+    var g = new Float32Array(n);
+    var hist = new Uint32Array(256);
+    var i;
+    for (i = 0; i < n; i++) {
+      g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
+      hist[g[i] | 0]++;
+    }
+    // Old paper is yellow-grey: stretch the 1st..99th percentile to full range.
+    var lo = 0;
+    var hi = 255;
+    var acc = 0;
+    for (i = 0; i < 256; i++) { acc += hist[i]; if (acc >= n * 0.01) { lo = i; break; } }
+    acc = 0;
+    for (i = 255; i >= 0; i--) { acc += hist[i]; if (acc >= n * 0.01) { hi = i; break; } }
+    var span = Math.max(24, hi - lo);
+    for (i = 0; i < n; i++) g[i] = Math.max(0, Math.min(255, (g[i] - lo) * 255 / span));
+    // A slight softening first, so film grain and JPEG speckle do not turn
+    // into blotches (and the plate gets its hazy look).
+    if (o.smooth) discBoxBlur(g, w, h, o.smooth);
+    var inv = new Float32Array(n);
+    for (i = 0; i < n; i++) inv[i] = 255 - g[i];
+    // Three box blurs come close to a Gaussian.
+    var r = Math.max(2, Math.round(Math.max(w, h) * o.radius));
+    discBoxBlur(inv, w, h, r);
+    discBoxBlur(inv, w, h, r);
+    discBoxBlur(inv, w, h, r);
+    for (i = 0; i < n; i++) {
+      var b = inv[i];
+      var dodge = b >= 254.5 ? 255 : Math.min(255, g[i] * 255 / (255 - b));
+      var v = 255 * Math.pow(dodge / 255, o.gamma) * (255 - o.tone * (255 - g[i])) / 255;
+      var grain = (Math.imul(i, 2654435761) >>> 0) / 4294967296 - 0.5;
+      v -= o.grain * (255 - v) * grain * 2;
+      v = o.black + Math.max(0, Math.min(255, v)) * (255 - o.black) / 255;
+      px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = v;
+      px[i * 4 + 3] = 255;
+    }
+  }
+  // Any drawable (picture or canvas) → a new canvas with the sketch, at most
+  // max pixels on its long side.
+  function discSketchDraw(source, w, h, max) {
+    var k = Math.min(1, (max || 800) / Math.max(w, h));
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * k));
+    c.height = Math.max(1, Math.round(h * k));
+    var g = c.getContext('2d');
+    g.fillStyle = '#ffffff'; // a transparent picture sits on white paper
+    g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(source, 0, 0, c.width, c.height);
+    var data = g.getImageData(0, 0, c.width, c.height);
+    discSketchPixels(data.data, c.width, c.height);
+    g.putImageData(data, 0, 0);
+    return c;
+  }
+  // A picture address (data:, blob:, file: or, on the phone, https:) → the
+  // sketch as a JPEG data URL. Rejects if the picture cannot be read (a web
+  // picture without CORS on the phone).
+  function discSketch(src, opts) {
+    return new Promise(function (resolve, reject) {
+      if (!src) return reject(new Error('no-picture'));
+      var img = new Image();
+      if (/^https?:/i.test(String(src))) img.crossOrigin = 'anonymous';
+      img.onload = function () {
+        try {
+          var c = discSketchDraw(img, img.naturalWidth, img.naturalHeight, opts && opts.max);
+          var url = c.toDataURL('image/jpeg', 0.86);
+          if (!/^data:image\/jpeg;base64,./.test(url)) return reject(new Error('encode'));
+          resolve({ dataUrl: url, width: c.width, height: c.height });
+        } catch (err) { reject(err); }
+      };
+      img.onerror = function () { reject(new Error('load')); };
+      img.src = src;
+    });
   }
   function discCardHtml(card) {
     var fp = esc(card.fp);
@@ -9542,15 +10408,16 @@
       return '<div class="card disc-card" data-fp="' + fp + '"><p class="disc-sit">' + esc(card.text) + '</p>' +
         '<div class="small muted disc-from"><span class="chip">' + esc(SRT_CATS[card.cat] || card.cat) + '</span></div>' + btns + '</div>';
     }
-    var th = DISC.thumbs[card.id];
-    var box = DISC.thumbFail[card.id]
+    var th = DISC.thumbs[card.fp];
+    var box = DISC.thumbFail[card.fp]
       ? '<div class="disc-img off"></div>'
-      : '<div class="disc-img' + (th ? '' : ' wait') + '"><img data-thumb="' + esc(card.id) + '"' + (th ? ' src="' + esc(th) + '"' : '') +
-        ' alt="' + esc(card.title) + '" decoding="async" /></div>';
+      : '<div class="disc-img' + (th ? '' : ' wait') + '"><img data-thumb="' + fp + '"' + (th ? ' src="' + esc(th.url) + '"' : '') +
+        (th && th.grey ? ' class="disc-grey"' : '') + ' alt="' + esc(card.title) + '" decoding="async" /></div>';
     return '<div class="card disc-card disc-piccard" data-fp="' + fp + '">' + box +
       '<div class="disc-title">' + esc(card.title) + '</div>' +
       (card.artist ? '<div class="small muted">' + esc(card.artist) + '</div>' : '') +
-      '<div class="small muted disc-from">Art Institute of Chicago · public domain</div>' + btns + '</div>';
+      '<div class="small muted disc-from">' + (card.src === 'loc' ? 'Library of Congress · no known restrictions' : 'Art Institute of Chicago · public domain') +
+      ' · shown as a pencil sketch</div>' + btns + '</div>';
   }
   function discEngineHtml(kind) {
     var d = discState();
@@ -9579,7 +10446,10 @@
       (kind === 'srt' ? '<p class="small muted">Situations are written on this ' + (onPhone() ? 'phone' : 'computer') + ' from ' + SRT_SETUPS.length +
         ' openings and ' + SRT_EVENTS.length + ' events made for this app; nothing is copied from coaching books or sites. Headlines only decide which kinds are topical.</p>' : '') +
       (kind === 'wat' ? '<p class="small muted">Words come from Datamuse (free, no account), each with its English and Hindi meaning.</p>' : '') +
-      (kind === 'pic' ? '<p class="small muted">Pictures are public-domain works from the Art Institute of Chicago (CC0).</p>' : '') +
+      (kind === 'pic' ? '<p class="small muted">Pictures are black-and-white drawings, prints and photographs of people, from the Art Institute of Chicago ' +
+        '(public domain, CC0) and the Library of Congress (only items marked “no known restrictions”). Paintings, colour pictures, objects and empty landscapes are left out, ' +
+        'and every picture is shown and saved as a pencil sketch, like a TAT plate.' +
+        (discSrcPaused('loc') ? ' The Library of Congress asked for a pause; it is tried again later.' : '') + '</p>' : '') +
       '</details>';
   }
 
@@ -9604,6 +10474,7 @@
       '<b>👎 Not for me</b> hides it and steers the finder away. It learns which searches bring new things and changes the ones that keep bringing the same.</p>' +
       (online ? '' : '<div class="note">Online lookup is off, so this shows what was found before' +
         (kind === 'srt' ? '; new situations are still written here.' : '.') + ' Turn it on in Settings to find new words and pictures.</div>') +
+      discWebHtml() +
       '<div class="tabs disc-tabs" id="discTabs">' + DISC_KINDS.map(function (k) {
         return '<button class="navlink' + (k === kind ? ' active' : '') + '" data-disctab="' + k + '">' + esc(DISC_TABS[k]) +
           ' <span class="chip">' + d.cards[k].length + '</span></button>';
@@ -9637,6 +10508,7 @@
     });
     var find = document.getElementById('discFind');
     if (find) find.addEventListener('click', function () { discRun(kind); });
+    wireDiscWeb();
     discPaintDest();
     var box = document.getElementById('discCards');
     if (box) box.addEventListener('click', function (e) {
@@ -9659,6 +10531,72 @@
     if (kind === 'wat') discMeaningTick();
   }
 
+  /* ---- Practice from the web ---- */
+  // Ready-made searches and the owner's chosen links. They only open the
+  // person's browser (window.api.openExternal, which takes http(s) only):
+  // nothing from those sites is copied, downloaded or shown in the app.
+  var DISC_WEB = [
+    { label: 'TAT pictures', q: 'SSB TAT pictures' },
+    { label: 'PPDT pictures', q: 'SSB PPDT pictures hazy' }
+  ];
+  var DISC_LINK_KINDS = ['TAT', 'PPDT', 'WAT', 'SRT', 'Lecturette', 'GD', 'Other'];
+  function discWebUrl(s) {
+    return 'https://www.google.com/search?q=' + encodeURIComponent(s.q) + '&tbm=isch';
+  }
+  // The site's name from a plain http(s) address: no user name or password
+  // part, no spaces, a dotted host. '' when it is anything else.
+  function discLinkHost(url) {
+    var u = String(url || '');
+    var m = /^https?:\/\/([a-z0-9.-]+)(:\d{1,5})?([/?#]|$)/i.exec(u);
+    if (!m || /\s/.test(u) || u.length > 500 || m[1].indexOf('.') < 0 || /^\.|\.$|\.\./.test(m[1])) return '';
+    return m[1].toLowerCase().replace(/^www\./, '');
+  }
+  // One owner link, cleaned; null when it must not be shown.
+  function discCleanLink(l) {
+    if (!l || typeof l !== 'object') return null;
+    var url = String(l.url || '').trim();
+    var title = String(l.title || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    var host = discLinkHost(url);
+    if (!host || !title) return null;
+    return { title: title, url: url, kind: DISC_LINK_KINDS.indexOf(String(l.kind)) >= 0 ? String(l.kind) : 'Other', host: host };
+  }
+  function discCleanLinks(list) {
+    return (Array.isArray(list) ? list : []).slice(0, 40).map(discCleanLink).filter(Boolean);
+  }
+  // The master shows its own list; every other copy the published one.
+  function discLinks() {
+    return discCleanLinks(S.isMaster ? S.config.masterLinks : S.config.sharedContent && S.config.sharedContent.links);
+  }
+  function discWebHtml() {
+    var links = discLinks();
+    var groups = {};
+    links.forEach(function (l, i) { (groups[l.kind] = groups[l.kind] || []).push({ l: l, i: i }); });
+    return '<div class="card disc-web" id="discWeb"><div class="disc-web-head"><b>Practice from the web</b>' +
+      DISC_WEB.map(function (s, i) {
+        return '<button class="btn sm" data-web-search="' + i + '">🔎 ' + esc(s.label) + '</button>';
+      }).join('') + '</div>' +
+      DISC_LINK_KINDS.filter(function (k) { return groups[k]; }).map(function (k) {
+        return '<div class="disc-web-group"><span class="chip">' + esc(k) + '</span><ul class="disc-web-list">' + groups[k].map(function (x) {
+          return '<li><button class="disc-link" data-web-link="' + x.i + '">' + esc(x.l.title) + '</button> <span class="small muted">' + esc(x.l.host) + '</span></li>';
+        }).join('') + '</ul></div>';
+      }).join('') +
+      '<p class="small muted disc-web-note">These open in your browser. The pictures and text belong to those sites.</p></div>';
+  }
+  function wireDiscWeb() {
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-web-search]'), function (b) {
+      b.addEventListener('click', function () {
+        var s = DISC_WEB[parseInt(b.getAttribute('data-web-search'), 10)];
+        if (s) window.api.openExternal(discWebUrl(s));
+      });
+    });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-web-link]'), function (b) {
+      b.addEventListener('click', function () {
+        var l = discLinks()[parseInt(b.getAttribute('data-web-link'), 10)];
+        if (l && discLinkHost(l.url)) window.api.openExternal(l.url);
+      });
+    });
+  }
+
   function discThumbOff(img) {
     var box = img && img.parentNode;
     if (!box) return;
@@ -9667,33 +10605,40 @@
     box.removeChild(img);
   }
   // Card pictures come through window.api.discoverThumb (the main process on
-  // the PC, the native layer on the phone), one at a time to keep the museum's
-  // pace, and are remembered for this launch. The PC keeps the files, so the
-  // last cards still show their pictures offline.
+  // the PC, the native layer on the phone), one at a time to keep the
+  // sources' pace, are drawn as pencil sketches and remembered for this
+  // launch. The PC keeps the files, so the last cards still show offline. A
+  // picture that cannot be read into a canvas (the phone's last resort, a web
+  // address without CORS) is shown grey by CSS instead.
   function discLoadThumbs() {
     if (DISC.thumbBusy || S.view !== 'discover' || DISC.tab !== 'pic') return;
     var img = Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img[data-thumb]'), function (i) { return !i.getAttribute('src'); })[0];
     if (!img) return;
-    var id = img.getAttribute('data-thumb');
-    var card = discState().cards.pic.filter(function (c) { return String(c.id) === id; })[0];
-    var done = function (url) {
+    var fp = img.getAttribute('data-thumb');
+    var card = discState().cards.pic.filter(function (c) { return c.fp === fp; })[0];
+    var done = function (url, grey) {
       DISC.thumbBusy = false;
-      if (url) DISC.thumbs[id] = url;
-      else DISC.thumbFail[id] = 1;
+      if (url) DISC.thumbs[fp] = { url: url, grey: !!grey };
+      else DISC.thumbFail[fp] = 1;
       // The page may have been redrawn meanwhile: use whatever shows this card now.
-      var live = appEl.querySelector('.disc-img img[data-thumb="' + id + '"]');
+      var live = Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img[data-thumb]'), function (i) { return i.getAttribute('data-thumb') === fp; })[0];
       if (live && url) {
+        if (grey) live.classList.add('disc-grey');
         live.setAttribute('src', url);
         if (live.parentNode) live.parentNode.classList.remove('wait');
       } else if (live) discThumbOff(live);
       setTimeout(discLoadThumbs, 0);
     };
-    if (!card || !window.api.discoverThumb) return done(card && onPhone() ? discImgUrl(card.imageId) : '');
+    var draw = function (raw) {
+      if (!raw) return done('');
+      discSketch(raw, { max: 480 }).then(function (sk) { done(sk.dataUrl); }, function () { done(raw, true); });
+    };
+    if (!card || !window.api.discoverThumb) return draw(card && onPhone() ? discImgUrl(card) : '');
     DISC.thumbBusy = true;
-    Promise.resolve(window.api.discoverThumb({ id: card.id, imageId: card.imageId })).then(function (res) {
-      // On the phone the WebView may load the museum's picture itself (its CSP allows it).
-      done(res && res.ok ? fileUrl(res.file || res.url) : onPhone() ? discImgUrl(card.imageId) : '');
-    }, function () { done(onPhone() ? discImgUrl(card.imageId) : ''); });
+    Promise.resolve(window.api.discoverThumb(discPicRec(card))).then(function (res) {
+      // On the phone the WebView may load the picture itself (its CSP allows it).
+      draw(res && res.ok ? res.dataUrl || fileUrl(res.file || res.url) : onPhone() ? discImgUrl(card) : '');
+    }, function () { draw(onPhone() ? discImgUrl(card) : ''); });
   }
 
   // Meanings arrive in the background (the meaning engine); fill them in as
@@ -10660,9 +11605,9 @@
       });
       discMarkSeen('srt', fire.map(function (c) { return c.fp; }));
       var run3 = discRecordRun('srt', 'fire', fire.slice(0, 12), { inApp: {} });
-      var pics = [11, 12, 13, 14].map(function (n) { return { fp: 'p:' + n, id: n, q: 'villagers' }; });
+      var pics = [11, 12, 13, 14].map(function (n) { return { fp: 'p:' + n, id: n, q: 'aic:village people drawing' }; });
       discMarkSeen('pic', pics.map(function (c) { return c.fp; }));
-      var run4 = discRecordRun('pic', 'villagers', pics, { inApp: {}, totalPages: 5 });
+      var run4 = discRecordRun('pic', 'aic:village people drawing', pics, { inApp: {}, totalPages: 5 });
       var out = {
         results: run.results, repeats: run.repeats, rate: run.rate, mutated: run.mutated,
         recorded: !!made, madeFrom: made ? made.from : '', how: made ? made.how : '',
@@ -10671,7 +11616,8 @@
         note: to ? discMutNote('wat', to) : '',
         srt: run3.mutated, pic: run4.mutated,
         srtBank: { setups: SRT_SETUPS.length, events: SRT_EVENTS.length, sample: srtText(0, 0) },
-        seeds: { wat: DISC_SEEDS.wat.length, pic: DISC_SEEDS.pic.length, srt: Object.keys(SRT_CATS).length }
+        seeds: { wat: DISC_SEEDS.wat.length, pic: DISC_SEEDS.pic.length, picQueries: discSeeds('pic').length, srt: Object.keys(SRT_CATS).length },
+        picLabel: discQLabel('pic', 'loc:drawing of workers@2')
       };
       S.config.discover = JSON.parse(keep);
       DISC.seenMap = null;
@@ -10806,11 +11752,176 @@
             })();
           });
         }).then(function () {
-          out.pic.imagesLoaded = Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img'), function (i) { return i.complete && i.naturalWidth > 0; }).length;
+          var imgs = Array.prototype.slice.call(appEl.querySelectorAll('.disc-img img'));
+          out.pic.imagesLoaded = imgs.filter(function (i) { return i.complete && i.naturalWidth > 0; }).length;
           out.pic.failed = appEl.querySelectorAll('.disc-img.off').length;
-          out.pic.from = (appEl.querySelector('.disc-img img[src]') || { getAttribute: function () { return ''; } }).getAttribute('src').split('/').slice(-2).join('/');
+          out.pic.sketched = imgs.filter(function (i) { return /^data:image\/jpeg/.test(i.getAttribute('src') || ''); }).length;
+          out.pic.cssGrey = imgs.filter(function (i) { return i.classList.contains('disc-grey'); }).length;
+          out.pic.sources = discState().cards.pic.reduce(function (a, c) { a[c.src || '?'] = (a[c.src || '?'] || 0) + 1; return a; }, {});
+          out.pic.allPass = discState().cards.pic.every(function (c) { return discPicOk(c).ok; });
+          out.pic.titles = discState().cards.pic.slice(0, 8).map(function (c) { return c.title; });
+          out.pic.paused = Object.keys(DISC.pause).filter(discSrcPaused);
+          out.pic.engine = Object.keys(discState().queries.pic).map(function (k) { var r = discState().queries.pic[k]; return k + ' runs ' + r.runs + ' new ' + r.fresh + '/' + r.results; });
         });
       }).then(function () { return out; });
+    },
+    // The plate check on made-up records (no network): a colour painting, a
+    // vase, a drawing of a landscape, a nude study, a low-colour drawing with
+    // people, a Library of Congress photograph of farmers and one in colour;
+    // and the cards and searches kept from 1.0.28 are dropped on load.
+    discoverFilter: function () {
+      var mk = function (title, kind, cls, medium, sat, subj) { return { title: title, meta: { k: kind, c: cls, m: medium, s: sat, t: subj } }; };
+      var cases = {
+        painting: mk('Venetian Glass Workers', 'Painting', 'painting', 'Oil on canvas', 14, 'everyday life (genre); women; work; people'),
+        colourPrint: mk('The Tapestry Worker', 'Print; mezzotint', 'mezzotint', 'Color mezzotint from four plates, on cream laid paper', 42, ''),
+        saturated: mk('Peasants at the Fair', 'Print; etching', 'etching', 'Etching on paper', 55, 'people'),
+        vase: mk('Vase with Two Handles', 'Print; drawing', 'drawings (visual works)', 'Graphite on paper', 8, 'vessels; ceramics'),
+        landscape: mk('View of the River Near the Mill', 'Print; etching', 'etching', 'Etching on ivory laid paper', 10, 'landscapes; trees'),
+        emptyStreet: mk('Street at Saverne', 'Print; etching', 'etching', 'Etching on cream laid paper', 12, ''),
+        fair: mk('The Village Fair', 'Print; woodcut', 'woodcut', 'Woodcut on ivory laid paper', 9, ''),
+        nude: mk('Seated Male Nude', 'Drawing and Watercolor; charcoal', 'charcoal', 'Charcoal with stumping on cream laid paper', 10, ''),
+        old: { title: 'Market Day', id: 5, imageId: 'x' },
+        drawing: mk('Peasant Family Going to Market', 'Print; engraving', 'engraving', 'Engraving in black on ivory laid paper', 12, ''),
+        noColourData: mk('Children Sitting on a Fence', 'Drawing and Watercolor; graphite', 'graphite', 'Various graphites, heightened with opaque white watercolor', null, 'people; children; farm life'),
+        locPhoto: mk('Farmer plowing his field, Georgia', 'photo, print, drawing', '', '1 negative : nitrate ; 35mm', null, 'farmers; agriculture; plowing'),
+        locColour: mk('Farmers at a market, Vermont', 'photo, print, drawing', '', '1 transparency : color', null, 'farmers; markets')
+      };
+      var verdict = {};
+      Object.keys(cases).forEach(function (k) { verdict[k] = discPicOk(cases[k]); });
+      // A config as 1.0.28 left it: an unchecked card, a colour painting card,
+      // one passing card and source-less searches.
+      var keep = JSON.stringify(S.config.discover || {});
+      var good = Object.assign({ k: 'pic', fp: 'p:91', id: 91, src: 'aic', imageId: '00000000-0000-0000-0000-000000000000', q: 'aic:farm family print' }, cases.drawing);
+      S.config.discover = {
+        v: 1,
+        cards: { pic: [{ k: 'pic', fp: 'p:5', id: 5, imageId: 'x', title: 'Market Day', q: 'villagers' }, Object.assign({ k: 'pic', fp: 'p:6', id: 6, q: 'villagers' }, cases.painting), good] },
+        queries: { pic: { villagers: { runs: 2, y: 0.8 }, 'villagers@2': { runs: 1, y: 0.1 }, 'aic:farm family print': { runs: 1, y: 0.7 } } },
+        next: { pic: 'soldiers@3' }
+      };
+      DISC.seenMap = null;
+      var d = discState();
+      var out = {
+        verdict: verdict,
+        cardsLeft: d.cards.pic.map(function (c) { return c.fp; }),
+        queriesLeft: Object.keys(d.queries.pic),
+        nextLeft: d.next.pic || '',
+        plain: discPicPlain('drawing of workers') + '|' + discPicPlain('mother and child drawing'),
+        parts: discPicParts('loc:family scene etching@3')
+      };
+      S.config.discover = JSON.parse(keep);
+      DISC.seenMap = null;
+      return out;
+    },
+    // The sketch converter on a colourful test canvas: it must give a grey
+    // JPEG of the same size (both from the canvas and through a data: picture).
+    discoverSketch: function () {
+      var c = document.createElement('canvas');
+      c.width = 320;
+      c.height = 200;
+      var g = c.getContext('2d');
+      var grad = g.createLinearGradient(0, 0, 320, 0);
+      grad.addColorStop(0, '#d23c1e');
+      grad.addColorStop(0.5, '#1e8cd2');
+      grad.addColorStop(1, '#f0c814');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 320, 200);
+      g.fillStyle = '#2a7a2a';
+      g.beginPath();
+      g.arc(110, 100, 46, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#5a1e78';
+      g.fillRect(190, 50, 80, 110);
+      var colourful = 0;
+      var src = g.getImageData(0, 0, 320, 200).data;
+      for (var i = 0; i < src.length; i += 4) if (Math.max(src[i], src[i + 1], src[i + 2]) - Math.min(src[i], src[i + 1], src[i + 2]) > 40) colourful++;
+      var check = function (url) {
+        return loadImage(url).then(function (img) {
+          var k = document.createElement('canvas');
+          k.width = img.naturalWidth;
+          k.height = img.naturalHeight;
+          var kg = k.getContext('2d');
+          kg.drawImage(img, 0, 0);
+          var px = kg.getImageData(0, 0, k.width, k.height).data;
+          var maxDiff = 0;
+          var dark = 0;
+          var light = 0;
+          for (var j = 0; j < px.length; j += 4) {
+            maxDiff = Math.max(maxDiff, Math.max(px[j], px[j + 1], px[j + 2]) - Math.min(px[j], px[j + 1], px[j + 2]));
+            if (px[j] < 150) dark++;
+            if (px[j] > 200) light++;
+          }
+          return { mime: url.slice(5, url.indexOf(';')), width: k.width, height: k.height, maxDiff: maxDiff, darkShare: dark / (px.length / 4), lightShare: light / (px.length / 4) };
+        });
+      };
+      var direct = discSketchDraw(c, 320, 200, 800).toDataURL('image/jpeg', 0.86);
+      return check(direct).then(function (a) {
+        return discSketch(c.toDataURL('image/png'), { max: 800 }).then(function (sk) {
+          return check(sk.dataUrl).then(function (b) {
+            return { source: { width: 320, height: 200, colourfulShare: colourful / (320 * 200) }, direct: a, viaPicture: b, jpeg: sk.dataUrl };
+          });
+        });
+      });
+    },
+    // Practice from the web: two ready-made picture searches, and the owner's
+    // links from the content pack, checked again (a javascript: one never shows).
+    discoverWeb: function () {
+      var keep = { pack: S.config.sharedContent, master: S.isMaster, ml: S.config.masterLinks };
+      S.isMaster = false;
+      S.config.sharedContent = Object.assign({}, keep.pack || {}, {
+        links: [
+          { title: 'Smoke TAT set', url: 'https://example.org/tat-set', kind: 'TAT' },
+          { title: 'Smoke bad link', url: 'javascript:alert(1)', kind: 'TAT' },
+          { title: 'Smoke tricky link', url: 'https://example.org@evil.test/x', kind: 'PPDT' }
+        ]
+      });
+      DISC.tab = 'wat';
+      S.view = 'discover';
+      render();
+      var sec = document.getElementById('discWeb');
+      var out = {
+        section: !!sec,
+        searches: Array.prototype.map.call(document.querySelectorAll('[data-web-search]'), function (b) { return b.textContent; }),
+        links: Array.prototype.map.call(document.querySelectorAll('[data-web-link]'), function (b) { return b.textContent; }),
+        hosts: Array.prototype.map.call(document.querySelectorAll('.disc-web-list .muted'), function (s) { return s.textContent; }),
+        note: !!sec && /These open in your browser\. The pictures and text belong to those sites\./.test(sec.textContent),
+        urls: DISC_WEB.map(discWebUrl)
+      };
+      var first = document.querySelector('[data-web-search="0"]');
+      if (first) first.click();
+      var link = document.querySelector('[data-web-link]');
+      if (link) link.click();
+      // The owner's own list goes into the pack cleaned.
+      S.config.masterLinks = [
+        { title: 'Good', url: 'https://example.org/a', kind: 'GD' },
+        { title: 'Ftp', url: 'ftp://example.org/b', kind: 'GD' },
+        { title: 'Script', url: 'javascript:void(0)', kind: 'Other' },
+        { title: '', url: 'https://example.org/untitled', kind: 'WAT' }
+      ];
+      out.packLinks = masterPack().links;
+      S.config.sharedContent = keep.pack;
+      S.isMaster = keep.master;
+      S.config.masterLinks = keep.ml;
+      S.view = 'home';
+      render();
+      return out;
+    },
+    // For the owner to look at: the first n picture cards drawn full size as
+    // they would be saved (online only; the main process writes the files).
+    discoverSamples: function (n) {
+      var cards = discState().cards.pic.slice(0, n || 6);
+      var out = [];
+      var chain = Promise.resolve();
+      cards.forEach(function (c) {
+        chain = chain.then(function () {
+          return Promise.resolve(window.api.discoverPicture(discPicRec(c))).then(function (pic) {
+            if (!pic || !pic.ok) { out.push({ title: c.title, src: c.src, error: (pic && pic.error) || 'none' }); return null; }
+            return discSketch(pic.dataUrl || pic.url, { max: 800 }).then(function (sk) {
+              out.push({ title: c.title, src: c.src, id: String(c.id), q: c.q, why: discPicOk(c).why, width: sk.width, height: sk.height, jpeg: sk.dataUrl });
+            });
+          });
+        });
+      });
+      return chain.then(function () { return out; });
     },
     // ❤️ Add on a found picture (online only): it must join your own pictures,
     // tagged for PPDT, so the PPDT pool can use it.
@@ -10870,6 +11981,208 @@
       S.view = 'home';
       render();
       return { version: WHATS_NEW.version, items: WHATS_NEW.items.length, on: on, mixed: mixed, off: off };
+    },
+    // The WAT of the hour on Home: pinned above the rolling list, the same
+    // line the notification sends, its word in the neon green token (unlike the
+    // yellow notices and the green What's-new tag) in both palettes. A headline
+    // fetched only for notifications (`nf`) stays off the board.
+    notifyHome: function () {
+      var keep = { nb: S.config.newsBoard, shared: S.config.sharedContent, master: S.config.masterBulletin, v: S.config.whatsNewVersion, since: S.config.whatsNewSince, view: S.view };
+      var notice = [{ text: 'Smoke notice for the colour check', at: '2026-12-01T00:00:00Z' }];
+      S.config.sharedContent = Object.assign({}, keep.shared || {}, { bulletin: notice });
+      S.config.masterBulletin = notice;
+      S.config.whatsNewVersion = WHATS_NEW.version;
+      S.config.whatsNewSince = Date.now();
+      S.config.newsBoard = { at: Date.now(), items: [
+        { section: 'defence', label: 'Defence', title: 'Army chief praises courage of soldiers at Siachen post', source: 'Test', link: 'https://example.com/a' },
+        { section: 'sports', label: 'Sports', title: 'Notification-only headline that must stay off the board', source: 'Test', link: 'https://example.com/b', nf: 1 }
+      ] };
+      S.view = 'home';
+      render();
+      var row = document.querySelector('#nbPinned .nb-wat');
+      var wordEl = row ? row.querySelector('.nb-wat-word') : null;
+      var colours = {};
+      var root = document.documentElement;
+      var theme = root.getAttribute('data-theme');
+      ['mist', 'alpine'].forEach(function (t) {
+        root.setAttribute('data-theme', t);
+        var c = function (sel) { var el = document.querySelector(sel); return el ? getComputedStyle(el).color : ''; };
+        colours[t] = { word: c('#nbPinned .nb-wat-word'), notice: c('#bulletin .nb-notice .nb-text'), newTag: c('#bulletin .nb-new .nb-tag'), text: c('#bulletin .nb-news .nb-text'), bg: getComputedStyle(document.body).backgroundColor };
+      });
+      if (theme) root.setAttribute('data-theme', theme); else root.removeAttribute('data-theme');
+      var w = watOfHour(Date.now());
+      var texts = Array.prototype.map.call(document.querySelectorAll('#bulletin li .nb-text'), function (el) { return el.textContent; });
+      var out = {
+        row: !!row,
+        pinnedOutsideRoll: !!row && !row.closest('.nb-roll'),
+        line: row ? row.querySelector('.nb-text').textContent : '',
+        word: wordEl ? wordEl.textContent : '',
+        expected: w ? w.line : '',
+        expectedWord: w ? w.word : '',
+        colours: colours,
+        nfHidden: texts.indexOf('Notification-only headline that must stay off the board') < 0 && texts.indexOf('Army chief praises courage of soldiers at Siachen post') >= 0,
+        lines: Object.keys(watLines()).length,
+        pool: notifyWatPool().length
+      };
+      S.config.newsBoard = keep.nb;
+      S.config.sharedContent = keep.shared;
+      S.config.masterBulletin = keep.master;
+      S.config.whatsNewVersion = keep.v;
+      S.config.whatsNewSince = keep.since;
+      S.view = keep.view || 'home';
+      render();
+      return out;
+    },
+    // Settings -> Notifications with a stand-in bridge (the PC has no
+    // notifications): every change is saved and rebuilds the schedule at once;
+    // active hours, the once-a-day time and the news-section filter are honoured;
+    // "Send a test notification" sends one WAT and one News.
+    notifyFlow: function () {
+      var calls = { schedule: [], now: [], permission: 0 };
+      var keep = { notify: S.config.notify, nb: S.config.newsBoard, online: S.config.onlineEnabled, view: S.view };
+      window.__notifyStub = {
+        notifyStatus: function () { return Promise.resolve({ supported: true, granted: true }); },
+        notifyPermission: function () { calls.permission++; return Promise.resolve({ supported: true, granted: true }); },
+        notifySchedule: function (plan) { calls.schedule.push(plan); return Promise.resolve({ ok: true, count: plan.length }); },
+        notifyNow: function (list) { calls.now.push(list); return Promise.resolve({ ok: true, count: list.length }); }
+      };
+      // No real fetch from here: a ticked section would otherwise refresh the board.
+      S.config.onlineEnabled = false;
+      S.config.notify = { asked: true };
+      S.config.newsBoard = { at: Date.now(), items: [
+        { section: 'defence', label: 'Defence', title: 'Army chief praises courage of soldiers at Siachen post', link: 'https://example.com/d' },
+        { section: 'sports', label: 'Sports', title: 'Young archer wins gold prize at Asian championship - The Hindu', link: 'https://example.com/s' }
+      ] };
+      var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+      var lastPlan = function () { return calls.schedule.length ? calls.schedule[calls.schedule.length - 1] : null; };
+      var hm = function (t) { var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
+      var fire = function (id, value) {
+        var el = document.getElementById(id);
+        el.value = value;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      var out = {};
+      S.view = 'settings';
+      render();
+      var card = document.getElementById('ntCard');
+      out.card = !!card;
+      out.sectionBoxes = card ? card.querySelectorAll('[data-ntsec]').length : 0;
+      out.toggles = card ? card.querySelectorAll('[data-nttoggle]').length : 0;
+      if (card) card.scrollIntoView();
+      return wait(50).then(function () {
+        fire('ntFreq', '2h');
+        return wait(450);
+      }).then(function () {
+        var p = lastPlan() || [];
+        out.twoHourly = { saved: (S.config.notify || {}).freq, rebuilt: calls.schedule.length, times: p.filter(function (n) { return n.kind === 'wat'; }).map(function (n) { return hm(n.at); }) };
+        fire('ntFreq', 'hourly');
+        fire('ntFrom', '09:00');
+        fire('ntTo', '12:00');
+        return wait(450);
+      }).then(function () {
+        var p = lastPlan() || [];
+        out.active = { from: S.config.notify.from, to: S.config.notify.to, times: p.map(function (n) { return hm(n.at); }) };
+        fire('ntFreq', 'daily');
+        fire('ntDaily', '10:30');
+        return wait(450);
+      }).then(function () {
+        var p = lastPlan() || [];
+        out.daily = { dailyAt: S.config.notify.dailyAt, shown: !document.getElementById('ntDailyRow').hidden, times: p.filter(function (n) { return n.kind === 'wat'; }).map(function (n) { return hm(n.at); }) };
+        fire('ntDaily', '23:30');
+        return wait(450);
+      }).then(function () {
+        out.dailyOutside = { scheduled: (lastPlan() || []).length, warn: document.getElementById('ntWarn').textContent };
+        fire('ntDaily', '10:30');
+        fire('ntFreq', 'hourly');
+        fire('ntFrom', '07:00');
+        fire('ntTo', '22:00');
+        // Only Sports ticked.
+        Array.prototype.forEach.call(document.querySelectorAll('[data-ntsec]'), function (c) {
+          var want = c.getAttribute('data-ntsec') === 'sports';
+          if (c.checked !== want) { c.checked = want; c.dispatchEvent(new Event('change', { bubbles: true })); }
+        });
+        return wait(450);
+      }).then(function () {
+        var p = lastPlan() || [];
+        var news = p.filter(function (n) { return n.kind === 'news'; });
+        var wat = p.filter(function (n) { return n.kind === 'wat'; });
+        out.sections = {
+          saved: (S.config.notify.sections || []).join(','),
+          news: news.length,
+          wat: wat.length,
+          newsBodies: news.slice(0, 3).map(function (n) { return n.body; }),
+          allSports: news.length > 0 && news.every(function (n) { return /PRIZE|ARCHER|GOLD|YOUNG|WINS/.test(n.body) && !/COURAGE|SOLDIER/.test(n.body); }),
+          thirtySecondsAfter: news.length > 0 && news.every(function (n) { return wat.some(function (w) { return n.at - w.at === 30000; }); }),
+          watBodies: wat.slice(0, 3).map(function (n) { return n.body; }),
+          // Back on "every hour": the once-a-day time is out of sight.
+          dailyRowDisplay: getComputedStyle(document.getElementById('ntDailyRow')).display
+        };
+        var toggle = document.querySelector('[data-nttoggle="news"]');
+        toggle.click();
+        return wait(450);
+      }).then(function () {
+        out.newsOff = { saved: S.config.notify.news, news: (lastPlan() || []).filter(function (n) { return n.kind === 'news'; }).length };
+        document.querySelector('[data-nttoggle="news"]').click();
+        return wait(450);
+      }).then(function () {
+        calls.now = [];
+        document.getElementById('ntTest').click();
+        return wait(300);
+      }).then(function () {
+        var sent = calls.now[0] || [];
+        out.test = { kinds: sent.map(function (n) { return n.title; }), bodies: sent.map(function (n) { return n.body; }), out: document.getElementById('ntOut').textContent };
+        out.rebuilds = calls.schedule.length;
+        return out;
+      }).then(function (res) {
+        delete window.__notifyStub;
+        S.config.notify = keep.notify;
+        S.config.newsBoard = keep.nb;
+        S.config.onlineEnabled = keep.online;
+        window.api.setConfig({ notify: keep.notify || {}, onlineEnabled: keep.online });
+        return res;
+      });
+    },
+    // The phone's update row on the news board, in each state (drawn here
+    // without a phone), and Restart refused while a test runs.
+    patchRows: function () {
+      var keep = { patch: S.patch, session: S.session, view: S.view };
+      var m = { version: '1.0.30', notes: ['First smoke note', 'Second smoke note'] };
+      S.view = 'home';
+      render();
+      var look = function (phase, pct) {
+        S.patch = { phase: phase, m: m, pct: pct || 0, error: 'download' };
+        drawPatchRow();
+        var row = document.querySelector('#nbPinned .nb-update');
+        var btn = row ? row.querySelector('[data-patch]') : null;
+        return { text: row ? row.querySelector('.nb-text').textContent : '', button: btn ? btn.getAttribute('data-patch') + ':' + btn.textContent : '', bar: !!(row && row.querySelector('.nb-progress i')) };
+      };
+      var out = { available: look('available'), downloading: look('downloading', 42), ready: look('ready'), failed: look('failed') };
+      out.firstPinned = (document.querySelector('#nbPinned .nb-pin') || {}).className || '';
+      S.patch = { phase: 'ready', m: m, pct: 100 };
+      S.session = { test: 'wat', items: [], index: 0 };
+      patchAction('restart');
+      out.duringTest = document.getElementById('toast') ? document.getElementById('toast').textContent : (toastEl ? toastEl.textContent : '');
+      out.running = testRunning();
+      S.session = keep.session;
+      S.patch = keep.patch;
+      S.view = keep.view;
+      render();
+      return out;
+    },
+    // The patch manifest check in this page's own WebCrypto (Chromium, as in
+    // the phone's WebView): patch-core.js is loaded here only for the test.
+    patchVerify: function (signed, tampered, publicKey) {
+      var load = window.SSB_PATCH ? Promise.resolve() : new Promise(function (resolve, reject) {
+        var s = document.createElement('script');
+        s.src = 'patch-core.js';
+        s.onload = resolve;
+        s.onerror = function () { reject(new Error('patch-core.js did not load')); };
+        document.head.appendChild(s);
+      });
+      return load.then(function () {
+        var ctx = { publicKey: publicKey, native: '1.0.29', running: '1.0.29' };
+        return Promise.all([window.SSB_PATCH.check(signed, ctx), window.SSB_PATCH.check(tampered, ctx)]);
+      }).then(function (r) { return { signed: r[0], tampered: r[1] }; });
     },
     dashKey: function (key) {
       var ev = new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true });
@@ -11539,6 +12852,34 @@
     }, wait);
   }
 
+  // After the first Home: notification taps, the schedule ahead, and the update
+  // check - at start, on resume and at most every 4 hours. Phone only; on the
+  // PC the bridge functions do not exist and nothing here runs.
+  function bootPhoneExtras() {
+    var testRun = window.__noStateGate || /[?&]smoke=1/.test(location.search);
+    if (testRun || !onPhone()) return;
+    window.__ssbNotifyTap = handleNotifyTap;
+    if (window.api.notifyTapTake) {
+      window.api.notifyTapTake().then(function (x) { if (x) handleNotifyTap(x); }, function () {});
+    }
+    // Someone whose profile was done before notifications existed is asked
+    // once now; a first start is asked after the profile builder instead.
+    if (profile().done) setTimeout(askNotifyOnce, 6000);
+    setTimeout(rebuildNotifications, 2000);
+    setTimeout(function () { checkPatch(!!S.config.patchPending); }, 4000);
+    setInterval(function () { checkPatch(false); }, 30 * 60 * 1000);
+    var lastResume = Date.now();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || Date.now() - lastResume < 30 * 60 * 1000) return;
+      lastResume = Date.now();
+      rebuildNotifications();
+      checkPatch(false);
+      if (S.view === 'home') drawPatchRow();
+    });
+    // The WAT of the hour turns over with the hour while Home is open.
+    setInterval(function () { if (S.view === 'home') drawPatchRow(); }, 5 * 60 * 1000);
+  }
+
   function boot() {
     fitScale();
     applyTheme();
@@ -11558,7 +12899,9 @@
       ['Reading the PPDT pictures', function () { return window.api.ppdtList ? window.api.ppdtList() : []; }, 'ppdt'],
       ['Checking removed pictures', function () { return window.api.tatBin(); }, 'bin'],
       ['Checking deleted pictures', function () { return window.api.tatGoneList(); }, 'gone'],
-      ['Checking for the master copy', function () { return window.api.contentIsMaster ? window.api.contentIsMaster() : false; }, 'master']
+      ['Checking for the master copy', function () { return window.api.contentIsMaster ? window.api.contentIsMaster() : false; }, 'master'],
+      // Phone only: the running version and a downloaded update (mobile/updates.js).
+      ['Checking the app version', function () { return window.api.patchState ? window.api.patchState() : null; }, 'patch']
     ];
     var got = {};
     var at = 0;
@@ -11594,10 +12937,16 @@
         S.tatGoneItems = res.gone || [];
         S.tatGone = S.tatGoneItems.length;
         S.isMaster = res.master === true;
+        S.patchState = res.patch || null;
+        if (S.patchState && S.patchState.ready) S.patch = { phase: 'ready', m: S.patchState.ready, pct: 100 };
         noteWhatsNew();
         bootProgress(96, 'Drawing Home');
         render();
         bootDone();
+        // Home is drawn, so this version works: on a phone running a patch the
+        // updater keeps it (without this call in time it rolls back).
+        if (window.api.updateReady) window.api.updateReady();
+        bootPhoneExtras();
         // Headlines for the sixth WAT example. Off the clock and never fatal.
         loadNewsIndex(false);
         // Meanings for any WAT word that has none yet (custom, shared, uploaded sets).

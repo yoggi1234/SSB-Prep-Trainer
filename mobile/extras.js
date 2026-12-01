@@ -8,8 +8,10 @@
  *                 (Directory.Data/responses), which an app update keeps
  *   shareFile     a PDF made in the page: written to the cache and offered to
  *                 the share sheet
- *   discover*     Discover's Pictures tab: public-domain museum pictures for a
- *                 word, and one saved among your own pictures on ❤️ Add
+ *   discover*     Discover's Pictures tab: black-and-white prints, drawings and
+ *                 photographs from the Art Institute of Chicago and the Library
+ *                 of Congress, and the pencil sketch the page draws of one saved
+ *                 among your own pictures on ❤️ Add
  *
  * Only the app's own data is read or written; nothing else on the phone.
  */
@@ -101,22 +103,162 @@
   }
 
   /* ------------------------------------------------- Discover: pictures */
-  // The phone side of 'discover:pictures' / 'discover:pictureSave' in
-  // src/main.js. The search goes through net.getJson (native HTTP on a device).
-  // A saved picture joins "your pictures": the same IndexedDB table that
-  // platform.js keeps them in (ssb-mine / pics, one Blob per row), which an app
-  // update keeps. platform.js reads that table once per launch, so the page
-  // also gets an object URL to use until the next start.
+  // The phone side of 'discover:pictures' / 'discover:thumb' /
+  // 'discover:picture' / 'discover:pictureSave' in src/main.js: the same two
+  // sources with the same checks (the museum asked for low-colour prints,
+  // drawings and photographs; the Library of Congress only for items marked
+  // free to use). The page keeps the pictures with people (discPicOk) and
+  // draws every one as a pencil sketch (discSketch, app.js); only that sketch
+  // is saved. Requests go through fetch, which CapacitorHttp sends natively
+  // on a device. A saved picture joins "your pictures": the same IndexedDB
+  // table that platform.js keeps them in (ssb-mine / pics, one Blob per row),
+  // which an app update keeps. platform.js reads that table once per launch,
+  // so the page also gets an object URL to use until the next start.
   var AIC_API = 'https://api.artic.edu/api/v1';
   var AIC_IIIF = 'https://www.artic.edu/iiif/2';
   // The museum refuses requests that do not say who is asking (HTTP 403 from the phone).
   var AIC_HEADERS = { 'AIC-User-Agent': 'SSB Prep Trainer (study app)' };
-  function aicFetch(url, ms) {
+  var LOC_HEADERS = { 'User-Agent': 'SSB Prep Trainer/1.0 (public-domain picture practice)', Accept: 'application/json' };
+  function timedFetch(url, headers, ms, anyStatus) {
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, ms || 15000) : null;
-    return fetch(url, { headers: AIC_HEADERS, signal: ctrl ? ctrl.signal : undefined })
-      .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r; },
+    return fetch(url, { headers: headers, signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (timer) clearTimeout(timer); if (!r.ok && !anyStatus) throw new Error('HTTP ' + r.status); return r; },
         function (e) { if (timer) clearTimeout(timer); throw e; });
+  }
+  function aicFetch(url, ms) {
+    return timedFetch(url, AIC_HEADERS, ms);
+  }
+  // Spaced out as on the PC: the museum one a second, loc.gov 20 JSON
+  // requests a minute (an hour's block past that) and 150 pictures a minute.
+  function gate(gapMs) {
+    var at = 0;
+    return function () {
+      var now = Date.now();
+      var wait = Math.max(0, at - now);
+      at = Math.max(now, at) + gapMs;
+      return new Promise(function (r) { setTimeout(r, wait); });
+    };
+  }
+  var aicGate = gate(1100);
+  var locGate = gate(3500);
+  var locImageGate = gate(450);
+  // A CAPTCHA page or 429 from loc.gov means "pause": 15 minutes, never answered.
+  var locPausedUntil = 0;
+
+  function clip(v, n) {
+    return String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+  }
+  function listOf(v) {
+    return (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(function (x) { return String(x); });
+  }
+  function aicDiscoverUrl(q, page) {
+    var params = {
+      q: q,
+      query: { bool: { filter: [
+        { term: { is_public_domain: true } },
+        { terms: { artwork_type_id: [18, 14, 2] } }, // Print, Drawing and Watercolor, Photograph
+        { bool: { should: [{ range: { 'color.s': { lte: 20 } } }, { bool: { must_not: { exists: { field: 'color' } } } }] } }
+      ] } },
+      fields: 'id,title,image_id,artist_display,date_display,artwork_type_title,classification_title,medium_display,color,subject_titles,term_titles',
+      limit: 30,
+      page: page
+    };
+    return AIC_API + '/artworks/search?params=' + encodeURIComponent(JSON.stringify(params));
+  }
+  function aicPictureItem(r) {
+    if (!r || !(r.id > 0) || Math.floor(r.id) !== r.id || !/^[0-9a-f-]{36}$/i.test(String(r.image_id || ''))) return null;
+    return {
+      src: 'aic',
+      id: r.id,
+      imageId: String(r.image_id),
+      title: clip(r.title || 'Untitled', 160),
+      artist: clip(String(r.artist_display || '').split('\n')[0], 100),
+      date: clip(r.date_display, 40),
+      kind: clip([r.artwork_type_title, r.classification_title].filter(Boolean).join('; '), 120),
+      cls: clip(r.classification_title, 80),
+      medium: clip(r.medium_display, 160),
+      sat: r.color && typeof r.color.s === 'number' && isFinite(r.color.s) ? r.color.s : null,
+      subj: listOf(r.subject_titles).concat(listOf(r.term_titles)).map(function (s) { return clip(s, 60); }).slice(0, 30)
+    };
+  }
+  // Free to use, as locFree in src/main.js: "no known restrictions" / public
+  // domain in the record's rights advisory, or an FSA/OWI negative; never one
+  // marked restricted, not evaluated, or needing permission.
+  function locFree(r) {
+    var it = (r && r.item) || {};
+    if (!r || r.access_restricted === true || it.access_restricted === true) return false;
+    var rights = [].concat(listOf(r.rights_advisory), listOf(it.rights_advisory), listOf(r.rights), listOf(it.rights), listOf(it.rights_information)).join(' ').toLowerCase();
+    var partof = listOf(r.partof).concat(listOf(it.partof)).join('|').toLowerCase();
+    if (/may be restricted|not evaluated|permission|restricted access|copyright (is )?(held|owned|restricted)|privacy/.test(rights)) return false;
+    return /no known restrictions|public domain|no known copyright/.test(rights) || /farm security administration\/office of war information black-and-white/.test(partof);
+  }
+  function locImageOk(u) {
+    return /^https:\/\/(tile|cdn)\.loc\.gov\/(storage-services\/)?service\/pnp\/[a-z0-9/._-]+\.(jpe?g|gif)$/i.test(u) ||
+      /^https:\/\/tile\.loc\.gov\/image-services\/iiif\/service:pnp:[a-z0-9:._-]+\/full\/[a-z0-9:,.!]+\/0\/default\.jpg$/i.test(u);
+  }
+  function locPick(list, want) {
+    var best = null;
+    listOf(list).forEach(function (raw) {
+      var m = /#h=(\d+)&w=(\d+)/.exec(raw);
+      var url = raw.trim().replace(/^\/\//, 'https://').replace(/^http:/, 'https:').replace(/#.*$/, '');
+      if (!locImageOk(url)) return;
+      var w = m ? Number(m[2]) : /_150px|t\.gif$/.test(url) ? 150 : /r\.jpe?g$/.test(url) ? 640 : /v\.jpe?g$/.test(url) ? 1024 : 600;
+      var score = Math.abs(w - want) + (w < want * 0.6 ? 5000 : 0);
+      if (!best || score < best.score) best = { url: url, score: score };
+    });
+    return best ? best.url : '';
+  }
+  function locPictureItem(r) {
+    if (!r || typeof r !== 'object') return null;
+    var m = /\/item\/([a-z0-9]{4,40})\/?/i.exec(String(r.id || r.url || ''));
+    if (!m || !locFree(r)) return null;
+    var it = r.item || {};
+    var images = listOf(r.image_url).length ? r.image_url : it.image_url;
+    var img = locPick(images, 800);
+    if (!img) return null;
+    return {
+      src: 'loc',
+      id: m[1].toLowerCase(),
+      thumb: locPick(images, 400) || img,
+      img: img,
+      title: clip(r.title || it.title || 'Untitled', 160),
+      artist: clip(listOf(r.contributor).concat(listOf(it.contributor_names))[0], 100),
+      date: clip(r.date || it.date, 40),
+      kind: clip(listOf(r.original_format).concat(listOf(it.format)).join('; '), 120),
+      cls: '',
+      medium: clip(listOf(it.medium).concat(listOf(r.medium)).join('; '), 160),
+      sat: null,
+      subj: listOf(r.subject).concat(listOf(it.subjects), listOf(it.subject_headings)).map(function (s) { return clip(s, 60); }).slice(0, 30)
+    };
+  }
+  // Which picture a card means, checked as discoverRef in src/main.js.
+  function discoverRef(rec) {
+    if (rec && rec.src === 'loc') {
+      var lid = String(rec.id || '').toLowerCase();
+      var full = String(rec.img || '');
+      var thumb = String(rec.thumb || '') || full;
+      if (!/^[a-z0-9]{4,40}$/.test(lid) || !locImageOk(full) || !locImageOk(thumb)) return null;
+      return { key: 'loc-' + lid, thumb: thumb, full: full, gate: locImageGate, headers: { 'User-Agent': LOC_HEADERS['User-Agent'] } };
+    }
+    var id = Number(rec && rec.id);
+    var imageId = String((rec && rec.imageId) || '');
+    if (!(id > 0 && Math.floor(id) === id) || !/^[0-9a-f-]{36}$/i.test(imageId)) return null;
+    return {
+      key: 'aic-' + id,
+      thumb: AIC_IIIF + '/' + imageId + '/full/400,/0/default.jpg',
+      full: AIC_IIIF + '/' + imageId + '/full/843,/0/default.jpg',
+      gate: aicGate,
+      headers: AIC_HEADERS
+    };
+  }
+  function refBlob(ref, url, ms, minBytes) {
+    return ref.gate().then(function () { return timedFetch(url, ref.headers, ms); })
+      .then(function (r) { return r.blob(); })
+      .then(function (b) {
+        if (!b || b.size < minBytes || !/^image\//.test(b.type || '')) throw new Error('not-a-picture');
+        return b;
+      });
   }
 
   function mineDb() {
@@ -152,106 +294,96 @@
     }).catch(function () { return false; });
   }
 
-  // The WebView loads the picture itself (img-src allows www.artic.edu) and a
-  // canvas re-encodes it; a plain fetch is the fallback if the museum does not
-  // allow the canvas read.
-  function pictureBlob(url) {
-    // First the native request with the museum header; the canvas route is the fallback.
-    var viaFetch = aicFetch(url, 30000).then(function (r) { return r.blob(); }).then(function (b) {
-      if (!b || b.size < 2048 || !/^image\//.test(b.type || '')) throw new Error('not-a-picture');
-      return b;
-    });
-    return viaFetch.catch(function () { return pictureViaImage(url); });
-  }
-  function pictureViaImage(url) {
-    var viaImage = new Promise(function (resolve, reject) {
-      var img = new Image();
-      img.crossOrigin = 'anonymous';
-      var timer = setTimeout(function () { reject(new Error('timeout')); }, 20000);
-      img.onload = function () {
-        clearTimeout(timer);
-        try {
-          var w = Math.min(640, img.naturalWidth || 640);
-          var h = Math.round((img.naturalHeight || 480) * w / (img.naturalWidth || 640));
-          var c = document.createElement('canvas');
-          c.width = w;
-          c.height = h;
-          c.getContext('2d').drawImage(img, 0, 0, w, h);
-          c.toBlob(function (b) { if (b) resolve(b); else reject(new Error('encode')); }, 'image/jpeg', 0.82);
-        } catch (err) { reject(err); }
-      };
-      img.onerror = function () { clearTimeout(timer); reject(new Error('load')); };
-      img.src = url;
-    });
-    return viaImage;
-  }
-
   function discoverPictures(opts) {
-    if (!online()) return Promise.resolve({ ok: false, error: 'offline' });
+    var src = opts && opts.src === 'loc' ? 'loc' : 'aic';
+    if (!online()) return Promise.resolve({ ok: false, src: src, error: 'offline' });
     var q = String((opts && opts.q) || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
-    if (!q) return Promise.resolve({ ok: false, error: 'empty' });
+    if (!q) return Promise.resolve({ ok: false, src: src, error: 'empty' });
     var page = Math.max(1, Math.min(20, parseInt(opts && opts.page, 10) || 1));
-    var url = AIC_API + '/artworks/search?q=' + encodeURIComponent(q) +
-      '&query%5Bterm%5D%5Bis_public_domain%5D=true&fields=id,title,image_id,artist_display&limit=20&page=' + page;
-    return aicFetch(url, 12000).then(function (r) { return r.json(); }).then(function (body) {
-      var items = ((body && body.data) || []).filter(function (r) {
-        return r && Math.floor(r.id) === r.id && /^[0-9a-f-]{36}$/i.test(String(r.image_id || ''));
-      }).map(function (r) {
-        return {
-          id: r.id,
-          imageId: String(r.image_id),
-          title: String(r.title || 'Untitled').slice(0, 160),
-          artist: String(r.artist_display || '').split('\n')[0].slice(0, 100)
-        };
-      });
-      var pg = (body && body.pagination) || {};
-      return { ok: true, q: q, page: page, totalPages: Number(pg.total_pages) || 0, items: items };
-    }, function (err) {
+    var fail = function (err) {
       var d = String((err && err.message) || err);
-      return { ok: false, error: /HTTP (403|429)/.test(d) ? 'blocked' : 'network', detail: d };
-    });
+      return { ok: false, src: src, error: /HTTP (403|429)/.test(d) ? 'blocked' : 'network', detail: d };
+    };
+    if (src === 'loc') {
+      if (Date.now() < locPausedUntil) return Promise.resolve({ ok: false, src: src, error: 'blocked' });
+      return locGate().then(function () {
+        return timedFetch('https://www.loc.gov/photos/?q=' + encodeURIComponent(q) + '&fa=online-format:image&fo=json&c=20&sp=' + page, LOC_HEADERS, 15000, true);
+      }).then(function (r) {
+        var type = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+        if (r.status === 403 || r.status === 429 || r.status === 503 || !/json/i.test(type)) {
+          locPausedUntil = Date.now() + 15 * 60 * 1000;
+          return { ok: false, src: src, error: 'blocked' };
+        }
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json().then(function (body) {
+          var results = Array.isArray(body && body.results) ? body.results : [];
+          var pg = (body && body.pagination) || {};
+          return { ok: true, src: src, q: q, page: page, totalPages: Number(pg.total) || 0, raw: results.length, items: results.map(locPictureItem).filter(Boolean) };
+        });
+      }).catch(fail);
+    }
+    return aicGate().then(function () { return aicFetch(aicDiscoverUrl(q, page), 12000); }).then(function (r) { return r.json(); }).then(function (body) {
+      var data = Array.isArray(body && body.data) ? body.data : [];
+      var pg = (body && body.pagination) || {};
+      return { ok: true, src: src, q: q, page: page, totalPages: Number(pg.total_pages) || 0, raw: data.length, items: data.map(aicPictureItem).filter(Boolean) };
+    }, fail);
   }
 
   // A card's small picture, as 'discover:thumb' on the PC: fetched through the
-  // native layer and handed to the page as an object URL (kept for this launch).
+  // native layer and handed to the page as an object URL (kept for this
+  // launch), which the page may draw on a canvas to make the sketch.
   var thumbs = {};
   function discoverThumb(rec) {
-    var id = Number(rec && rec.id);
-    var imageId = String((rec && rec.imageId) || '');
-    if (!(id > 0 && Math.floor(id) === id) || !/^[0-9a-f-]{36}$/i.test(imageId)) return Promise.resolve({ ok: false, error: 'bad-picture' });
-    if (thumbs[id]) return Promise.resolve({ ok: true, url: thumbs[id] });
+    var ref = discoverRef(rec);
+    if (!ref) return Promise.resolve({ ok: false, error: 'bad-picture' });
+    if (thumbs[ref.key]) return Promise.resolve({ ok: true, url: thumbs[ref.key] });
     if (!online()) return Promise.resolve({ ok: false, error: 'offline' });
-    return aicFetch(AIC_IIIF + '/' + imageId + '/full/400,/0/default.jpg', 20000).then(function (r) {
-      return r.blob();
-    }).then(function (b) {
-      if (!b || b.size < 1024 || !/^image\//.test(b.type || '')) throw new Error('not-a-picture');
-      thumbs[id] = URL.createObjectURL(b);
-      return { ok: true, url: thumbs[id] };
+    return refBlob(ref, ref.thumb, 20000, 1024).then(function (b) {
+      thumbs[ref.key] = URL.createObjectURL(b);
+      return { ok: true, url: thumbs[ref.key] };
     }).catch(function (err) {
       return { ok: false, error: 'network', detail: String((err && err.message) || err) };
     });
   }
 
-  function discoverPictureSave(rec) {
+  // The full picture for ❤️ Add, as 'discover:picture' on the PC: an object
+  // URL the page draws as the sketch (let go after a minute). If the native
+  // request fails, the web address itself: the page then needs the host's
+  // CORS to read it, and says so if it cannot.
+  function discoverPicture(rec) {
+    var ref = discoverRef(rec);
+    if (!ref) return Promise.resolve({ ok: false, error: 'bad-picture' });
     if (!online()) return Promise.resolve({ ok: false, error: 'offline' });
-    var id = Number(rec && rec.id);
-    var imageId = String((rec && rec.imageId) || '');
-    if (!(id > 0 && Math.floor(id) === id) || !/^[0-9a-f-]{36}$/i.test(imageId)) return Promise.resolve({ ok: false, error: 'bad-picture' });
+    return refBlob(ref, ref.full, 30000, 2048).then(function (b) {
+      var url = URL.createObjectURL(b);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return { ok: true, url: url };
+    }, function () {
+      return { ok: true, url: ref.full, remote: true };
+    });
+  }
+
+  // ❤️ Add: the sketch the page drew (a JPEG data URL) joins your pictures.
+  function discoverPictureSave(rec) {
+    var ref = discoverRef(rec);
+    if (!ref) return Promise.resolve({ ok: false, error: 'bad-picture' });
+    var key = ref.key.indexOf('aic-') === 0 ? ref.key.slice(4) : ref.key; // 1.0.28 kept museum ids bare
     var saved = store.readJson('ssb-discover-pics', {}) || {};
-    var have = saved[id] ? mineHas(saved[id]) : Promise.resolve(false);
+    var have = saved[key] ? mineHas(saved[key]) : Promise.resolve(false);
     return have.then(function (yes) {
-      if (yes) return { ok: true, already: true, key: 'mine:' + saved[id] };
-      var blob = null;
-      return pictureBlob(AIC_IIIF + '/' + imageId + '/full/843,/0/default.jpg')
-        .then(function (b) { blob = b; return mineAddBlob(b); })
-        .then(function (key) {
-          saved[id] = key;
-          store.writeJson('ssb-discover-pics', saved);
-          var url = SSB.platform && SSB.platform.addMine ? SSB.platform.addMine(key, blob) : URL.createObjectURL(blob);
-          return { ok: true, key: 'mine:' + key, url: url };
-        });
+      if (yes) return { ok: true, already: true, key: 'mine:' + saved[key] };
+      var m = /^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/.exec(String((rec && rec.jpeg) || ''));
+      if (!m || m[1].length > 8 * 1024 * 1024) return { ok: false, error: 'no-sketch' };
+      var blob = base64ToBlob(m[1], 'image/jpeg');
+      if (blob.size < 1024) return { ok: false, error: 'not-a-picture' };
+      return mineAddBlob(blob).then(function (row) {
+        saved[key] = row;
+        store.writeJson('ssb-discover-pics', saved);
+        var url = SSB.platform && SSB.platform.addMine ? SSB.platform.addMine(row, blob) : URL.createObjectURL(blob);
+        return { ok: true, key: 'mine:' + row, url: url };
+      });
     }).catch(function (err) {
-      return { ok: false, error: 'network', detail: String((err && err.message) || err) };
+      return { ok: false, error: 'save', detail: String((err && err.message) || err) };
     });
   }
 
@@ -274,9 +406,11 @@
 
       wordLookup: lookupWord,
 
-      // Discover's Pictures tab, as 'discover:pictures' / 'discover:pictureSave' in src/main.js.
+      // Discover's Pictures tab, as 'discover:pictures' / 'discover:thumb' /
+      // 'discover:picture' / 'discover:pictureSave' in src/main.js.
       discoverPictures: discoverPictures,
       discoverThumb: discoverThumb,
+      discoverPicture: discoverPicture,
       discoverPictureSave: discoverPictureSave,
 
       // The Home news board, as 'news:board' in src/main.js.

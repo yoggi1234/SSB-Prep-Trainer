@@ -116,6 +116,63 @@ define the same key. That means a renderer change must be checked twice: `npm ru
 desktop, and the device scenario below for the phone. The two bridges must keep the same shapes —
 `tatBin()` returns an array on both sides, because the renderer calls `.length` and `.map()` on it.
 
+`tools/prepare-android.js` (after `npx cap sync android`) also copies the notification icon
+(`mobile/android-res/drawable/ic_stat_ssb.xml`) and strips the plugin's `SCHEDULE_EXACT_ALARM`
+permission (`removePermissions` in `mobile/android.json`). It rewrites `versionCode`/`versionName`
+from `mobile/android.json`/`package.json`, so run it only when you mean to set the version.
+
+### Phone updates without a new APK (signed patches)
+
+From APK 1.0.29 on, phones take the app's web part (`mobile/www`: screens, styles, data, the
+`mobile/*.js` bridge) as a **patch** — no new APK, no Play Store. Use a patch for anything inside
+`mobile/www`. A change to the native side (a new Capacitor plugin, a permission, the SDK, the app id,
+`capacitor.config.json`) needs a new APK: release one, then raise `patchMinApk` in
+`mobile/android.json` so later patches are not offered to older APKs.
+
+**Keys.** The patch-signing key is ECDSA P-256. The private key is only at
+`D:\Claude\keys\ssb-patch-private.pem` (never in the repo; back it up somewhere safe — without it no
+phone will take another patch until a new APK with a new public key is installed). The public key
+(SPKI, base64) is `PUBLIC_KEY` in `mobile/updates.js`. `make-patch` refuses a private key that does
+not match it.
+
+**Make a patch** (PowerShell, after `. D:\Claude\env.ps1`; the version must be newer than what phones run):
+
+```powershell
+node tools/make-patch.js --version 1.0.30 --notes "First thing that is new; Second thing"
+```
+
+It runs `tools/build-mobile.js --version 1.0.30` (so the patched app reports 1.0.30), zips
+`mobile/www` (files at the root, `/` separators, read back and checked), takes the SHA-256, signs the
+manifest and checks it with the app's own verifier, then writes
+`D:\Claude\work\patches\1.0.30\patch.json` and `ssb-patch-1.0.30.zip` (about 30 MB: the whole
+bundle, mostly the PPDT pictures) and **prints the upload commands; it uploads nothing**. Options:
+`--min-apk`, `--url`, `--out`, `--key`, `--force`. Afterwards `mobile/www` reports the patch version:
+run `node tools/build-mobile.js` again before building an APK.
+
+**Publish it** (the printed commands, in this order — the zip must be downloadable before any phone
+reads the manifest):
+
+1. `gh release create patch-1.0.30 "<zip>" --repo yoggi1234/SSB-Prep-Trainer --prerelease --title "Phone patch 1.0.30" --notes "…"`
+   — a **pre-release**, so `releases/latest` (the PC and APK update checks) never points at it.
+2. `curl.exe -sSL -o NUL -w "%{http_code} %{size_download}" "<url>"` — expect `200` and the exact size.
+3. Put `patch.json` on the `content` branch (next to `pack.json`) with `gh api -X PUT
+   repos/yoggi1234/SSB-Prep-Trainer/contents/patch.json …` (printed in full, including the `sha` of the
+   previous `patch.json` when there is one).
+4. Check: `gh api "repos/yoggi1234/SSB-Prep-Trainer/contents/patch.json?ref=content" -H "Accept: application/vnd.github.raw+json" --jq .version`.
+
+**What a phone does.** At start and at most every 4 hours (Online lookup on), it reads `patch.json`,
+checks the signature (over version, minApk, url, sha256, size, notes, published), that `minApk` is not
+above its APK and that the version is newer, and shows "Update 1.0.30 is ready: <notes>" with
+**Download** on the Home news board (on Wi-Fi it downloads straight away). `@capgo/capacitor-updater`
+downloads the zip and checks its SHA-256 against the signed one. Then "Restart to finish the update"
+(one tap), or it is switched in at the next start; never while a test, PPDT round or lecturette runs
+(the plugin's "apply on background" is held with a `kill` delay). After the switch the notes show as
+"New in 1.0.30" for 4 hours. If the new version cannot draw Home within 30 s the plugin rolls back
+to the previous one and that version is never offered again. Installing a new APK drops all patches.
+
+**Withdraw a patch**: put a `patch.json` with an older version back (or delete it); phones that
+already took it keep it until the next patch or APK.
+
 ### Exercise the phone build
 
 With the phone connected over USB debugging and the app running:

@@ -5,6 +5,263 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-01 (evening) — 1.0.29: news lines rewritten, notification and patch holes closed, full audit
+
+**Why.** The phone test showed a broken News line ("News MATCH 93, 24 Jan 2027") and What's new
+still saying 1.0.28. The owner then asked for an extreme audit before thinking about selling the
+app. The audit found bugs in the new 1.0.29 code itself, so those were fixed in the same pass.
+
+**Changed.**
+- `src/renderer/notify-core.js` news lines: a line now always starts where the headline (or one of
+  its "Label: headline" parts) starts, so who did it stays in; it ends at the part's end, a comma, or
+  before a detail phrase. Refused: scores and dates ("Match 93, 24 Jan 2027", "World Water Day 22
+  March"), fixtures ("vs"), shouted headlines, words inside names ("UNITED Nations", "Press
+  INFORMATION Bureau"), cuts inside quotes or after "a/the X", and headlines about sexual violence or
+  gore (whole words only, so "grapes" and "stability" pass). On 721 live headlines: 358 lines, by
+  eye all readable (was 673, many broken).
+- WAT word choice counts send slots, not quarter-hours: hourly slots used to reach only 301 of 1,204
+  words. Headlines rotate by slot number, so the plan rebuilt at every app start no longer resends
+  the first headline every hour.
+- `src/renderer/patch-core.js`: refuses when the running or APK version cannot be read (an old signed
+  patch counted as newer than ''), requires real types (an array or string field kept the
+  signature), allows only `https://github.com/...zip`, and checks `published` is a date.
+- What's new: 1.0.29 rows.
+- Smoke: news-line, word-coverage, headline-rotation and patch-hole checks.
+
+**Verified.** Full desktop smoke: 0 failures, 0 console errors, the four new checks pass (the same 18
+retired museum/classic rows as before). Word coverage 1,204/1,204 for every frequency; 15 hourly
+rebuilds rotated six headlines. Phone (debug
+copy, owner's Motorola): the "Match 93" headline was on the board again and was skipped; the test
+notification read "WOMEN government staff entitled to 180-day maternity leave"; Home showed "New in
+1.0.29". Test copy uninstalled.
+
+**Release blockers fixed after the audit.**
+- Versions: `package.json` 1.0.29, `mobile/android.json` versionCode 30 (it said 26 while 1.0.28
+  shipped as 29) with `releasedVersionCode: 29`; `tools/prepare-android.js` now stops when the code
+  is not above the last release or is below `build.gradle`. Ran it: gradle now 30 / "1.0.29".
+  After releasing 1.0.29, set `releasedVersionCode` to 30.
+- The inbox key is never published in `pack.json` any more (the scramble was reversible by anyone);
+  the Owner desk text says so. Phones need a write-only relay before suggestions work again.
+- `tat:remove` copies only the app's own pictures (it copied any path the page named, which with
+  `image:read` let a compromised page read any file).
+- `config:get` no longer hands the owner's GitHub keys or vault to the page (only `masterTokenSet`);
+  `config:set` refuses those keys and prototype keys.
+- Store saves write a temp file, fsync, keep `.bak`, then rename; a damaged store is kept aside as
+  `.damaged-<time>` and the backup is loaded instead of silently starting empty.
+- One copy at a time (`requestSingleInstanceLock`; a second start focuses the open window).
+- Electron 44.8.0 → 44.11.6, pinned exactly (advisory GHSA-jr5w-w6x2-84p9, compromised eMudhra
+  intermediates). Full smoke on 44.11.6: 0 failures, 0 console errors, same checks as on 44.8.0.
+- `.gitignore`: key files (`*.jks *.pem *.p12 *.pfx .env key.properties`), `data/ai-keys.json`,
+  `__pycache__/`.
+
+**Audit.** `docs/AUDIT-1.0.29.md`: desktop, Android, screens, licensing/privacy and stress results,
+each claim checked against the code. Not fixed here: everything listed there except the items above.
+
+---
+
+## 2026-12-01 — 1.0.29 in progress: phone notifications and signed web patches (not released)
+
+**Why.** The owner wants the phone to (A) take screen and feature changes without a new APK, and (B)
+give the user high-level WAT thinking through the day: a WAT line and a news line every hour.
+Android first; the PC keeps normal installer releases and ignores both. Versions not bumped here.
+
+**Dependencies (devDependencies, pinned exactly, both Capacitor 8 plugins):**
+`@capgo/capacitor-updater` **8.54.2** (MPL-2.0, published 2026-11-04) and
+`@capacitor/local-notifications` **8.3.1** (MIT, 2026-08-19). Runtime dependencies of the PC app: still none.
+
+**A. Signed web patches.**
+- `capacitor.config.json` → `CapacitorUpdater`: `autoUpdate: false`, `updateUrl`/`statsUrl`/`channelUrl`
+  all `""` (no Capgo cloud, no stats, no update server), `appReadyTimeout: 30000`,
+  `autoDeleteFailed`/`autoDeletePrevious`/`resetWhenUpdate: true` (a new APK drops every patch).
+- Manifest `patch.json` on the `content` branch (read like `pack.json`, GitHub contents API, raw):
+  `{version, minApk, url, sha256, size, notes, published, signature}`. The zip is a GitHub
+  **pre-release** asset `patch-<version>/ssb-patch-<version>.zip` (pre-releases never count as
+  `releases/latest`, so the PC and APK update checks ignore them; asset downloads need no login).
+- Signature: ECDSA P-256 / SHA-256, raw r‖s (WebCrypto form), over the canonical string
+  `JSON.stringify(['ssb-patch-1', version, minApk, url, sha256, size, notes, published])`
+  (`src/renderer/patch-core.js`, shared by the phone, the smoke and the tool). Private key only at
+  `D:\Claude\keys\ssb-patch-private.pem` (generated this session, not in the repo); public key (SPKI
+  base64) is `PUBLIC_KEY` in `mobile/updates.js`. The phone refuses: a bad shape (non-https URL, bad
+  hash…), unsigned, a wrong signature, `minApk` above the running APK, a version not newer than the
+  running web version (`data/version.json`), a version that failed before.
+- **The SHA-256 gap is closed natively:** in 8.54.2 `download()` requires `checksum` and the plugin
+  hashes the downloaded zip (SHA-256, lowercase hex) and deletes it on a mismatch
+  (`CapgoUpdater.finishDownload`); we pass the signed `sha256`. No JS download/hash was needed.
+- Applying (`mobile/updates.js`): after download `setMultiDelay([{kind:'kill'}])` then `next(id)` — without
+  the kill condition the plugin switches as soon as the app goes to the background, which could be
+  mid-test. At the next start the module switches to the ready patch with `set()` before Home draws
+  (nothing runs yet); "Restart" on the board does `set()` at once, refused while a test, PPDT round or
+  lecturette runs. The page calls `updateReady()` (`notifyAppReady`) right after the first Home render, so
+  a patch that cannot boot is rolled back after 30 s; `getFailedUpdate()`/`updateFailed` and a 2-tries
+  limit stop it from being offered again.
+- Page (`app.js` "phone updates"): check at boot and at most every 4 h (+ on resume, + Settings → Check
+  for updates); a pinned row on the news board "Update X is ready: <notes>" + **Download** (auto on
+  Wi-Fi via `navigator.connection.type`), a progress bar, "…Restart to finish the update" + **Restart**,
+  "Try again" on failure; an "App update" notification when ready. After the switch the patch's notes
+  drive What's new ("New in X", 4 h) through `whatsNew()`, which wraps the existing `WHATS_NEW`.
+- `tools/make-patch.js`: runs `build-mobile.js --version X` (new option: the version the bundle reports),
+  zips `mobile/www` with its own zip writer (no dependency; `/` separators — PowerShell 5.1
+  `Compress-Archive` writes `\`, which the plugin refuses), reads the zip back, hashes, signs, checks
+  with the app's key, writes `D:\Claude\work\patches\<version>\{patch.json, ssb-patch-<version>.zip}` and
+  prints the upload commands (uploads nothing). `patchMinApk` (default `--min-apk`) lives in
+  `mobile/android.json` ("1.0.29"). Steps in `docs/WORKFLOW.md`.
+
+**B. Notifications.**
+- `src/renderer/notify-core.js` (pure, `window.SSB_NOTIFY` + `module.exports`): `watLine` (5–8 words from
+  the positive/leadership/natural model sentence, the word — or phrase, e.g. AIR FORCE — in capitals;
+  whole sentence > whole clauses > a trailing phrase cut at a safe joint; never ends on a function word;
+  1,204 of 1,228 built-in words get a line, the other 24 are skipped), `newsLine` (5–8 word window of a
+  headline around a WAT word, " - Source" dropped, plain words like "next"/"new" never used, names like
+  "Republic Day" not cut), `slots` (every hour / 2 hours from the start of the active hours, 4× spread
+  through them, once a day at a time; nothing outside the active hours), `plan` (WAT at each slot, News
+  30 s later, only ticked sections, a headline not repeated within 6 h, news only within 24 h of the
+  board fetch; a fixed stride picks the word per slot so Home's row equals the notification).
+- `mobile/notify.js`: channel "Tips and news" (importance 3), permission, `notifySchedule` (cancels the
+  saved ids and anything pending in 70000–78999, then schedules 48 h; every item
+  `isExactNotification: false` + `allowWhileIdle`, so the plugin never opens the exact-alarm screen),
+  `notifyNow` (79000+), taps → `window.__ssbNotifyTap` or kept until the page asks. Small icon
+  `ic_stat_ssb` (a white star, `mobile/android-res/drawable/`). `tools/prepare-android.js` +
+  `mobile/android.json` → `removePermissions` strip the plugin's `SCHEDULE_EXACT_ALARM` (merged manifest
+  checked: absent; `POST_NOTIFICATIONS` present).
+- Page: permission asked once after the profile builder on a first start (or, for someone whose profile
+  was done before 1.0.29, once at the first start of this version); the plan is rebuilt at start, on
+  resume (≤ every 30 min), after every news board refresh and on every Settings change; one immediate
+  News after a refresh brings new headlines (active hours, ≤ 1 per 30 min). Taps: WAT → WAT setup (the
+  line as a toast), News → Home, update → Restart; never away from a running test.
+- **Settings → Notifications** (phone only): switches WAT tips / News / App updates; how often (every
+  hour, every 2 hours, 4 times a day, once a day + its time, default 08:00); active hours from/to
+  (default 07:00–22:00; a once-a-day time outside them is warned about and sends nothing); which news
+  (the ten sections + "My state", defaulting to the profile's); "Send a test notification" (one WAT +
+  one News now); "Next: …" times. Sections ticked only here are fetched with the board, marked `nf`, and
+  kept off the board.
+- **WAT of the hour** pinned on the Home news board (phone and PC): the same line, the word in neon
+  light-green capitals — new token `--neon-green` (#a4ff6e dark / #167a25 light), apart from the yellow
+  notices and the green What's-new tag.
+
+**Verified.** `node --check` on every changed JS file. `npx cap sync android` (6 plugins found) and
+`gradlew assembleDebug -q` built `app-debug.apk` (not installed; `build.gradle`/`strings.xml` restored after
+`prepare-android.js` so the coordinator's versionCode 29 stays). `make-patch` run into a scratch folder:
+521 files, 30.0 MB zip; read back by its own checker, by Windows `tar` (521 entries, no backslashes, every
+file byte-identical to `mobile/www`) and by Java's `ZipInputStream` (what the plugin uses: 521 entries,
+50,342,948 bytes, `index.html` at the root); manifest signed and accepted by the phone's check with the
+app key. A Node vm harness (not in the repo) ran `mobile/updates.js` + `mobile/notify.js` against fake
+plugins: 24 checks passed (checksum handed over, kill delay + `next`, boot-time `set`, notes after the
+switch, refusals, rollback memory incl. `getFailedUpdate`, cancel-then-schedule, inexact flags, channel,
+immediate, taps).
+Full desktop smoke (`SSB_SMOKE_OUT=D:\Claude\work\smoke-1029`): **failureCount 0, 0 console errors**
+(546 results; the 18 retired checks report false as before). New checks: the WAT line picker over all
+1,228 built-in words (≥ 95 % get a line, every line 5–8 words with the word in capitals, the owner's
+"LAZINESS is our enemy, fight it" kept whole, a long sentence cut before "towards"); the news trimmer
+("PRIZE given to Olympic winners from Haryana", " - The Hindu" dropped, "Indian AIR FORCE jets fly past"
+not cut inside "Republic Day", a headline with only "next" gives nothing); the scheduler (30 / 16 / 8 / 2
+slots in 48 h for hourly / 2-hourly / 4× / daily, none outside 07:00–22:00, a 20:00–02:00 window, 09:00–12:00
+active hours, once a day at 10:30, a daily time outside the active hours sends nothing); the plan's news
+only from ticked sections and 30 s after its WAT; the patch verifier with a throwaway key in Node and in
+the page's Chromium WebCrypto (signed passes; tampered sha256 or notes, unsigned, other key, minApk too
+high, not newer, http URL refused) and the app's key parses as P-256; Home's WAT of the hour (pinned, same
+line as the notification, neon green distinct from notices / What's new / headline text in both themes,
+`nf` headlines off the board); the update row in all four states and Restart refused during a test;
+Settings → Notifications through a stand-in bridge (every change saved and the schedule rebuilt; 2-hourly,
+active hours, once a day, the warning, Sports-only news, News off, the daily row hidden again, the test
+button sends WAT + News). Screenshots `60-wat-of-the-hour.png`, `61-notification-settings.png` looked at.
+
+**Not exercised / limits.** Nothing ran on a phone: the real plugins, the Android 13 permission prompt,
+delivery of inexact alarms in Doze (Android may delay them by minutes; the News one may come before its
+WAT), a tap opening the app from a killed state, a real download from a GitHub release (redirect to
+`objects.githubusercontent.com` is followed by the plugin's OkHttp — not seen), the plugin's checksum
+refusal and the 30 s rollback on a real device, `navigator.connection.type` in the WebView. No patch was
+published. Patch checks honour the Online lookup switch (on by default). Each patch is the whole bundle
+(~30 MB); delta updates are not used.
+
+## 2026-12-01 — Discover pictures are TAT/PPDT plates only; Practice from the web (not released)
+
+**Why.** The owner found Discover's pictures were colourful museum art (paintings, pots); real SSB TAT/PPDT
+plates are hazy black-and-white pencil drawings of people in a situation.
+
+**Pictures (renderer `app.js` Discover section, `src/main.js` Discover section, `mobile/extras.js`).**
+- **Two sources, the source part of the query** (`aic:<seed>`, `loc:<seed>`, `@n` = page), so the engine
+  learns which yields more; a new mutation kind `source` (same scene, other source) sits beside page /
+  related / theme. 32 TAT-scene seeds ("drawing of workers", "village people drawing", "family scene
+  etching", "soldiers sketch" …) × 2 sources; for the Library of Congress the medium words are dropped
+  (`discPicPlain`: "drawing of workers" → "workers"). Picture yield is scaled by how many usable cards a
+  run gave (fewer than 8 counts as a poorer run); one card per title (prints come in many impressions; title
+  fingerprints `pt:` are remembered too). Searches and cards from 1.0.28 (no source) are dropped on load.
+- **Art Institute of Chicago:** asked (Elasticsearch `params`) for public-domain artwork types Print,
+  Drawing and Watercolor, Photograph only, with `color.s ≤ 20` or no colour recorded; 30 per page; extra
+  fields `artwork_type_title, classification_title, medium_display, color, subject_titles, term_titles`.
+- **Library of Congress:** `https://www.loc.gov/photos/?q=…&fa=online-format:image&fo=json&c=20&sp=n`,
+  `User-Agent: SSB Prep Trainer/1.0 (public-domain picture practice)`, one request per 3.5 s (their limit is
+  20/min), pictures one per 0.45 s. **Rights:** kept only if the record's `rights_advisory`/`rights` says "no
+  known restrictions"/"public domain"/"no known copyright", or it is an FSA/OWI black-and-white negative; never
+  if it says "may be restricted", "not evaluated", permission, copyright held, or `access_restricted`. The
+  picture is the `image_url` size closest to 800 px (400 for cards), only from `tile.loc.gov`/`cdn.loc.gov`
+  `/service/pnp/…` or the IIIF `service:pnp:` path; the main process and the phone check every address again
+  (`discoverRef`). A CAPTCHA page or 403/429/503 pauses the source for 15 min (never answered) and the page
+  tries the same scene on the museum.
+- **Plate check `discPicOk`** (one function for PC, phone and kept cards): medium/classification must be a
+  drawing, print, etching, lithograph, charcoal, graphite, pencil, crayon, ink, chalk, woodcut, engraving,
+  drypoint, aquatint, mezzotint, photogravure or photograph/negative; refused when the classification or the
+  first part of the medium is oil/painting/tempera/gouache/watercolour/pastel/acrylic/sculpture/vessel/…, or
+  the medium says colour/coloured/chromolithograph/photochrom/transparency; refused when saturation > 20;
+  refused for nudes, the dead and violence, slavery, religious/mythological scenes; refused when the title is
+  an object (still life, vase, pot, jar, bowl, flowers, map, coin, design, pattern …), a single portrait head
+  or bust, or a study sheet; passes only with people in the title/subjects/terms (people, men, women,
+  children, family, figures, workers, soldiers, farmers, peasants, crowd, … 90 words) or a place that holds
+  people (village, market, street, fair, school, factory …) with no landscape word.
+- **Pencil sketch** (`discSketch`/`discSketchDraw`, canvas, same on PC and phone): grey (Rec.601) with the 1st–99th
+  percentile stretched → inverted → three box blurs (≈ Gaussian, radius 0.9 % of the long side) → colour dodge
+  over the grey → γ 1.9 → 20 % of the grey shading multiplied back (the hazy look) → a fixed graphite grain
+  (12 %) on the strokes → black lifted to 50. Cards: the picture (≤ 480 px) is drawn as a sketch and kept for the
+  launch; if a picture cannot be read into a canvas (phone fallback to a web address without CORS) it is
+  shown with a CSS greyscale filter instead. ❤️ Add: the full picture (new IPC `discover:picture`, ≤ 1000 px,
+  not written anywhere) is drawn as a sketch (≤ 800 px) and that JPEG is what `discover:pictureSave` stores; the
+  main process refuses a save with no sketch or one that is not grey (`imageIsGrey`). Card thumbs now reach
+  the page as data URLs (`discover:thumb` returns `dataUrl` too), so the PC CSP is unchanged
+  (`connect-src 'none'`, `img-src` has `data:`). Phone CSP (`tools/build-mobile.js`) gains `www.loc.gov`,
+  `tile.loc.gov`, `cdn.loc.gov`.
+
+**Practice from the web.** A card at the top of Discover: two Google Images links (TAT pictures → "SSB TAT
+pictures", PPDT pictures → "SSB PPDT pictures hazy", `&tbm=isch`) and the owner's links grouped by kind with
+the site's name, all opened with `window.api.openExternal` (http/https only), and the note "These open in your
+browser. The pictures and text belong to those sites." Owner desk (master only): a **Practice links** card
+(title ≤ 80, http/https address, kind TAT/PPDT/WAT/SRT/Lecturette/GD/Other; up to 40) saved in
+`config.masterLinks` and published as `links` in `masterPack()`; phones read `sharedContent.links` and check
+every link again (`discCleanLink`: http/https, dotted host, no user-info, no spaces) before showing it.
+
+**Verified.** `node --check` on `src/main.js`, `src/preload.js`, `src/renderer/app.js`, `mobile/extras.js`,
+`tools/build-mobile.js`. Full desktop smoke (`SSB_SMOKE_OUT=D:\Claude\work\smoke-sketch`): **failureCount 0, 0
+console errors** (533 results; 18 retired checks, which the suite leaves out of the count, report false —
+not compared with a run of the previous commit). New checks: the plate check on made-up
+records (colour painting, colour mezzotint, saturation 55, vase, empty landscape, empty street, nude, colour
+transparency and an unchecked 1.0.28 card refused; a low-colour engraving, a village fair, a graphite drawing
+with no colour data and an FSA photo pass); 1.0.28 cards and source-less queries dropped on load; the Library
+of Congress reader on a made-up answer (keeps the FSA item and a no-rights-text FSA item, drops "not
+evaluated", `access_restricted`, a foreign picture host; picks the ~800 px and ~400 px sizes; `discoverRef`
+refuses other addresses); the converter on a colourful 320×200 canvas gives a 320×200 grey JPEG (channel spread
+0) both directly and through a data: picture, and the main process accepts it and refuses a colour one; a save
+with the sketch is kept, a colour JPEG is refused (`not-a-sketch`) and a save with no sketch is refused;
+Practice from the web shows the two Google Images links and the note, opens them through `shell:open`, shows
+only the valid link of a pack holding a `javascript:` and a user-info link, and `masterPack().links` keeps only
+the valid owner link. Live (recorded and checked): 8 museum cards per run, all passing the check, all 8 card
+pictures drawn as sketches. Six saved-size sketches for the owner in `D:\Claude\work\sketch-samples\` (earlier
+tuning runs in its `first-run`, `second-run`, `third-run` folders); looked at: museum lithographs, etchings,
+drypoints and Lewis Hine photographs read as pencil plates; tuning moved γ/tone/black/grain/radius and added
+the softening pass, and dropped bare "street"/"village" titles (empty streets came through).
+
+**Not exercised / limits.** The Library of Congress JSON API answered every request from this PC with its
+Cloudflare "Just a moment…" page (HTTP 403) all session — from Node fetch, from Electron's own network stack
+and from an outside fetcher — so the LoC source has run live only as far as "asked for a pause → use the
+museum" (seen in a smoke run); its reader is tested on a made-up answer built from LoC's documented fields
+(`image_url`, `rights_advisory`, `partof`, `access_restricted`), not on a real response. Nothing on a phone:
+the new phone code (`mobile/extras.js`: search, thumbs, `discoverPicture`, saving the sketch Blob; CSP with
+loc.gov hosts) was not built into an APK or run; whether the WebView's canvas can read the pictures (object
+URLs from native fetch should be same-origin) is unverified, and the phone does not re-check that a saved
+sketch is grey (the PC does). Metadata cannot catch everything: a museum print of nude bathers titled
+"Women and Child at the Edge of the Water" passed (no subject words) — 👎 hides such a card and steers away.
+Pictures saved from Discover in 1.0.28 (colour) stay in the person's pictures; they were not converted.
+
+---
+
 ## 2026-12-01 — Released 1.0.28
 
 Commit 72577c5 (`feature/important-topics`, `main` fast-forwarded); GitHub release **v1.0.28** (latest) with

@@ -6,7 +6,9 @@
  * needs beyond Capacitor's template lives in the repo instead:
  *   - mobile/android-res/  launcher icons, round icons, adaptive-icon foreground,
  *                          splash screens and the icon background colour
- *   - mobile/android.json  versionCode and extra permissions
+ *   - mobile/android.json  versionCode, extra permissions, permissions a plugin
+ *                          brings that the app must not have (removePermissions),
+ *                          and patchMinApk (read by tools/make-patch.js)
  *   - package.json         versionName (the app version)
  *
  * Run after `npx cap add android` or `npx cap sync android`:
@@ -49,6 +51,18 @@ function main() {
   // with the same key, so the new app installs beside the old one instead.
   const gradlePath = path.join(APP, 'build.gradle');
   let gradle = fs.readFileSync(gradlePath, 'utf8');
+  // Android refuses an update whose versionCode is lower than the installed
+  // one, and Play refuses one that is not higher than the last upload. In
+  // 1.0.29 this file still said 26 while 1.0.28 had shipped as 29: stop here
+  // instead of building an APK nobody can install.
+  const code = Number(cfg.versionCode);
+  const inGradle = Number((/versionCode\s+(\d+)/.exec(gradle) || [])[1] || 0);
+  const released = Number(cfg.releasedVersionCode || 0);
+  if (!Number.isInteger(code) || code < inGradle || code <= released) {
+    console.error(`mobile/android.json versionCode ${cfg.versionCode} is not above the last release (${released}) ` +
+      `or is below android/app/build.gradle (${inGradle}). Raise it before building.`);
+    process.exit(1);
+  }
   gradle = gradle
     .replace(/versionCode\s+\d+/, `versionCode ${cfg.versionCode}`)
     .replace(/versionName\s+"[^"]*"/, `versionName "${pkg.version}"`);
@@ -63,6 +77,22 @@ function main() {
       manifest = manifest.replace(
         /(\s*)<uses-permission android:name="android.permission.INTERNET" \/>/,
         `$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="${perm}" />`
+      );
+    }
+  }
+  // Permissions a plugin declares that the app must not have, removed at the
+  // manifest merge: SCHEDULE_EXACT_ALARM (local-notifications) - the
+  // notifications are inexact on purpose, so no "Alarms & reminders" grant.
+  const removals = cfg.removePermissions || [];
+  if (removals.length && !manifest.includes('xmlns:tools=')) {
+    manifest = manifest.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android"',
+      '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n    xmlns:tools="http://schemas.android.com/tools"');
+  }
+  for (const perm of removals) {
+    if (!manifest.includes(`android:name="${perm}" tools:node="remove"`)) {
+      manifest = manifest.replace(
+        /(\s*)<uses-permission android:name="android.permission.INTERNET" \/>/,
+        `$1<uses-permission android:name="android.permission.INTERNET" />$1<uses-permission android:name="${perm}" tools:node="remove" />`
       );
     }
   }
@@ -96,7 +126,7 @@ function main() {
   }
 
   console.log(`android prepared: ${cfg.applicationId || 'id unchanged'}, version ${pkg.version} (code ${cfg.versionCode}), ` +
-    `permissions ${(cfg.permissions || []).join(', ') || 'none'}, ${files} resource files`);
+    `permissions ${(cfg.permissions || []).join(', ') || 'none'}, removed ${removals.join(', ') || 'none'}, ${files} resource files`);
 }
 
 main();

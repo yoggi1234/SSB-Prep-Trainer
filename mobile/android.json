@@ -1,5 +1,8 @@
 {
   "applicationId": "in.ssbprep.trainer2",
-  "versionCode": 26,
-  "permissions": ["android.permission.VIBRATE"]
+  "versionCode": 30,
+  "releasedVersionCode": 29,
+  "permissions": ["android.permission.VIBRATE"],
+  "removePermissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+  "patchMinApk": "1.0.29"
 }

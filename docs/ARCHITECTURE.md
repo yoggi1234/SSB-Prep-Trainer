@@ -57,7 +57,7 @@ arrow-key movement sized by the computed grid column count.
 | TAT bin | `tat:remove` copies a bundled picture into `userData/tat-bin/` and records it; `binnedKeys()` hides binned and permanently deleted ids from `tat:library`, `tat:classic` and `tat:images`. `tat:restore`, `tat:purge`, `tat:emptyBin` and `tat:resetGone` manage it. User files are never deleted from disk. |
 | Lecturette points | `lectures:live` fetches up to eight Google News points for a topic, writes `userData/live-data/<id>.json` plus an `index.json`, and reuses the copy for 90 days. A failed or refused fetch returns the saved copy flagged `offline: true`; it never deletes it. |
 | Dictionary | 147,417 words shipped as data, indexed lazily in the main process on first library use. |
-| Network | Only for optional features: Datamuse (word/meaning/topic), Art Institute of Chicago + The Met (pictures), Google News (lecturette topics). `onlineAllowed()` gates every call. |
+| Network | Only for optional features: Datamuse (word/meaning/topic), Art Institute of Chicago + The Met (pictures), Library of Congress photos (Discover, free-to-use items only), Google News (lecturette topics). `onlineAllowed()` gates every call. |
 | Digest | Resolves Python, checks the four libraries, copies the engine into user data on launch, spawns `python -m newsdigest …`, streams stdout/stderr to the renderer. |
 | Logging | `initLogger()` wraps `console.log`/`console.error`, captures `uncaughtException` and `unhandledRejection`, and appends to a rotating file. |
 | Smoke | `runSmoke()` is the executable specification (see `docs/DEBUGGING.md`). |
@@ -78,6 +78,8 @@ Everything the renderer can do, by channel prefix:
 - `digest:status`, `digest:run`, `digest:cancel`, `digest:config:get`, `digest:config:set`,
   `digest:files`, `digest:open`, `digest:pickPdfs`
 - `power:block`, `shell:open`
+- `discover:pictures` (`src` aic|loc), `discover:thumb` (also a `dataUrl`), `discover:picture` (full picture as data,
+  nothing written), `discover:pictureSave` (stores only the grey pencil sketch the page drew)
 - `log:append`, `log:tail`, `log:openFolder`
 - `diag:info`, `diag:save`
 
@@ -97,8 +99,18 @@ The phone has no main process, so `window.api` is assembled in the page from one
 | `mobile/online.js` | Datamuse lookups, live news, per-topic live points, and the online switch (`SSB.online.enabled()`) |
 | `mobile/digest.js` | the phone's twelve-section edition, its 20-minute cache, the reference-edition fallback, and the desktop-only digest answers |
 | `mobile/museum.js` | public-domain plates from Wikimedia Commons, kept in IndexedDB |
+| `mobile/notify.js` | WAT tips / News / App update notifications through `@capacitor/local-notifications`: one channel ("Tips and news"), the permission prompt, replacing the 48-hour schedule (ids 70000–78999, all inexact), immediate ones (79000+), taps handed to the page |
+| `mobile/updates.js` | signed web patches through `@capgo/capacitor-updater` in manual mode: reads `patch.json` from the `content` branch, checks it (`src/renderer/patch-core.js`, public key in the file), downloads with the signed SHA-256 as the plugin's checksum, switches at the next start or on Restart, `notifyAppReady` once Home is drawn |
 | `mobile/platform.js` | gallery pictures, clipboard export, wake lock, hardware back button, diagnostics |
 | `mobile/api.js` | the facade: merges the modules' `api` fragments into `window.api` |
+
+Two pure files in `src/renderer/` are shared by the page, the phone bridge, the desktop smoke
+(`require()`) and the tools: `notify-core.js` (`window.SSB_NOTIFY`: the WAT line picker, the headline
+trimmer, the scheduler and the 48-hour plan; loaded by `index.html` on both platforms, since Home's
+"WAT of the hour" row uses it) and `patch-core.js` (`window.SSB_PATCH`: the canonical signed string
+and the manifest check; loaded only in the phone build, before the bridge, and by
+`tools/make-patch.js`). The PC never schedules a notification or installs a patch: those bridge
+functions exist only on the phone, and the page checks for them.
 
 Each module registers `SSB.<name> = { api: {…} }`; helper exports (`SSB.net.getJson`,
 `SSB.online.enabled`) are for the other modules, never for the renderer. The facade owns nothing but

@@ -35,6 +35,7 @@ contextBridge.exposeInMainWorld('api', {
   // of them saved as your own TAT/PPDT picture (❤️ Add).
   discoverPictures: (opts) => ipcRenderer.invoke('discover:pictures', opts),
   discoverThumb: (rec) => ipcRenderer.invoke('discover:thumb', rec),
+  discoverPicture: (rec) => ipcRenderer.invoke('discover:picture', rec),
   discoverPictureSave: (rec) => ipcRenderer.invoke('discover:pictureSave', rec),
 
   // Lecturette: bundled topics in the 3-minute SSB pattern + hot topics.

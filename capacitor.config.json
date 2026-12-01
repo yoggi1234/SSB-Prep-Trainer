@@ -9,6 +9,23 @@
   "plugins": {
     "CapacitorHttp": {
       "enabled": true
+    },
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "updateUrl": "",
+      "statsUrl": "",
+      "channelUrl": "",
+      "appReadyTimeout": 30000,
+      "responseTimeout": 60,
+      "autoDeleteFailed": true,
+      "autoDeletePrevious": true,
+      "resetWhenUpdate": true,
+      "shakeMenu": false,
+      "allowModifyUrl": false
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_ssb",
+      "iconColor": "#64bf71"
     }
   }
 }
