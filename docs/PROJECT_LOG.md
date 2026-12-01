@@ -5,6 +5,20 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-01 (late) — 1.0.29 released
+
+- GitHub release v1.0.29 (Latest): APK 36,780,649 bytes (SHA-256 e281ccd9…0409351, same signer as
+  1.0.28, versionCode 30), Windows zip 183,612,334 (cb464a0b…bae477a), portable exe 128,483,776
+  (3f065fef…fe24773). Branch and main at d1ac6ec.
+- Verified before publishing: full source smoke 0 failures / 0 console errors; verify-package: all
+  packaged files match source; packaged smoke 505 checks, 0 console errors, stopped at the known
+  missing test-only newspaper fixture (as in 1.0.28); phone test copy for Add your image.
+- Owner's PC: the master copy runs from this folder (desktop shortcut); its share folder holds the
+  1.0.29 zip and APK. The user copy in Desktop\Maps is now the 1.0.29 zip (the 1.0.27 zip removed).
+- Next release: set `releasedVersionCode` to 30 in `mobile/android.json`.
+
+---
+
 ## 2026-12-01 (evening) — 1.0.29: news lines rewritten, notification and patch holes closed, full audit
 
 **Why.** The phone test showed a broken News line ("News MATCH 93, 24 Jan 2027") and What's new
@@ -61,8 +75,8 @@ notification read "WOMEN government staff entitled to 180-day maternity leave"; 
   its main/mobile handlers and their pure smoke checks are left in place but unreachable from the
   screen; the online picture search is no longer run by the smoke. Checked on the phone (test copy):
   the tab, its three buttons, and the button opening the phone's photo picker.
-- Master Owner desk: **Share the app** keeps the newest release's Windows zip and APK in
-  `Documents\SSB Prep Trainer share` (downloaded from GitHub, checked against the release size,
+- Master Owner desk: **Share the app** keeps the newest release's Windows zip and APK in the app's
+  data folder, `share\` (on the owner's PC `D:\Claude\app-data\SSB Prep Trainer\share`; downloaded from GitHub, checked against the release size,
   older versions removed, re-checked every six hours while online). Save a copy…, Show in folder,
   Copy link. Main takes only a file name from that folder (`share:*` handlers, master only).
 

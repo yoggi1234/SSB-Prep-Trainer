@@ -733,12 +733,14 @@ ipcMain.handle('update:check', async () => {
 
 /* ------------------------------------------------- share the app (master) */
 // The owner's PC keeps the latest user copy (Windows zip) and phone APK in
-// Documents\SSB Prep Trainer share, fetched from the newest GitHub release, so
+// the app's data folder (share\), fetched from the newest GitHub release, so
 // they can be saved to a pen drive or shared at any time, even offline.
 const SHARE_REPO = 'https://api.github.com/repos/yoggi1234/SSB-Prep-Trainer/releases/latest';
 const SHARE_PICK = [/-win-x64\.zip$/i, /-android\.apk$/i];
 function shareDir() {
-  return SMOKE ? path.join(os.tmpdir(), 'ssb-smoke-share') : path.join(app.getPath('documents'), 'SSB Prep Trainer share');
+  // Inside the app's own data folder (on the owner's PC that is on D:, where
+  // he keeps everything); "Show in folder" opens it.
+  return SMOKE ? path.join(os.tmpdir(), 'ssb-smoke-share') : path.join(app.getPath('userData'), 'share');
 }
 function shareMetaPath() {
   return path.join(shareDir(), 'share.json');
