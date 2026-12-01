@@ -1,0 +1,8951 @@
+{
+ "format": 1,
+ "made": "tools/make-oir.js (original, rule-made; answers computed and re-checked by tools/check-oir.js)",
+ "test": {
+  "questions": 40,
+  "minutes": 30,
+  "note": "A real OIR paper is two tests of verbal and non-verbal questions; practise at about 40 questions in 30 minutes."
+ },
+ "items": [
+  {
+   "id": "number-series-001",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 48, 63, 80, 99, 120, ?",
+   "options": [
+    "165",
+    "99",
+    "143",
+    "110"
+   ],
+   "answer": 2,
+   "explain": "The numbers are squares (7², 8², …) minus 1.",
+   "check": {
+    "terms": [
+     48,
+     63,
+     80,
+     99,
+     120
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-002",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 5, 17, 29, 41, 53, ?",
+   "options": [
+    "50",
+    "70",
+    "65",
+    "85"
+   ],
+   "answer": 2,
+   "explain": "Each number is 12 more than the one before.",
+   "check": {
+    "terms": [
+     5,
+     17,
+     29,
+     41,
+     53
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-003",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 28, 51, 30, 49, 32, ?",
+   "options": [
+    "31",
+    "51",
+    "63",
+    "47"
+   ],
+   "answer": 3,
+   "explain": "Two series take turns: 28, 30, 32 (add 2) and 51, 49, … (subtract 2).",
+   "check": {
+    "terms": [
+     28,
+     51,
+     30,
+     49,
+     32
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-004",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 13, 16, 22, 31, 43, ?",
+   "options": [
+    "43",
+    "58",
+    "48",
+    "73"
+   ],
+   "answer": 1,
+   "explain": "The gaps grow by 3 each time (3, 6, 9, …).",
+   "check": {
+    "terms": [
+     13,
+     16,
+     22,
+     31,
+     43
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-005",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 39, 56, 73, 90, 107, ?",
+   "options": [
+    "114",
+    "134",
+    "164",
+    "124"
+   ],
+   "answer": 3,
+   "explain": "Each number is 17 more than the one before.",
+   "check": {
+    "terms": [
+     39,
+     56,
+     73,
+     90,
+     107
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-006",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 18, 26, 34, 42, 50, ?",
+   "options": [
+    "38",
+    "48",
+    "58",
+    "43"
+   ],
+   "answer": 2,
+   "explain": "Each number is 8 more than the one before.",
+   "check": {
+    "terms": [
+     18,
+     26,
+     34,
+     42,
+     50
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-007",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 18, 27, 38, 51, 66, ?",
+   "options": [
+    "111",
+    "62",
+    "55",
+    "83"
+   ],
+   "answer": 3,
+   "explain": "The numbers are squares (4², 5², …) plus 2.",
+   "check": {
+    "terms": [
+     18,
+     27,
+     38,
+     51,
+     66
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-008",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 6, 18, 54, 162, 486, ?",
+   "options": [
+    "1458",
+    "1341",
+    "1575",
+    "1692"
+   ],
+   "answer": 0,
+   "explain": "Each number is 3 times the one before.",
+   "check": {
+    "terms": [
+     6,
+     18,
+     54,
+     162,
+     486
+    ],
+    "kind": "mul"
+   }
+  },
+  {
+   "id": "number-series-009",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 5, 69, 9, 64, 13, ?",
+   "options": [
+    "59",
+    "39",
+    "49",
+    "44"
+   ],
+   "answer": 0,
+   "explain": "Two series take turns: 5, 9, 13 (add 4) and 69, 64, … (subtract 5).",
+   "check": {
+    "terms": [
+     5,
+     69,
+     9,
+     64,
+     13
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-010",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 5, 9, 15, 23, 33, ?",
+   "options": [
+    "49",
+    "45",
+    "33",
+    "53"
+   ],
+   "answer": 1,
+   "explain": "The gaps grow by 2 each time (4, 6, 8, …).",
+   "check": {
+    "terms": [
+     5,
+     9,
+     15,
+     23,
+     33
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-011",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 3, 8, 18, 38, 78, ?",
+   "options": [
+    "158",
+    "171",
+    "197",
+    "184"
+   ],
+   "answer": 0,
+   "explain": "Each number is doubled and 2 is added.",
+   "check": {
+    "terms": [
+     3,
+     8,
+     18,
+     38,
+     78
+    ],
+    "kind": "addmul"
+   }
+  },
+  {
+   "id": "number-series-012",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 4, 9, 16, 25, 36, ?",
+   "options": [
+    "57",
+    "33",
+    "49",
+    "65"
+   ],
+   "answer": 2,
+   "explain": "The numbers are squares (2², 3², …).",
+   "check": {
+    "terms": [
+     4,
+     9,
+     16,
+     25,
+     36
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-013",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 13, 27, 41, 55, 69, ?",
+   "options": [
+    "104",
+    "69",
+    "76",
+    "83"
+   ],
+   "answer": 3,
+   "explain": "Each number is 14 more than the one before.",
+   "check": {
+    "terms": [
+     13,
+     27,
+     41,
+     55,
+     69
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-014",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 1, 3, 9, 27, 81, ?",
+   "options": [
+    "319",
+    "243",
+    "186",
+    "167"
+   ],
+   "answer": 1,
+   "explain": "Each number is 3 times the one before.",
+   "check": {
+    "terms": [
+     1,
+     3,
+     9,
+     27,
+     81
+    ],
+    "kind": "mul"
+   }
+  },
+  {
+   "id": "number-series-015",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 17, 90, 20, 87, 23, ?",
+   "options": [
+    "77",
+    "70",
+    "84",
+    "98"
+   ],
+   "answer": 2,
+   "explain": "Two series take turns: 17, 20, 23 (add 3) and 90, 87, … (subtract 3).",
+   "check": {
+    "terms": [
+     17,
+     90,
+     20,
+     87,
+     23
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-016",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 65, 82, 101, 122, 145, ?",
+   "options": [
+    "184",
+    "170",
+    "156",
+    "198"
+   ],
+   "answer": 1,
+   "explain": "The numbers are squares (8², 9², …) plus 1.",
+   "check": {
+    "terms": [
+     65,
+     82,
+     101,
+     122,
+     145
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-017",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 49, 64, 81, 100, 121, ?",
+   "options": [
+    "96",
+    "144",
+    "120",
+    "156"
+   ],
+   "answer": 1,
+   "explain": "The numbers are squares (7², 8², …).",
+   "check": {
+    "terms": [
+     49,
+     64,
+     81,
+     100,
+     121
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-018",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 21, 62, 23, 57, 25, ?",
+   "options": [
+    "52",
+    "36",
+    "56",
+    "40"
+   ],
+   "answer": 0,
+   "explain": "Two series take turns: 21, 23, 25 (add 2) and 62, 57, … (subtract 5).",
+   "check": {
+    "terms": [
+     21,
+     62,
+     23,
+     57,
+     25
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-019",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 14, 87, 18, 85, 22, ?",
+   "options": [
+    "111",
+    "90",
+    "83",
+    "69"
+   ],
+   "answer": 2,
+   "explain": "Two series take turns: 14, 18, 22 (add 4) and 87, 85, … (subtract 2).",
+   "check": {
+    "terms": [
+     14,
+     87,
+     18,
+     85,
+     22
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-020",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 1, 3, 7, 15, 31, ?",
+   "options": [
+    "63",
+    "78",
+    "43",
+    "48"
+   ],
+   "answer": 0,
+   "explain": "Each number is doubled and 1 is added.",
+   "check": {
+    "terms": [
+     1,
+     3,
+     7,
+     15,
+     31
+    ],
+    "kind": "addmul"
+   }
+  },
+  {
+   "id": "number-series-021",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 36, 49, 64, 81, 100, ?",
+   "options": [
+    "111",
+    "131",
+    "141",
+    "121"
+   ],
+   "answer": 3,
+   "explain": "The numbers are squares (6², 7², …).",
+   "check": {
+    "terms": [
+     36,
+     49,
+     64,
+     81,
+     100
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-022",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 29, 35, 41, 47, 53, ?",
+   "options": [
+    "59",
+    "39",
+    "74",
+    "54"
+   ],
+   "answer": 0,
+   "explain": "Each number is 6 more than the one before.",
+   "check": {
+    "terms": [
+     29,
+     35,
+     41,
+     47,
+     53
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-023",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 5, 10, 17, 26, 37, ?",
+   "options": [
+    "58",
+    "66",
+    "50",
+    "34"
+   ],
+   "answer": 2,
+   "explain": "The numbers are squares (2², 3², …) plus 1.",
+   "check": {
+    "terms": [
+     5,
+     10,
+     17,
+     26,
+     37
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-024",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 10, 17, 26, 37, 50, ?",
+   "options": [
+    "65",
+    "60",
+    "55",
+    "75"
+   ],
+   "answer": 0,
+   "explain": "The numbers are squares (3², 4², …) plus 1.",
+   "check": {
+    "terms": [
+     10,
+     17,
+     26,
+     37,
+     50
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-025",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 12, 17, 24, 33, 44, ?",
+   "options": [
+    "47",
+    "57",
+    "52",
+    "77"
+   ],
+   "answer": 1,
+   "explain": "The gaps grow by 2 each time (5, 7, 9, …).",
+   "check": {
+    "terms": [
+     12,
+     17,
+     24,
+     33,
+     44
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-026",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 3, 9, 27, 81, 243, ?",
+   "options": [
+    "787",
+    "555",
+    "845",
+    "729"
+   ],
+   "answer": 3,
+   "explain": "Each number is 3 times the one before.",
+   "check": {
+    "terms": [
+     3,
+     9,
+     27,
+     81,
+     243
+    ],
+    "kind": "mul"
+   }
+  },
+  {
+   "id": "number-series-027",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 6, 11, 18, 27, 38, ?",
+   "options": [
+    "47",
+    "67",
+    "59",
+    "51"
+   ],
+   "answer": 3,
+   "explain": "The numbers are squares (2², 3², …) plus 2.",
+   "check": {
+    "terms": [
+     6,
+     11,
+     18,
+     27,
+     38
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-028",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 15, 24, 35, 48, 63, ?",
+   "options": [
+    "104",
+    "98",
+    "92",
+    "80"
+   ],
+   "answer": 3,
+   "explain": "The numbers are squares (4², 5², …) minus 1.",
+   "check": {
+    "terms": [
+     15,
+     24,
+     35,
+     48,
+     63
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-029",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 30, 77, 35, 74, 40, ?",
+   "options": [
+    "95",
+    "89",
+    "59",
+    "71"
+   ],
+   "answer": 3,
+   "explain": "Two series take turns: 30, 35, 40 (add 5) and 77, 74, … (subtract 3).",
+   "check": {
+    "terms": [
+     30,
+     77,
+     35,
+     74,
+     40
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-030",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 1, 5, 13, 29, 61, ?",
+   "options": [
+    "155",
+    "95",
+    "145",
+    "125"
+   ],
+   "answer": 3,
+   "explain": "Each number is doubled and 3 is added.",
+   "check": {
+    "terms": [
+     1,
+     5,
+     13,
+     29,
+     61
+    ],
+    "kind": "addmul"
+   }
+  },
+  {
+   "id": "number-series-031",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 4, 9, 17, 28, 42, ?",
+   "options": [
+    "74",
+    "39",
+    "59",
+    "64"
+   ],
+   "answer": 2,
+   "explain": "The gaps grow by 3 each time (5, 8, 11, …).",
+   "check": {
+    "terms": [
+     4,
+     9,
+     17,
+     28,
+     42
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-032",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 8, 15, 24, 35, 48, ?",
+   "options": [
+    "58",
+    "53",
+    "63",
+    "73"
+   ],
+   "answer": 2,
+   "explain": "The numbers are squares (3², 4², …) minus 1.",
+   "check": {
+    "terms": [
+     8,
+     15,
+     24,
+     35,
+     48
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-033",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 10, 15, 22, 31, 42, ?",
+   "options": [
+    "51",
+    "43",
+    "55",
+    "67"
+   ],
+   "answer": 2,
+   "explain": "The gaps grow by 2 each time (5, 7, 9, …).",
+   "check": {
+    "terms": [
+     10,
+     15,
+     22,
+     31,
+     42
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-034",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 40, 45, 50, 55, 60, ?",
+   "options": [
+    "45",
+    "65",
+    "55",
+    "50"
+   ],
+   "answer": 1,
+   "explain": "Each number is 5 more than the one before.",
+   "check": {
+    "terms": [
+     40,
+     45,
+     50,
+     55,
+     60
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-035",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 30, 62, 36, 56, 42, ?",
+   "options": [
+    "66",
+    "50",
+    "58",
+    "62"
+   ],
+   "answer": 1,
+   "explain": "Two series take turns: 30, 36, 42 (add 6) and 62, 56, … (subtract 6).",
+   "check": {
+    "terms": [
+     30,
+     62,
+     36,
+     56,
+     42
+    ],
+    "kind": "alt"
+   }
+  },
+  {
+   "id": "number-series-036",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 7, 17, 27, 37, 47, ?",
+   "options": [
+    "67",
+    "57",
+    "62",
+    "42"
+   ],
+   "answer": 1,
+   "explain": "Each number is 10 more than the one before.",
+   "check": {
+    "terms": [
+     7,
+     17,
+     27,
+     37,
+     47
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "number-series-037",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 11, 16, 23, 32, 43, ?",
+   "options": [
+    "56",
+    "72",
+    "68",
+    "44"
+   ],
+   "answer": 0,
+   "explain": "The gaps grow by 2 each time (5, 7, 9, …).",
+   "check": {
+    "terms": [
+     11,
+     16,
+     23,
+     32,
+     43
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-038",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 15, 17, 21, 27, 35, ?",
+   "options": [
+    "41",
+    "29",
+    "57",
+    "45"
+   ],
+   "answer": 3,
+   "explain": "The gaps grow by 2 each time (2, 4, 6, …).",
+   "check": {
+    "terms": [
+     15,
+     17,
+     21,
+     27,
+     35
+    ],
+    "kind": "diff"
+   }
+  },
+  {
+   "id": "number-series-039",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 80, 99, 120, 143, 168, ?",
+   "options": [
+    "195",
+    "227",
+    "259",
+    "243"
+   ],
+   "answer": 0,
+   "explain": "The numbers are squares (9², 10², …) minus 1.",
+   "check": {
+    "terms": [
+     80,
+     99,
+     120,
+     143,
+     168
+    ],
+    "kind": "square"
+   }
+  },
+  {
+   "id": "number-series-040",
+   "type": "number-series",
+   "level": "easy",
+   "q": "What comes next? 3, 10, 17, 24, 31, ?",
+   "options": [
+    "38",
+    "50",
+    "35",
+    "41"
+   ],
+   "answer": 0,
+   "explain": "Each number is 7 more than the one before.",
+   "check": {
+    "terms": [
+     3,
+     10,
+     17,
+     24,
+     31
+    ],
+    "kind": "add"
+   }
+  },
+  {
+   "id": "letter-series-001",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? CJ, FM, IP, LS, ?",
+   "options": [
+    "LS",
+    "PW",
+    "RY",
+    "OV"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 2,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-002",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? SZ, XE, CJ, HO, ?",
+   "options": [
+    "HO",
+    "NU",
+    "MT",
+    "RY"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 5 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 18,
+    "step": 5,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-003",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? T, W, Z, C, ?",
+   "options": [
+    "C",
+    "G",
+    "I",
+    "F"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 3 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 19,
+    "step": 3,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-004",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? H, L, P, T, ?",
+   "options": [
+    "X",
+    "T",
+    "B",
+    "Y"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 4 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 7,
+    "step": 4,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-005",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? CJ, EL, GN, IP, ?",
+   "options": [
+    "IP",
+    "MT",
+    "LS",
+    "KR"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 2 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 2,
+    "step": 2,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-006",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? Y, Z, A, B, ?",
+   "options": [
+    "B",
+    "D",
+    "C",
+    "E"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 1 letter forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 24,
+    "step": 1,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-007",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? Y, D, I, N, ?",
+   "options": [
+    "S",
+    "X",
+    "T",
+    "N"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 5 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 24,
+    "step": 5,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-008",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? TA, WD, ZG, CJ, ?",
+   "options": [
+    "GN",
+    "CJ",
+    "IP",
+    "FM"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 19,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-009",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? LS, MT, NU, OV, ?",
+   "options": [
+    "PW",
+    "OV",
+    "QX",
+    "RY"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 11,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-010",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? UB, XE, AH, DK, ?",
+   "options": [
+    "JQ",
+    "GN",
+    "DK",
+    "HO"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 20,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-011",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? ZG, DK, HO, LS, ?",
+   "options": [
+    "LS",
+    "PW",
+    "TA",
+    "QX"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 4 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 25,
+    "step": 4,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-012",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? MT, NU, OV, PW, ?",
+   "options": [
+    "RY",
+    "SZ",
+    "PW",
+    "QX"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 12,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-013",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? KR, PW, UB, ZG, ?",
+   "options": [
+    "FM",
+    "EL",
+    "JQ",
+    "ZG"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 5 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 10,
+    "step": 5,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-014",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? V, Z, D, H, ?",
+   "options": [
+    "M",
+    "H",
+    "P",
+    "L"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 4 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 21,
+    "step": 4,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-015",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? M, N, O, P, ?",
+   "options": [
+    "Q",
+    "P",
+    "R",
+    "S"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 1 letter forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 12,
+    "step": 1,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-016",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? LS, QX, VC, AH, ?",
+   "options": [
+    "GN",
+    "AH",
+    "KR",
+    "FM"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 5 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 11,
+    "step": 5,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-017",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? ZG, BI, DK, FM, ?",
+   "options": [
+    "JQ",
+    "IP",
+    "HO",
+    "FM"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 2 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 25,
+    "step": 2,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-018",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? D, F, H, J, ?",
+   "options": [
+    "L",
+    "J",
+    "M",
+    "N"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 3,
+    "step": 2,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-019",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? BI, EL, HO, KR, ?",
+   "options": [
+    "KR",
+    "OV",
+    "NU",
+    "QX"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 1,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-020",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? J, K, L, M, ?",
+   "options": [
+    "M",
+    "P",
+    "O",
+    "N"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 1 letter forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 9,
+    "step": 1,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-021",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? H, K, N, Q, ?",
+   "options": [
+    "T",
+    "Q",
+    "U",
+    "W"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 3 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 7,
+    "step": 3,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-022",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? Q, S, U, W, ?",
+   "options": [
+    "Y",
+    "W",
+    "A",
+    "Z"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 16,
+    "step": 2,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-023",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? WD, YF, AH, CJ, ?",
+   "options": [
+    "EL",
+    "CJ",
+    "GN",
+    "FM"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 22,
+    "step": 2,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-024",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? V, X, Z, B, ?",
+   "options": [
+    "D",
+    "B",
+    "F",
+    "E"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 21,
+    "step": 2,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-025",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? M, Q, U, Y, ?",
+   "options": [
+    "D",
+    "C",
+    "G",
+    "Y"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 4 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 12,
+    "step": 4,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-026",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? UB, VC, WD, XE, ?",
+   "options": [
+    "YF",
+    "XE",
+    "AH",
+    "ZG"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 20,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-027",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? WD, ZG, CJ, FM, ?",
+   "options": [
+    "LS",
+    "IP",
+    "FM",
+    "JQ"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 22,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-028",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? FM, KR, PW, UB, ?",
+   "options": [
+    "AH",
+    "EL",
+    "ZG",
+    "UB"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 5 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 5,
+    "step": 5,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-029",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? W, X, Y, Z, ?",
+   "options": [
+    "C",
+    "A",
+    "B",
+    "Z"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 1 letter forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 22,
+    "step": 1,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-030",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? P, R, T, V, ?",
+   "options": [
+    "X",
+    "Z",
+    "V",
+    "Y"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 15,
+    "step": 2,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-031",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? FM, IP, LS, OV, ?",
+   "options": [
+    "OV",
+    "UB",
+    "SZ",
+    "RY"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 5,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-032",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? A, F, K, P, ?",
+   "options": [
+    "Z",
+    "U",
+    "P",
+    "V"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 5 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 0,
+    "step": 5,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-033",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? ZG, CJ, FM, IP, ?",
+   "options": [
+    "MT",
+    "OV",
+    "IP",
+    "LS"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 3 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 25,
+    "step": 3,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-034",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? TA, UB, VC, WD, ?",
+   "options": [
+    "YF",
+    "XE",
+    "ZG",
+    "WD"
+   ],
+   "answer": 1,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 19,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-035",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? N, S, X, C, ?",
+   "options": [
+    "C",
+    "I",
+    "M",
+    "H"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 5 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 13,
+    "step": 5,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-036",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? X, C, H, M, ?",
+   "options": [
+    "W",
+    "M",
+    "S",
+    "R"
+   ],
+   "answer": 3,
+   "explain": "Each step moves 5 letters forward in the alphabet (Z wraps to A).",
+   "check": {
+    "start": 23,
+    "step": 5,
+    "len": 1
+   }
+  },
+  {
+   "id": "letter-series-037",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? KR, LS, MT, NU, ?",
+   "options": [
+    "OV",
+    "PW",
+    "NU",
+    "QX"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 10,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-038",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? QX, SZ, UB, WD, ?",
+   "options": [
+    "YF",
+    "ZG",
+    "WD",
+    "AH"
+   ],
+   "answer": 0,
+   "explain": "Each step moves 2 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 16,
+    "step": 2,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-039",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? EL, GN, IP, KR, ?",
+   "options": [
+    "KR",
+    "NU",
+    "MT",
+    "OV"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 2 letters forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 4,
+    "step": 2,
+    "len": 2
+   }
+  },
+  {
+   "id": "letter-series-040",
+   "type": "letter-series",
+   "level": "easy",
+   "q": "What comes next? GN, HO, IP, JQ, ?",
+   "options": [
+    "JQ",
+    "MT",
+    "KR",
+    "LS"
+   ],
+   "answer": 2,
+   "explain": "Each step moves 1 letter forward in the alphabet; the second letter stays 7 after the first (Z wraps to A).",
+   "check": {
+    "start": 6,
+    "step": 1,
+    "len": 2
+   }
+  },
+  {
+   "id": "coding-001",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SWORD is written as RVNQC, how is VALOUR written in that code?",
+   "options": [
+    "VALOUR",
+    "WBMPVS",
+    "UZKNTQ",
+    "TYJMSP"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "SWORD",
+    "b": "VALOUR",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-002",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FLAG is written as GMBH, how is TROOP written in that code?",
+   "options": [
+    "USPPQ",
+    "SQNNO",
+    "VTQQR",
+    "TROOP"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "FLAG",
+    "b": "TROOP",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-003",
+   "type": "coding",
+   "level": "easy",
+   "q": "If ARMY is written as ZQLX, how is RIFLE written in that code?",
+   "options": [
+    "QHEKD",
+    "SJGMF",
+    "PGDJC",
+    "RIFLE"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "ARMY",
+    "b": "RIFLE",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-004",
+   "type": "coding",
+   "level": "easy",
+   "q": "If RANK is written as TCPM, how is GUARD written in that code?",
+   "options": [
+    "IWCTF",
+    "ESYPB",
+    "JXDUG",
+    "HVBSE"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 2 places forward in the alphabet.",
+   "check": {
+    "a": "RANK",
+    "b": "GUARD",
+    "k": 2
+   }
+  },
+  {
+   "id": "coding-005",
+   "type": "coding",
+   "level": "easy",
+   "q": "If HONOUR is written as IPOPVS, how is ARMY written in that code?",
+   "options": [
+    "CTOA",
+    "ARMY",
+    "ZQLX",
+    "BSNZ"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "HONOUR",
+    "b": "ARMY",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-006",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FOCUS is written as IRFXV, how is PLANE written in that code?",
+   "options": [
+    "SODQH",
+    "MIXKB",
+    "RNCPG",
+    "TPERI"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "FOCUS",
+    "b": "PLANE",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-007",
+   "type": "coding",
+   "level": "easy",
+   "q": "If MARCH is written as QEVGL, how is TANK written in that code?",
+   "options": [
+    "PWJG",
+    "YFSP",
+    "WDQN",
+    "XERO"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "MARCH",
+    "b": "TANK",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-008",
+   "type": "coding",
+   "level": "easy",
+   "q": "If ARMY is written as YPKW, how is PLANE written in that code?",
+   "options": [
+    "OKZMD",
+    "RNCPG",
+    "MIXKB",
+    "NJYLC"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 2 places back in the alphabet.",
+   "check": {
+    "a": "ARMY",
+    "b": "PLANE",
+    "k": -2
+   }
+  },
+  {
+   "id": "coding-009",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FORT is written as GPSU, how is VALOUR written in that code?",
+   "options": [
+    "VALOUR",
+    "WBMPVS",
+    "UZKNTQ",
+    "XCNQWT"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "FORT",
+    "b": "VALOUR",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-010",
+   "type": "coding",
+   "level": "easy",
+   "q": "If TRUST is written as WUXVW, how is LEADER written in that code?",
+   "options": [
+    "IBXABO",
+    "NGCFGT",
+    "OHDGHU",
+    "PIEHIV"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "TRUST",
+    "b": "LEADER",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-011",
+   "type": "coding",
+   "level": "easy",
+   "q": "If LEADER is written as MFBEFS, how is COURAGE written in that code?",
+   "options": [
+    "COURAGE",
+    "DPVSBHF",
+    "EQWTCIG",
+    "BNTQZFD"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "LEADER",
+    "b": "COURAGE",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-012",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SPIRIT is written as VSLULW, how is ARMY written in that code?",
+   "options": [
+    "DUPB",
+    "EVQC",
+    "XOJV",
+    "CTOA"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "SPIRIT",
+    "b": "ARMY",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-013",
+   "type": "coding",
+   "level": "easy",
+   "q": "If COURAGE is written as GSYVEKI, how is FOCUS written in that code?",
+   "options": [
+    "BKYQO",
+    "IRFXV",
+    "JSGYW",
+    "KTHZX"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "COURAGE",
+    "b": "FOCUS",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-014",
+   "type": "coding",
+   "level": "easy",
+   "q": "If COURAGE is written as GSYVEKI, how is RIFLE written in that code?",
+   "options": [
+    "ULIOH",
+    "VMJPI",
+    "NEBHA",
+    "WNKQJ"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "COURAGE",
+    "b": "RIFLE",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-015",
+   "type": "coding",
+   "level": "easy",
+   "q": "If TANK is written as RYLI, how is UNITY written in that code?",
+   "options": [
+    "TMHSX",
+    "RKFQV",
+    "WPKVA",
+    "SLGRW"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 2 places back in the alphabet.",
+   "check": {
+    "a": "TANK",
+    "b": "UNITY",
+    "k": -2
+   }
+  },
+  {
+   "id": "coding-016",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FORT is written as GPSU, how is NAVY written in that code?",
+   "options": [
+    "PCXA",
+    "NAVY",
+    "OBWZ",
+    "MZUX"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "FORT",
+    "b": "NAVY",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-017",
+   "type": "coding",
+   "level": "easy",
+   "q": "If CADET is written as BZCDS, how is BADGE written in that code?",
+   "options": [
+    "ZYBEC",
+    "CBEHF",
+    "AZCFD",
+    "BADGE"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "CADET",
+    "b": "BADGE",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-018",
+   "type": "coding",
+   "level": "easy",
+   "q": "If COURAGE is written as BNTQZFD, how is CAMP written in that code?",
+   "options": [
+    "DBNQ",
+    "AYKN",
+    "CAMP",
+    "BZLO"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "COURAGE",
+    "b": "CAMP",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-019",
+   "type": "coding",
+   "level": "easy",
+   "q": "If GUARD is written as JXDUG, how is COURAGE written in that code?",
+   "options": [
+    "EQWTCIG",
+    "GSYVEKI",
+    "ZLROXDB",
+    "FRXUDJH"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "GUARD",
+    "b": "COURAGE",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-020",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SHIP is written as QFGN, how is VALOUR written in that code?",
+   "options": [
+    "TYJMSP",
+    "UZKNTQ",
+    "XCNQWT",
+    "SXILRO"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 2 places back in the alphabet.",
+   "check": {
+    "a": "SHIP",
+    "b": "VALOUR",
+    "k": -2
+   }
+  },
+  {
+   "id": "coding-021",
+   "type": "coding",
+   "level": "easy",
+   "q": "If NAVY is written as REZC, how is UNITY written in that code?",
+   "options": [
+    "YRMXC",
+    "QJEPU",
+    "ZSNYD",
+    "XQLWB"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "NAVY",
+    "b": "UNITY",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-022",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SALUTE is written as QYJSRC, how is CADET written in that code?",
+   "options": [
+    "BZCDS",
+    "ZXABQ",
+    "AYBCR",
+    "ECFGV"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 2 places back in the alphabet.",
+   "check": {
+    "a": "SALUTE",
+    "b": "CADET",
+    "k": -2
+   }
+  },
+  {
+   "id": "coding-023",
+   "type": "coding",
+   "level": "easy",
+   "q": "If GUARD is written as KYEVH, how is BADGE written in that code?",
+   "options": [
+    "FEHKI",
+    "EDGJH",
+    "XWZCA",
+    "GFILJ"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "GUARD",
+    "b": "BADGE",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-024",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FLAG is written as DJYE, how is TANK written in that code?",
+   "options": [
+    "VCPM",
+    "RYLI",
+    "QXKH",
+    "SZMJ"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 2 places back in the alphabet.",
+   "check": {
+    "a": "FLAG",
+    "b": "TANK",
+    "k": -2
+   }
+  },
+  {
+   "id": "coding-025",
+   "type": "coding",
+   "level": "easy",
+   "q": "If MEDAL is written as NFEBM, how is SWORD written in that code?",
+   "options": [
+    "UYQTF",
+    "TXPSE",
+    "RVNQC",
+    "SWORD"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "MEDAL",
+    "b": "SWORD",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-026",
+   "type": "coding",
+   "level": "easy",
+   "q": "If NAVY is written as REZC, how is CAMP written in that code?",
+   "options": [
+    "FDPS",
+    "YWIL",
+    "HFRU",
+    "GEQT"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "NAVY",
+    "b": "CAMP",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-027",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FOCUS is written as ENBTR, how is VALOUR written in that code?",
+   "options": [
+    "VALOUR",
+    "TYJMSP",
+    "WBMPVS",
+    "UZKNTQ"
+   ],
+   "answer": 3,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "FOCUS",
+    "b": "VALOUR",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-028",
+   "type": "coding",
+   "level": "easy",
+   "q": "If DUTY is written as HYXC, how is SWORD written in that code?",
+   "options": [
+    "VZRUG",
+    "WASVH",
+    "XBTWI",
+    "OSKNZ"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "DUTY",
+    "b": "SWORD",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-029",
+   "type": "coding",
+   "level": "easy",
+   "q": "If DUTY is written as FWVA, how is TANK written in that code?",
+   "options": [
+    "VCPM",
+    "RYLI",
+    "WDQN",
+    "UBOL"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 2 places forward in the alphabet.",
+   "check": {
+    "a": "DUTY",
+    "b": "TANK",
+    "k": 2
+   }
+  },
+  {
+   "id": "coding-030",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FLAG is written as JPEK, how is UNITY written in that code?",
+   "options": [
+    "QJEPU",
+    "XQLWB",
+    "YRMXC",
+    "ZSNYD"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "FLAG",
+    "b": "UNITY",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-031",
+   "type": "coding",
+   "level": "easy",
+   "q": "If GUARD is written as HVBSE, how is LEADER written in that code?",
+   "options": [
+    "MFBEFS",
+    "NGCFGT",
+    "LEADER",
+    "KDZCDQ"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "GUARD",
+    "b": "LEADER",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-032",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SPIRIT is written as VSLULW, how is FOCUS written in that code?",
+   "options": [
+    "HQEWU",
+    "JSGYW",
+    "IRFXV",
+    "CLZRP"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "SPIRIT",
+    "b": "FOCUS",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-033",
+   "type": "coding",
+   "level": "easy",
+   "q": "If ARMY is written as EVQC, how is TEAM written in that code?",
+   "options": [
+    "YJFR",
+    "WHDP",
+    "XIEQ",
+    "PAWI"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 4 places forward in the alphabet.",
+   "check": {
+    "a": "ARMY",
+    "b": "TEAM",
+    "k": 4
+   }
+  },
+  {
+   "id": "coding-034",
+   "type": "coding",
+   "level": "easy",
+   "q": "If RANK is written as UDQN, how is SPIRIT written in that code?",
+   "options": [
+    "WTMVMX",
+    "VSLULW",
+    "PMFOFQ",
+    "URKTKV"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "RANK",
+    "b": "SPIRIT",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-035",
+   "type": "coding",
+   "level": "easy",
+   "q": "If MARCH is written as NBSDI, how is PLANE written in that code?",
+   "options": [
+    "RNCPG",
+    "OKZMD",
+    "QMBOF",
+    "PLANE"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "MARCH",
+    "b": "PLANE",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-036",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SPIRIT is written as TQJSJU, how is LEADER written in that code?",
+   "options": [
+    "MFBEFS",
+    "KDZCDQ",
+    "NGCFGT",
+    "LEADER"
+   ],
+   "answer": 0,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "SPIRIT",
+    "b": "LEADER",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-037",
+   "type": "coding",
+   "level": "easy",
+   "q": "If SALUTE is written as TBMVUF, how is PLANE written in that code?",
+   "options": [
+    "OKZMD",
+    "QMBOF",
+    "RNCPG",
+    "PLANE"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 1 place forward in the alphabet.",
+   "check": {
+    "a": "SALUTE",
+    "b": "PLANE",
+    "k": 1
+   }
+  },
+  {
+   "id": "coding-038",
+   "type": "coding",
+   "level": "easy",
+   "q": "If MARCH is written as LZQBG, how is TEAM written in that code?",
+   "options": [
+    "UFBN",
+    "RCYK",
+    "SDZL",
+    "TEAM"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 1 place back in the alphabet.",
+   "check": {
+    "a": "MARCH",
+    "b": "TEAM",
+    "k": -1
+   }
+  },
+  {
+   "id": "coding-039",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FOCUS is written as IRFXV, how is CAMP written in that code?",
+   "options": [
+    "ECOR",
+    "ZXJM",
+    "FDPS",
+    "GEQT"
+   ],
+   "answer": 2,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "FOCUS",
+    "b": "CAMP",
+    "k": 3
+   }
+  },
+  {
+   "id": "coding-040",
+   "type": "coding",
+   "level": "easy",
+   "q": "If FORT is written as IRUW, how is RANK written in that code?",
+   "options": [
+    "OXKH",
+    "UDQN",
+    "VERO",
+    "TCPM"
+   ],
+   "answer": 1,
+   "explain": "Each letter moves 3 places forward in the alphabet.",
+   "check": {
+    "a": "FORT",
+    "b": "RANK",
+    "k": 3
+   }
+  },
+  {
+   "id": "odd-one-out-001",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 30, 155, 112, 84?",
+   "options": [
+    "30",
+    "155",
+    "112",
+    "84"
+   ],
+   "answer": 1,
+   "explain": "All the others are even; 155 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 155,
+    "group": [
+     30,
+     112,
+     84
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-002",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 21, 88, 66, 44?",
+   "options": [
+    "21",
+    "88",
+    "66",
+    "44"
+   ],
+   "answer": 0,
+   "explain": "All the others are multiples of 11; 21 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 21,
+    "group": [
+     44,
+     88,
+     66
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-003",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 81, 17, 43, 67?",
+   "options": [
+    "81",
+    "17",
+    "43",
+    "67"
+   ],
+   "answer": 0,
+   "explain": "All the others are prime numbers; 81 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 81,
+    "group": [
+     17,
+     43,
+     67
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-004",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 86, 137, 148, 188?",
+   "options": [
+    "86",
+    "137",
+    "148",
+    "188"
+   ],
+   "answer": 1,
+   "explain": "All the others are even; 137 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 137,
+    "group": [
+     188,
+     86,
+     148
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-005",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 19, 53, 39, 59?",
+   "options": [
+    "19",
+    "53",
+    "39",
+    "59"
+   ],
+   "answer": 2,
+   "explain": "All the others are prime numbers; 39 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 39,
+    "group": [
+     53,
+     19,
+     59
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-006",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 6, 113, 12, 24?",
+   "options": [
+    "6",
+    "113",
+    "12",
+    "24"
+   ],
+   "answer": 1,
+   "explain": "All the others are multiples of 3; 113 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 113,
+    "group": [
+     24,
+     12,
+     6
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-007",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 28, 20, 56, 14?",
+   "options": [
+    "28",
+    "20",
+    "56",
+    "14"
+   ],
+   "answer": 1,
+   "explain": "All the others are multiples of 7; 20 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 20,
+    "group": [
+     56,
+     28,
+     14
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-008",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 78, 76, 121, 156?",
+   "options": [
+    "78",
+    "76",
+    "121",
+    "156"
+   ],
+   "answer": 2,
+   "explain": "All the others are even; 121 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 121,
+    "group": [
+     78,
+     76,
+     156
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-009",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 64, 16, 25, 55?",
+   "options": [
+    "64",
+    "16",
+    "25",
+    "55"
+   ],
+   "answer": 3,
+   "explain": "All the others are perfect squares; 55 is not.",
+   "check": {
+    "kind": "square",
+    "odd": 55,
+    "group": [
+     16,
+     25,
+     64
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-010",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 23, 37, 67, 51?",
+   "options": [
+    "23",
+    "37",
+    "67",
+    "51"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 51 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 51,
+    "group": [
+     67,
+     23,
+     37
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-011",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 122, 33, 76, 136?",
+   "options": [
+    "122",
+    "33",
+    "76",
+    "136"
+   ],
+   "answer": 1,
+   "explain": "All the others are even; 33 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 33,
+    "group": [
+     122,
+     136,
+     76
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-012",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 22, 44, 16, 88?",
+   "options": [
+    "22",
+    "44",
+    "16",
+    "88"
+   ],
+   "answer": 2,
+   "explain": "All the others are multiples of 11; 16 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 16,
+    "group": [
+     22,
+     44,
+     88
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-013",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 33, 41, 83, 19?",
+   "options": [
+    "33",
+    "41",
+    "83",
+    "19"
+   ],
+   "answer": 0,
+   "explain": "All the others are prime numbers; 33 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 33,
+    "group": [
+     83,
+     41,
+     19
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-014",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 37, 71, 93, 89?",
+   "options": [
+    "37",
+    "71",
+    "93",
+    "89"
+   ],
+   "answer": 2,
+   "explain": "All the others are prime numbers; 93 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 93,
+    "group": [
+     71,
+     37,
+     89
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-015",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 38, 191, 152, 82?",
+   "options": [
+    "38",
+    "191",
+    "152",
+    "82"
+   ],
+   "answer": 1,
+   "explain": "All the others are even; 191 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 191,
+    "group": [
+     38,
+     82,
+     152
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-016",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 164, 21, 184, 46?",
+   "options": [
+    "164",
+    "21",
+    "184",
+    "46"
+   ],
+   "answer": 1,
+   "explain": "All the others are even; 21 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 21,
+    "group": [
+     46,
+     184,
+     164
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-017",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 64, 19, 144, 81?",
+   "options": [
+    "64",
+    "19",
+    "144",
+    "81"
+   ],
+   "answer": 1,
+   "explain": "All the others are perfect squares; 19 is not.",
+   "check": {
+    "kind": "square",
+    "odd": 19,
+    "group": [
+     64,
+     81,
+     144
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-018",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 43, 33, 89, 31?",
+   "options": [
+    "43",
+    "33",
+    "89",
+    "31"
+   ],
+   "answer": 1,
+   "explain": "All the others are prime numbers; 33 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 33,
+    "group": [
+     89,
+     31,
+     43
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-019",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 37, 29, 81, 61?",
+   "options": [
+    "37",
+    "29",
+    "81",
+    "61"
+   ],
+   "answer": 2,
+   "explain": "All the others are prime numbers; 81 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 81,
+    "group": [
+     37,
+     61,
+     29
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-020",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 29, 59, 71, 39?",
+   "options": [
+    "29",
+    "59",
+    "71",
+    "39"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 39 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 39,
+    "group": [
+     71,
+     29,
+     59
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-021",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 24, 12, 62, 6?",
+   "options": [
+    "24",
+    "12",
+    "62",
+    "6"
+   ],
+   "answer": 2,
+   "explain": "All the others are multiples of 3; 62 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 62,
+    "group": [
+     24,
+     6,
+     12
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-022",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 81, 23, 59, 61?",
+   "options": [
+    "81",
+    "23",
+    "59",
+    "61"
+   ],
+   "answer": 0,
+   "explain": "All the others are prime numbers; 81 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 81,
+    "group": [
+     23,
+     59,
+     61
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-023",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 39, 78, 67, 52?",
+   "options": [
+    "39",
+    "78",
+    "67",
+    "52"
+   ],
+   "answer": 2,
+   "explain": "All the others are multiples of 13; 67 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 67,
+    "group": [
+     39,
+     78,
+     52
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-024",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 21, 29, 71, 37?",
+   "options": [
+    "21",
+    "29",
+    "71",
+    "37"
+   ],
+   "answer": 0,
+   "explain": "All the others are prime numbers; 21 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 21,
+    "group": [
+     37,
+     29,
+     71
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-025",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 71, 33, 37, 89?",
+   "options": [
+    "71",
+    "33",
+    "37",
+    "89"
+   ],
+   "answer": 1,
+   "explain": "All the others are prime numbers; 33 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 33,
+    "group": [
+     89,
+     37,
+     71
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-026",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 31, 37, 73, 21?",
+   "options": [
+    "31",
+    "37",
+    "73",
+    "21"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 21 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 21,
+    "group": [
+     73,
+     31,
+     37
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-027",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 79, 29, 99, 19?",
+   "options": [
+    "79",
+    "29",
+    "99",
+    "19"
+   ],
+   "answer": 2,
+   "explain": "All the others are prime numbers; 99 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 99,
+    "group": [
+     79,
+     19,
+     29
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-028",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 81, 115, 16, 144?",
+   "options": [
+    "81",
+    "115",
+    "16",
+    "144"
+   ],
+   "answer": 1,
+   "explain": "All the others are perfect squares; 115 is not.",
+   "check": {
+    "kind": "square",
+    "odd": 115,
+    "group": [
+     16,
+     81,
+     144
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-029",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 194, 82, 39, 74?",
+   "options": [
+    "194",
+    "82",
+    "39",
+    "74"
+   ],
+   "answer": 2,
+   "explain": "All the others are even; 39 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 39,
+    "group": [
+     74,
+     82,
+     194
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-030",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 24, 6, 35, 21?",
+   "options": [
+    "24",
+    "6",
+    "35",
+    "21"
+   ],
+   "answer": 2,
+   "explain": "All the others are multiples of 3; 35 is not.",
+   "check": {
+    "kind": "multiple",
+    "odd": 35,
+    "group": [
+     21,
+     24,
+     6
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-031",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 89, 67, 71, 99?",
+   "options": [
+    "89",
+    "67",
+    "71",
+    "99"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 99 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 99,
+    "group": [
+     67,
+     71,
+     89
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-032",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 53, 67, 19, 77?",
+   "options": [
+    "53",
+    "67",
+    "19",
+    "77"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 77 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 77,
+    "group": [
+     19,
+     67,
+     53
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-033",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 134, 166, 80, 65?",
+   "options": [
+    "134",
+    "166",
+    "80",
+    "65"
+   ],
+   "answer": 3,
+   "explain": "All the others are even; 65 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 65,
+    "group": [
+     166,
+     134,
+     80
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-034",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 158, 32, 174, 129?",
+   "options": [
+    "158",
+    "32",
+    "174",
+    "129"
+   ],
+   "answer": 3,
+   "explain": "All the others are even; 129 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 129,
+    "group": [
+     174,
+     158,
+     32
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-035",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 30, 120, 174, 51?",
+   "options": [
+    "30",
+    "120",
+    "174",
+    "51"
+   ],
+   "answer": 3,
+   "explain": "All the others are even; 51 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 51,
+    "group": [
+     30,
+     120,
+     174
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-036",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 24, 118, 149, 96?",
+   "options": [
+    "24",
+    "118",
+    "149",
+    "96"
+   ],
+   "answer": 2,
+   "explain": "All the others are even; 149 is odd.",
+   "check": {
+    "kind": "even",
+    "odd": 149,
+    "group": [
+     24,
+     96,
+     118
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-037",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 19, 29, 53, 39?",
+   "options": [
+    "19",
+    "29",
+    "53",
+    "39"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 39 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 39,
+    "group": [
+     19,
+     53,
+     29
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-038",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 83, 47, 91, 97?",
+   "options": [
+    "83",
+    "47",
+    "91",
+    "97"
+   ],
+   "answer": 2,
+   "explain": "All the others are prime numbers; 91 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 91,
+    "group": [
+     47,
+     97,
+     83
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-039",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 67, 73, 29, 69?",
+   "options": [
+    "67",
+    "73",
+    "29",
+    "69"
+   ],
+   "answer": 3,
+   "explain": "All the others are prime numbers; 69 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 69,
+    "group": [
+     67,
+     73,
+     29
+    ]
+   }
+  },
+  {
+   "id": "odd-one-out-040",
+   "type": "odd-one-out",
+   "level": "easy",
+   "q": "Which number is the odd one out: 27, 31, 59, 83?",
+   "options": [
+    "27",
+    "31",
+    "59",
+    "83"
+   ],
+   "answer": 0,
+   "explain": "All the others are prime numbers; 27 is not.",
+   "check": {
+    "kind": "prime",
+    "odd": 27,
+    "group": [
+     59,
+     83,
+     31
+    ]
+   }
+  },
+  {
+   "id": "directions-001",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 9 km North, then turns right and walks 2 km, then turns right and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "2 km West",
+    "1 km East",
+    "4 km East",
+    "2 km East"
+   ],
+   "answer": 3,
+   "explain": "He ends 2 km East and 0 km North of the start: √(4 + 0) = 2 km.",
+   "check": {
+    "x": 2,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-002",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km West, then turns left and walks 8 km, then turns left and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "10 km South-East",
+    "14 km South-East",
+    "10 km North-West",
+    "12 km South-East"
+   ],
+   "answer": 0,
+   "explain": "He ends 6 km East and 8 km South of the start: √(36 + 64) = 10 km.",
+   "check": {
+    "x": 6,
+    "y": -8
+   }
+  },
+  {
+   "id": "directions-003",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 4 km South, then turns left and walks 3 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "4 km South-East",
+    "7 km South-East",
+    "5 km North-West",
+    "5 km South-East"
+   ],
+   "answer": 3,
+   "explain": "He ends 3 km East and 4 km South of the start: √(9 + 16) = 5 km.",
+   "check": {
+    "x": 3,
+    "y": -4
+   }
+  },
+  {
+   "id": "directions-004",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km East, then turns right and walks 7 km, then turns right and walks 3 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "9 km South",
+    "6 km South",
+    "7 km North",
+    "7 km South"
+   ],
+   "answer": 3,
+   "explain": "He ends 0 km East and 7 km South of the start: √(0 + 49) = 7 km.",
+   "check": {
+    "x": 0,
+    "y": -7
+   }
+  },
+  {
+   "id": "directions-005",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 6 km North, then turns left and walks 8 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "12 km North-West",
+    "10 km North-West",
+    "10 km South-East",
+    "14 km North-West"
+   ],
+   "answer": 1,
+   "explain": "He ends 8 km West and 6 km North of the start: √(64 + 36) = 10 km.",
+   "check": {
+    "x": -8,
+    "y": 6
+   }
+  },
+  {
+   "id": "directions-006",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 7 km West, then turns left and walks 5 km, then turns right and walks 5 km, then turns right and walks 5 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "11 km West",
+    "14 km West",
+    "12 km West",
+    "12 km East"
+   ],
+   "answer": 2,
+   "explain": "He ends 12 km West and 0 km North of the start: √(144 + 0) = 12 km.",
+   "check": {
+    "x": -12,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-007",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 9 km North, then turns left and walks 5 km, then turns right and walks 6 km, then turns left and walks 3 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "19 km North-West",
+    "17 km North-West",
+    "17 km South-East",
+    "23 km North-West"
+   ],
+   "answer": 1,
+   "explain": "He ends 8 km West and 15 km North of the start: √(64 + 225) = 17 km.",
+   "check": {
+    "x": -8,
+    "y": 15
+   }
+  },
+  {
+   "id": "directions-008",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km South, then turns left and walks 4 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "4 km South-East",
+    "5 km South-East",
+    "5 km North-West",
+    "7 km South-East"
+   ],
+   "answer": 1,
+   "explain": "He ends 4 km East and 3 km South of the start: √(16 + 9) = 5 km.",
+   "check": {
+    "x": 4,
+    "y": -3
+   }
+  },
+  {
+   "id": "directions-009",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 9 km North, then turns right and walks 6 km, then turns right and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "8 km East",
+    "6 km East",
+    "5 km East",
+    "6 km West"
+   ],
+   "answer": 1,
+   "explain": "He ends 6 km East and 0 km North of the start: √(36 + 0) = 6 km.",
+   "check": {
+    "x": 6,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-010",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km South, then turns right and walks 4 km, then turns right and walks 3 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "4 km East",
+    "6 km West",
+    "3 km West",
+    "4 km West"
+   ],
+   "answer": 3,
+   "explain": "He ends 4 km West and 0 km North of the start: √(16 + 0) = 4 km.",
+   "check": {
+    "x": -4,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-011",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 5 km East, then turns left and walks 5 km, then turns left and walks 5 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "7 km North",
+    "4 km North",
+    "5 km South",
+    "5 km North"
+   ],
+   "answer": 3,
+   "explain": "He ends 0 km East and 5 km North of the start: √(0 + 25) = 5 km.",
+   "check": {
+    "x": 0,
+    "y": 5
+   }
+  },
+  {
+   "id": "directions-012",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km South, then turns left and walks 3 km, then turns left and walks 4 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "7 km South-East",
+    "5 km South-East",
+    "5 km North-West",
+    "4 km South-East"
+   ],
+   "answer": 1,
+   "explain": "He ends 3 km East and 4 km South of the start: √(9 + 16) = 5 km.",
+   "check": {
+    "x": 3,
+    "y": -4
+   }
+  },
+  {
+   "id": "directions-013",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 6 km North, then turns right and walks 7 km, then turns right and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "9 km East",
+    "7 km East",
+    "7 km West",
+    "6 km East"
+   ],
+   "answer": 1,
+   "explain": "He ends 7 km East and 0 km North of the start: √(49 + 0) = 7 km.",
+   "check": {
+    "x": 7,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-014",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 7 km North, then turns right and walks 4 km, then turns right and walks 7 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "3 km East",
+    "6 km East",
+    "4 km West",
+    "4 km East"
+   ],
+   "answer": 3,
+   "explain": "He ends 4 km East and 0 km North of the start: √(16 + 0) = 4 km.",
+   "check": {
+    "x": 4,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-015",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km West, then turns left and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "12 km South-West",
+    "14 km South-West",
+    "10 km North-East",
+    "10 km South-West"
+   ],
+   "answer": 3,
+   "explain": "He ends 8 km West and 6 km South of the start: √(64 + 36) = 10 km.",
+   "check": {
+    "x": -8,
+    "y": -6
+   }
+  },
+  {
+   "id": "directions-016",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km North, then turns left and walks 8 km, then turns right and walks 5 km, then turns right and walks 8 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "6 km North",
+    "7 km North",
+    "9 km North",
+    "7 km South"
+   ],
+   "answer": 1,
+   "explain": "He ends 0 km East and 7 km North of the start: √(0 + 49) = 7 km.",
+   "check": {
+    "x": 0,
+    "y": 7
+   }
+  },
+  {
+   "id": "directions-017",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 4 km West, then turns right and walks 3 km, then turns left and walks 8 km, then turns left and walks 3 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "11 km West",
+    "14 km West",
+    "12 km West",
+    "12 km East"
+   ],
+   "answer": 2,
+   "explain": "He ends 12 km West and 0 km North of the start: √(144 + 0) = 12 km.",
+   "check": {
+    "x": -12,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-018",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 7 km East, then turns right and walks 8 km, then turns left and walks 8 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "17 km North-West",
+    "19 km South-East",
+    "17 km South-East",
+    "23 km South-East"
+   ],
+   "answer": 2,
+   "explain": "He ends 15 km East and 8 km South of the start: √(225 + 64) = 17 km.",
+   "check": {
+    "x": 15,
+    "y": -8
+   }
+  },
+  {
+   "id": "directions-019",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 6 km West, then turns left and walks 5 km, then turns left and walks 3 km, then turns left and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "5 km South-East",
+    "5 km North-West",
+    "4 km North-West",
+    "7 km North-West"
+   ],
+   "answer": 1,
+   "explain": "He ends 3 km West and 4 km North of the start: √(9 + 16) = 5 km.",
+   "check": {
+    "x": -3,
+    "y": 4
+   }
+  },
+  {
+   "id": "directions-020",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 7 km East, then turns left and walks 5 km, then turns right and walks 5 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "15 km North-East",
+    "13 km North-East",
+    "17 km North-East",
+    "13 km South-West"
+   ],
+   "answer": 1,
+   "explain": "He ends 12 km East and 5 km North of the start: √(144 + 25) = 13 km.",
+   "check": {
+    "x": 12,
+    "y": 5
+   }
+  },
+  {
+   "id": "directions-021",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 5 km West, then turns right and walks 3 km, then turns right and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "5 km South-West",
+    "4 km North-East",
+    "5 km North-East",
+    "7 km North-East"
+   ],
+   "answer": 2,
+   "explain": "He ends 4 km East and 3 km North of the start: √(16 + 9) = 5 km.",
+   "check": {
+    "x": 4,
+    "y": 3
+   }
+  },
+  {
+   "id": "directions-022",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km East, then turns right and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "14 km South-East",
+    "12 km South-East",
+    "10 km South-East",
+    "10 km North-West"
+   ],
+   "answer": 2,
+   "explain": "He ends 8 km East and 6 km South of the start: √(64 + 36) = 10 km.",
+   "check": {
+    "x": 8,
+    "y": -6
+   }
+  },
+  {
+   "id": "directions-023",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km North, then turns left and walks 9 km, then turns left and walks 2 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "9 km East",
+    "8 km West",
+    "9 km West",
+    "11 km West"
+   ],
+   "answer": 2,
+   "explain": "He ends 9 km West and 0 km North of the start: √(81 + 0) = 9 km.",
+   "check": {
+    "x": -9,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-024",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 6 km South, then turns left and walks 8 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "10 km South-East",
+    "12 km South-East",
+    "10 km North-West",
+    "14 km South-East"
+   ],
+   "answer": 0,
+   "explain": "He ends 8 km East and 6 km South of the start: √(64 + 36) = 10 km.",
+   "check": {
+    "x": 8,
+    "y": -6
+   }
+  },
+  {
+   "id": "directions-025",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 4 km South, then turns right and walks 3 km, then turns right and walks 4 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "5 km West",
+    "3 km West",
+    "3 km East",
+    "2 km West"
+   ],
+   "answer": 1,
+   "explain": "He ends 3 km West and 0 km North of the start: √(9 + 0) = 3 km.",
+   "check": {
+    "x": -3,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-026",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 7 km West, then turns right and walks 6 km, then turns right and walks 7 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "8 km North",
+    "6 km South",
+    "5 km North",
+    "6 km North"
+   ],
+   "answer": 3,
+   "explain": "He ends 0 km East and 6 km North of the start: √(0 + 36) = 6 km.",
+   "check": {
+    "x": 0,
+    "y": 6
+   }
+  },
+  {
+   "id": "directions-027",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km West, then turns left and walks 4 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "4 km South-West",
+    "5 km South-West",
+    "7 km South-West",
+    "5 km North-East"
+   ],
+   "answer": 1,
+   "explain": "He ends 3 km West and 4 km South of the start: √(9 + 16) = 5 km.",
+   "check": {
+    "x": -3,
+    "y": -4
+   }
+  },
+  {
+   "id": "directions-028",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 6 km South, then turns left and walks 3 km, then turns left and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "3 km East",
+    "2 km East",
+    "3 km West",
+    "5 km East"
+   ],
+   "answer": 0,
+   "explain": "He ends 3 km East and 0 km North of the start: √(9 + 0) = 3 km.",
+   "check": {
+    "x": 3,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-029",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km East, then turns left and walks 3 km, then turns left and walks 8 km, then turns right and walks 8 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "11 km North",
+    "10 km North",
+    "13 km North",
+    "11 km South"
+   ],
+   "answer": 0,
+   "explain": "He ends 0 km East and 11 km North of the start: √(0 + 121) = 11 km.",
+   "check": {
+    "x": 0,
+    "y": 11
+   }
+  },
+  {
+   "id": "directions-030",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 3 km North, then turns left and walks 5 km, then turns right and walks 2 km, then turns left and walks 7 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "15 km North-West",
+    "13 km North-West",
+    "17 km North-West",
+    "13 km South-East"
+   ],
+   "answer": 1,
+   "explain": "He ends 12 km West and 5 km North of the start: √(144 + 25) = 13 km.",
+   "check": {
+    "x": -12,
+    "y": 5
+   }
+  },
+  {
+   "id": "directions-031",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km East, then turns right and walks 3 km, then turns right and walks 3 km, then turns left and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "17 km South-East",
+    "13 km South-East",
+    "13 km North-West",
+    "15 km South-East"
+   ],
+   "answer": 1,
+   "explain": "He ends 5 km East and 12 km South of the start: √(25 + 144) = 13 km.",
+   "check": {
+    "x": 5,
+    "y": -12
+   }
+  },
+  {
+   "id": "directions-032",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km North, then turns right and walks 8 km, then turns right and walks 2 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "8 km West",
+    "7 km East",
+    "10 km East",
+    "8 km East"
+   ],
+   "answer": 3,
+   "explain": "He ends 8 km East and 0 km North of the start: √(64 + 0) = 8 km.",
+   "check": {
+    "x": 8,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-033",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km North, then turns left and walks 2 km, then turns left and walks 2 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "1 km West",
+    "2 km West",
+    "4 km West",
+    "2 km East"
+   ],
+   "answer": 1,
+   "explain": "He ends 2 km West and 0 km North of the start: √(4 + 0) = 2 km.",
+   "check": {
+    "x": -2,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-034",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 9 km South, then turns left and walks 8 km, then turns right and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "17 km North-West",
+    "19 km South-East",
+    "23 km South-East",
+    "17 km South-East"
+   ],
+   "answer": 3,
+   "explain": "He ends 8 km East and 15 km South of the start: √(64 + 225) = 17 km.",
+   "check": {
+    "x": 8,
+    "y": -15
+   }
+  },
+  {
+   "id": "directions-035",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km East, then turns right and walks 4 km, then turns right and walks 2 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "4 km South",
+    "6 km South",
+    "3 km South",
+    "4 km North"
+   ],
+   "answer": 0,
+   "explain": "He ends 0 km East and 4 km South of the start: √(0 + 16) = 4 km.",
+   "check": {
+    "x": 0,
+    "y": -4
+   }
+  },
+  {
+   "id": "directions-036",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 8 km East, then turns left and walks 4 km, then turns right and walks 5 km, then turns right and walks 4 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "12 km East",
+    "13 km West",
+    "15 km East",
+    "13 km East"
+   ],
+   "answer": 3,
+   "explain": "He ends 13 km East and 0 km North of the start: √(169 + 0) = 13 km.",
+   "check": {
+    "x": 13,
+    "y": 0
+   }
+  },
+  {
+   "id": "directions-037",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 9 km East, then turns left and walks 9 km, then turns left and walks 9 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "9 km North",
+    "8 km North",
+    "11 km North",
+    "9 km South"
+   ],
+   "answer": 0,
+   "explain": "He ends 0 km East and 9 km North of the start: √(0 + 81) = 9 km.",
+   "check": {
+    "x": 0,
+    "y": 9
+   }
+  },
+  {
+   "id": "directions-038",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 5 km East, then turns right and walks 3 km, then turns right and walks 5 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "2 km South",
+    "5 km South",
+    "3 km North",
+    "3 km South"
+   ],
+   "answer": 3,
+   "explain": "He ends 0 km East and 3 km South of the start: √(0 + 9) = 3 km.",
+   "check": {
+    "x": 0,
+    "y": -3
+   }
+  },
+  {
+   "id": "directions-039",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 5 km East, then turns left and walks 5 km, then turns right and walks 7 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "17 km North-East",
+    "15 km North-East",
+    "13 km South-West",
+    "13 km North-East"
+   ],
+   "answer": 3,
+   "explain": "He ends 12 km East and 5 km North of the start: √(144 + 25) = 13 km.",
+   "check": {
+    "x": 12,
+    "y": 5
+   }
+  },
+  {
+   "id": "directions-040",
+   "type": "directions",
+   "level": "medium",
+   "q": "Ravi walks 2 km East, then turns right and walks 6 km, then turns left and walks 5 km, then turns left and walks 6 km. How far is he from his starting point, and in which direction?",
+   "options": [
+    "9 km East",
+    "7 km East",
+    "6 km East",
+    "7 km West"
+   ],
+   "answer": 1,
+   "explain": "He ends 7 km East and 0 km North of the start: √(49 + 0) = 7 km.",
+   "check": {
+    "x": 7,
+    "y": 0
+   }
+  },
+  {
+   "id": "ranking-001",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 56 cadets, Arjun is 4th from the left. What is his position from the right?",
+   "options": [
+    "54",
+    "4",
+    "52",
+    "53"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 56 − 4 + 1 = 53.",
+   "check": {
+    "total": 56,
+    "left": 4,
+    "right": 53,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-002",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 54 cadets, Arjun is 53rd from the left. What is his position from the right?",
+   "options": [
+    "53",
+    "3",
+    "1",
+    "2"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 54 − 53 + 1 = 2.",
+   "check": {
+    "total": 54,
+    "left": 53,
+    "right": 2,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-003",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 20 cadets, Arjun is 18th from the left. What is his position from the right?",
+   "options": [
+    "3",
+    "2",
+    "18",
+    "4"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 20 − 18 + 1 = 3.",
+   "check": {
+    "total": 20,
+    "left": 18,
+    "right": 3,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-004",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 17 cadets, Arjun is 12th from the left. What is his position from the right?",
+   "options": [
+    "5",
+    "7",
+    "6",
+    "12"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 17 − 12 + 1 = 6.",
+   "check": {
+    "total": 17,
+    "left": 12,
+    "right": 6,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-005",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 43 cadets, Arjun is 21st from the left. What is his position from the right?",
+   "options": [
+    "22",
+    "24",
+    "21",
+    "23"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 43 − 21 + 1 = 23.",
+   "check": {
+    "total": 43,
+    "left": 21,
+    "right": 23,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-006",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 50 cadets, Arjun is 39th from the left. What is his position from the right?",
+   "options": [
+    "13",
+    "39",
+    "12",
+    "11"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 50 − 39 + 1 = 12.",
+   "check": {
+    "total": 50,
+    "left": 39,
+    "right": 12,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-007",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 49 cadets, Arjun is 38th from the left. What is his position from the right?",
+   "options": [
+    "11",
+    "13",
+    "38",
+    "12"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 49 − 38 + 1 = 12.",
+   "check": {
+    "total": 49,
+    "left": 38,
+    "right": 12,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-008",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 23 cadets, Arjun is 15th from the left. What is his position from the right?",
+   "options": [
+    "9",
+    "8",
+    "15",
+    "10"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 23 − 15 + 1 = 9.",
+   "check": {
+    "total": 23,
+    "left": 15,
+    "right": 9,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-009",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 57 cadets, Arjun is 19th from the left. What is his position from the right?",
+   "options": [
+    "39",
+    "19",
+    "40",
+    "38"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 57 − 19 + 1 = 39.",
+   "check": {
+    "total": 57,
+    "left": 19,
+    "right": 39,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-010",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 28 cadets, Arjun is 23rd from the left. What is his position from the right?",
+   "options": [
+    "5",
+    "23",
+    "7",
+    "6"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 28 − 23 + 1 = 6.",
+   "check": {
+    "total": 28,
+    "left": 23,
+    "right": 6,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-011",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 59 cadets, Arjun is 47th from the left. What is his position from the right?",
+   "options": [
+    "14",
+    "12",
+    "13",
+    "47"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 59 − 47 + 1 = 13.",
+   "check": {
+    "total": 59,
+    "left": 47,
+    "right": 13,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-012",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 37 cadets, Arjun is 15th from the left. What is his position from the right?",
+   "options": [
+    "22",
+    "24",
+    "15",
+    "23"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 37 − 15 + 1 = 23.",
+   "check": {
+    "total": 37,
+    "left": 15,
+    "right": 23,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-013",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 47 cadets, Arjun is 28th from the left. What is his position from the right?",
+   "options": [
+    "21",
+    "28",
+    "19",
+    "20"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 47 − 28 + 1 = 20.",
+   "check": {
+    "total": 47,
+    "left": 28,
+    "right": 20,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-014",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 25 cadets, Arjun is 17th from the left. What is his position from the right?",
+   "options": [
+    "17",
+    "8",
+    "9",
+    "10"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 25 − 17 + 1 = 9.",
+   "check": {
+    "total": 25,
+    "left": 17,
+    "right": 9,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-015",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 42 cadets, Arjun is 29th from the left. What is his position from the right?",
+   "options": [
+    "14",
+    "15",
+    "13",
+    "29"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 42 − 29 + 1 = 14.",
+   "check": {
+    "total": 42,
+    "left": 29,
+    "right": 14,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-016",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 58 cadets, Arjun is 34th from the left. What is his position from the right?",
+   "options": [
+    "25",
+    "24",
+    "34",
+    "26"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 58 − 34 + 1 = 25.",
+   "check": {
+    "total": 58,
+    "left": 34,
+    "right": 25,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-017",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 38 cadets, Arjun is 37th from the left. What is his position from the right?",
+   "options": [
+    "1",
+    "37",
+    "2",
+    "3"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 38 − 37 + 1 = 2.",
+   "check": {
+    "total": 38,
+    "left": 37,
+    "right": 2,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-018",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 42 cadets, Arjun is 39th from the left. What is his position from the right?",
+   "options": [
+    "4",
+    "3",
+    "5",
+    "39"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 42 − 39 + 1 = 4.",
+   "check": {
+    "total": 42,
+    "left": 39,
+    "right": 4,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-019",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 41 cadets, Arjun is 40th from the left. What is his position from the right?",
+   "options": [
+    "40",
+    "2",
+    "1",
+    "3"
+   ],
+   "answer": 1,
+   "explain": "Position from right = total − position from left + 1 = 41 − 40 + 1 = 2.",
+   "check": {
+    "total": 41,
+    "left": 40,
+    "right": 2,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-020",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 47 cadets, Arjun is 18th from the left. What is his position from the right?",
+   "options": [
+    "18",
+    "30",
+    "31",
+    "29"
+   ],
+   "answer": 1,
+   "explain": "Position from right = total − position from left + 1 = 47 − 18 + 1 = 30.",
+   "check": {
+    "total": 47,
+    "left": 18,
+    "right": 30,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-021",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 46 cadets, Arjun is 39th from the left. What is his position from the right?",
+   "options": [
+    "8",
+    "9",
+    "39",
+    "7"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 46 − 39 + 1 = 8.",
+   "check": {
+    "total": 46,
+    "left": 39,
+    "right": 8,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-022",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 17 cadets, Arjun is 11th from the left. What is his position from the right?",
+   "options": [
+    "8",
+    "11",
+    "6",
+    "7"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 17 − 11 + 1 = 7.",
+   "check": {
+    "total": 17,
+    "left": 11,
+    "right": 7,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-023",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 32 cadets, Arjun is 30th from the left. What is his position from the right?",
+   "options": [
+    "2",
+    "30",
+    "3",
+    "4"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 32 − 30 + 1 = 3.",
+   "check": {
+    "total": 32,
+    "left": 30,
+    "right": 3,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-024",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 53 cadets, Arjun is 47th from the left. What is his position from the right?",
+   "options": [
+    "7",
+    "47",
+    "6",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 53 − 47 + 1 = 7.",
+   "check": {
+    "total": 53,
+    "left": 47,
+    "right": 7,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-025",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 60 cadets, Arjun is 39th from the left. What is his position from the right?",
+   "options": [
+    "22",
+    "39",
+    "21",
+    "23"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 60 − 39 + 1 = 22.",
+   "check": {
+    "total": 60,
+    "left": 39,
+    "right": 22,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-026",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 43 cadets, Arjun is 10th from the left. What is his position from the right?",
+   "options": [
+    "35",
+    "33",
+    "34",
+    "10"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 43 − 10 + 1 = 34.",
+   "check": {
+    "total": 43,
+    "left": 10,
+    "right": 34,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-027",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 33 cadets, Arjun is 10th from the left. What is his position from the right?",
+   "options": [
+    "24",
+    "25",
+    "10",
+    "23"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 33 − 10 + 1 = 24.",
+   "check": {
+    "total": 33,
+    "left": 10,
+    "right": 24,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-028",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 42 cadets, Arjun is 35th from the left. What is his position from the right?",
+   "options": [
+    "9",
+    "35",
+    "8",
+    "7"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 42 − 35 + 1 = 8.",
+   "check": {
+    "total": 42,
+    "left": 35,
+    "right": 8,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-029",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 34 cadets, Arjun is 2nd from the left. What is his position from the right?",
+   "options": [
+    "32",
+    "2",
+    "34",
+    "33"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 34 − 2 + 1 = 33.",
+   "check": {
+    "total": 34,
+    "left": 2,
+    "right": 33,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-030",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 17 cadets, Arjun is 8th from the left. What is his position from the right?",
+   "options": [
+    "10",
+    "11",
+    "9",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 17 − 8 + 1 = 10.",
+   "check": {
+    "total": 17,
+    "left": 8,
+    "right": 10,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-031",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 26 cadets, Arjun is 5th from the left. What is his position from the right?",
+   "options": [
+    "22",
+    "21",
+    "5",
+    "23"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 26 − 5 + 1 = 22.",
+   "check": {
+    "total": 26,
+    "left": 5,
+    "right": 22,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-032",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 45 cadets, Arjun is 36th from the left. What is his position from the right?",
+   "options": [
+    "11",
+    "10",
+    "36",
+    "9"
+   ],
+   "answer": 1,
+   "explain": "Position from right = total − position from left + 1 = 45 − 36 + 1 = 10.",
+   "check": {
+    "total": 45,
+    "left": 36,
+    "right": 10,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-033",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 47 cadets, Arjun is 19th from the left. What is his position from the right?",
+   "options": [
+    "28",
+    "29",
+    "30",
+    "19"
+   ],
+   "answer": 1,
+   "explain": "Position from right = total − position from left + 1 = 47 − 19 + 1 = 29.",
+   "check": {
+    "total": 47,
+    "left": 19,
+    "right": 29,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-034",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 54 cadets, Arjun is 3rd from the left. What is his position from the right?",
+   "options": [
+    "52",
+    "3",
+    "51",
+    "53"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 54 − 3 + 1 = 52.",
+   "check": {
+    "total": 54,
+    "left": 3,
+    "right": 52,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-035",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 31 cadets, Arjun is 26th from the left. What is his position from the right?",
+   "options": [
+    "5",
+    "26",
+    "6",
+    "7"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 31 − 26 + 1 = 6.",
+   "check": {
+    "total": 31,
+    "left": 26,
+    "right": 6,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-036",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 54 cadets, Arjun is 52nd from the left. What is his position from the right?",
+   "options": [
+    "4",
+    "2",
+    "3",
+    "52"
+   ],
+   "answer": 2,
+   "explain": "Position from right = total − position from left + 1 = 54 − 52 + 1 = 3.",
+   "check": {
+    "total": 54,
+    "left": 52,
+    "right": 3,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-037",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 19 cadets, Arjun is 16th from the left. What is his position from the right?",
+   "options": [
+    "5",
+    "3",
+    "16",
+    "4"
+   ],
+   "answer": 3,
+   "explain": "Position from right = total − position from left + 1 = 19 − 16 + 1 = 4.",
+   "check": {
+    "total": 19,
+    "left": 16,
+    "right": 4,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-038",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 35 cadets, Arjun is 30th from the left. What is his position from the right?",
+   "options": [
+    "5",
+    "6",
+    "30",
+    "7"
+   ],
+   "answer": 1,
+   "explain": "Position from right = total − position from left + 1 = 35 − 30 + 1 = 6.",
+   "check": {
+    "total": 35,
+    "left": 30,
+    "right": 6,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-039",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 31 cadets, Arjun is 21st from the left. What is his position from the right?",
+   "options": [
+    "11",
+    "10",
+    "21",
+    "12"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 31 − 21 + 1 = 11.",
+   "check": {
+    "total": 31,
+    "left": 21,
+    "right": 11,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "ranking-040",
+   "type": "ranking",
+   "level": "easy",
+   "q": "In a row of 23 cadets, Arjun is 2nd from the left. What is his position from the right?",
+   "options": [
+    "22",
+    "23",
+    "2",
+    "21"
+   ],
+   "answer": 0,
+   "explain": "Position from right = total − position from left + 1 = 23 − 2 + 1 = 22.",
+   "check": {
+    "total": 23,
+    "left": 2,
+    "right": 22,
+    "kind": "right"
+   }
+  },
+  {
+   "id": "alphabet-001",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 2nd to the left of the 17th letter from the left?",
+   "options": [
+    "O",
+    "P",
+    "S",
+    "N"
+   ],
+   "answer": 0,
+   "explain": "The 17th letter is Q; 2 places to the left is O (the 15th letter).",
+   "check": {
+    "from": 17,
+    "k": 2,
+    "dir": "left",
+    "target": 15
+   }
+  },
+  {
+   "id": "alphabet-002",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the right of the 18th letter from the left?",
+   "options": [
+    "V",
+    "W",
+    "M",
+    "X"
+   ],
+   "answer": 1,
+   "explain": "The 18th letter is R; 5 places to the right is W (the 23rd letter).",
+   "check": {
+    "from": 18,
+    "k": 5,
+    "dir": "right",
+    "target": 23
+   }
+  },
+  {
+   "id": "alphabet-003",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the left of the 7th letter from the left?",
+   "options": [
+    "M",
+    "Z",
+    "B",
+    "A"
+   ],
+   "answer": 3,
+   "explain": "The 7th letter is G; 6 places to the left is A (the 1st letter).",
+   "check": {
+    "from": 7,
+    "k": 6,
+    "dir": "left",
+    "target": 1
+   }
+  },
+  {
+   "id": "alphabet-004",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the right of the 1st letter from the left?",
+   "options": [
+    "D",
+    "E",
+    "C",
+    "G"
+   ],
+   "answer": 0,
+   "explain": "The 1st letter is A; 3 places to the right is D (the 4th letter).",
+   "check": {
+    "from": 1,
+    "k": 3,
+    "dir": "right",
+    "target": 4
+   }
+  },
+  {
+   "id": "alphabet-005",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 2nd to the right of the 14th letter from the left?",
+   "options": [
+    "O",
+    "Q",
+    "P",
+    "L"
+   ],
+   "answer": 2,
+   "explain": "The 14th letter is N; 2 places to the right is P (the 16th letter).",
+   "check": {
+    "from": 14,
+    "k": 2,
+    "dir": "right",
+    "target": 16
+   }
+  },
+  {
+   "id": "alphabet-006",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 7th to the left of the 17th letter from the left?",
+   "options": [
+    "K",
+    "I",
+    "X",
+    "J"
+   ],
+   "answer": 3,
+   "explain": "The 17th letter is Q; 7 places to the left is J (the 10th letter).",
+   "check": {
+    "from": 17,
+    "k": 7,
+    "dir": "left",
+    "target": 10
+   }
+  },
+  {
+   "id": "alphabet-007",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the left of the 11th letter from the left?",
+   "options": [
+    "G",
+    "P",
+    "E",
+    "F"
+   ],
+   "answer": 3,
+   "explain": "The 11th letter is K; 5 places to the left is F (the 6th letter).",
+   "check": {
+    "from": 11,
+    "k": 5,
+    "dir": "left",
+    "target": 6
+   }
+  },
+  {
+   "id": "alphabet-008",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the left of the 10th letter from the left?",
+   "options": [
+    "P",
+    "C",
+    "E",
+    "D"
+   ],
+   "answer": 3,
+   "explain": "The 10th letter is J; 6 places to the left is D (the 4th letter).",
+   "check": {
+    "from": 10,
+    "k": 6,
+    "dir": "left",
+    "target": 4
+   }
+  },
+  {
+   "id": "alphabet-009",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 9th to the right of the 4th letter from the left?",
+   "options": [
+    "M",
+    "P",
+    "N",
+    "L"
+   ],
+   "answer": 0,
+   "explain": "The 4th letter is D; 9 places to the right is M (the 13th letter).",
+   "check": {
+    "from": 4,
+    "k": 9,
+    "dir": "right",
+    "target": 13
+   }
+  },
+  {
+   "id": "alphabet-010",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the right of the 19th letter from the left?",
+   "options": [
+    "M",
+    "Y",
+    "Z",
+    "X"
+   ],
+   "answer": 1,
+   "explain": "The 19th letter is S; 6 places to the right is Y (the 25th letter).",
+   "check": {
+    "from": 19,
+    "k": 6,
+    "dir": "right",
+    "target": 25
+   }
+  },
+  {
+   "id": "alphabet-011",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the left of the 9th letter from the left?",
+   "options": [
+    "G",
+    "L",
+    "F",
+    "E"
+   ],
+   "answer": 2,
+   "explain": "The 9th letter is I; 3 places to the left is F (the 6th letter).",
+   "check": {
+    "from": 9,
+    "k": 3,
+    "dir": "left",
+    "target": 6
+   }
+  },
+  {
+   "id": "alphabet-012",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the right of the 5th letter from the left?",
+   "options": [
+    "M",
+    "I",
+    "J",
+    "K"
+   ],
+   "answer": 2,
+   "explain": "The 5th letter is E; 5 places to the right is J (the 10th letter).",
+   "check": {
+    "from": 5,
+    "k": 5,
+    "dir": "right",
+    "target": 10
+   }
+  },
+  {
+   "id": "alphabet-013",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 8th to the left of the 20th letter from the left?",
+   "options": [
+    "O",
+    "M",
+    "K",
+    "L"
+   ],
+   "answer": 3,
+   "explain": "The 20th letter is T; 8 places to the left is L (the 12th letter).",
+   "check": {
+    "from": 20,
+    "k": 8,
+    "dir": "left",
+    "target": 12
+   }
+  },
+  {
+   "id": "alphabet-014",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 4th to the right of the 13th letter from the left?",
+   "options": [
+    "R",
+    "Q",
+    "I",
+    "P"
+   ],
+   "answer": 1,
+   "explain": "The 13th letter is M; 4 places to the right is Q (the 17th letter).",
+   "check": {
+    "from": 13,
+    "k": 4,
+    "dir": "right",
+    "target": 17
+   }
+  },
+  {
+   "id": "alphabet-015",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 2nd to the right of the 20th letter from the left?",
+   "options": [
+    "V",
+    "W",
+    "U",
+    "R"
+   ],
+   "answer": 0,
+   "explain": "The 20th letter is T; 2 places to the right is V (the 22nd letter).",
+   "check": {
+    "from": 20,
+    "k": 2,
+    "dir": "right",
+    "target": 22
+   }
+  },
+  {
+   "id": "alphabet-016",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 9th to the right of the 8th letter from the left?",
+   "options": [
+    "T",
+    "P",
+    "R",
+    "Q"
+   ],
+   "answer": 3,
+   "explain": "The 8th letter is H; 9 places to the right is Q (the 17th letter).",
+   "check": {
+    "from": 8,
+    "k": 9,
+    "dir": "right",
+    "target": 17
+   }
+  },
+  {
+   "id": "alphabet-017",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 7th to the left of the 13th letter from the left?",
+   "options": [
+    "E",
+    "F",
+    "G",
+    "T"
+   ],
+   "answer": 1,
+   "explain": "The 13th letter is M; 7 places to the left is F (the 6th letter).",
+   "check": {
+    "from": 13,
+    "k": 7,
+    "dir": "left",
+    "target": 6
+   }
+  },
+  {
+   "id": "alphabet-018",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 8th to the left of the 18th letter from the left?",
+   "options": [
+    "I",
+    "J",
+    "Z",
+    "K"
+   ],
+   "answer": 1,
+   "explain": "The 18th letter is R; 8 places to the left is J (the 10th letter).",
+   "check": {
+    "from": 18,
+    "k": 8,
+    "dir": "left",
+    "target": 10
+   }
+  },
+  {
+   "id": "alphabet-019",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the left of the 7th letter from the left?",
+   "options": [
+    "C",
+    "B",
+    "A",
+    "L"
+   ],
+   "answer": 1,
+   "explain": "The 7th letter is G; 5 places to the left is B (the 2nd letter).",
+   "check": {
+    "from": 7,
+    "k": 5,
+    "dir": "left",
+    "target": 2
+   }
+  },
+  {
+   "id": "alphabet-020",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the left of the 10th letter from the left?",
+   "options": [
+    "G",
+    "H",
+    "F",
+    "M"
+   ],
+   "answer": 0,
+   "explain": "The 10th letter is J; 3 places to the left is G (the 7th letter).",
+   "check": {
+    "from": 10,
+    "k": 3,
+    "dir": "left",
+    "target": 7
+   }
+  },
+  {
+   "id": "alphabet-021",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 9th to the right of the 2nd letter from the left?",
+   "options": [
+    "J",
+    "N",
+    "K",
+    "L"
+   ],
+   "answer": 2,
+   "explain": "The 2nd letter is B; 9 places to the right is K (the 11th letter).",
+   "check": {
+    "from": 2,
+    "k": 9,
+    "dir": "right",
+    "target": 11
+   }
+  },
+  {
+   "id": "alphabet-022",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the left of the 18th letter from the left?",
+   "options": [
+    "N",
+    "U",
+    "P",
+    "O"
+   ],
+   "answer": 3,
+   "explain": "The 18th letter is R; 3 places to the left is O (the 15th letter).",
+   "check": {
+    "from": 18,
+    "k": 3,
+    "dir": "left",
+    "target": 15
+   }
+  },
+  {
+   "id": "alphabet-023",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 7th to the right of the 12th letter from the left?",
+   "options": [
+    "E",
+    "S",
+    "T",
+    "R"
+   ],
+   "answer": 1,
+   "explain": "The 12th letter is L; 7 places to the right is S (the 19th letter).",
+   "check": {
+    "from": 12,
+    "k": 7,
+    "dir": "right",
+    "target": 19
+   }
+  },
+  {
+   "id": "alphabet-024",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the right of the 8th letter from the left?",
+   "options": [
+    "N",
+    "M",
+    "C",
+    "L"
+   ],
+   "answer": 1,
+   "explain": "The 8th letter is H; 5 places to the right is M (the 13th letter).",
+   "check": {
+    "from": 8,
+    "k": 5,
+    "dir": "right",
+    "target": 13
+   }
+  },
+  {
+   "id": "alphabet-025",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the left of the 15th letter from the left?",
+   "options": [
+    "L",
+    "M",
+    "K",
+    "R"
+   ],
+   "answer": 0,
+   "explain": "The 15th letter is O; 3 places to the left is L (the 12th letter).",
+   "check": {
+    "from": 15,
+    "k": 3,
+    "dir": "left",
+    "target": 12
+   }
+  },
+  {
+   "id": "alphabet-026",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the right of the 13th letter from the left?",
+   "options": [
+    "R",
+    "S",
+    "T",
+    "G"
+   ],
+   "answer": 1,
+   "explain": "The 13th letter is M; 6 places to the right is S (the 19th letter).",
+   "check": {
+    "from": 13,
+    "k": 6,
+    "dir": "right",
+    "target": 19
+   }
+  },
+  {
+   "id": "alphabet-027",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the right of the 11th letter from the left?",
+   "options": [
+    "M",
+    "O",
+    "N",
+    "H"
+   ],
+   "answer": 2,
+   "explain": "The 11th letter is K; 3 places to the right is N (the 14th letter).",
+   "check": {
+    "from": 11,
+    "k": 3,
+    "dir": "right",
+    "target": 14
+   }
+  },
+  {
+   "id": "alphabet-028",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 8th to the left of the 13th letter from the left?",
+   "options": [
+    "E",
+    "D",
+    "U",
+    "F"
+   ],
+   "answer": 0,
+   "explain": "The 13th letter is M; 8 places to the left is E (the 5th letter).",
+   "check": {
+    "from": 13,
+    "k": 8,
+    "dir": "left",
+    "target": 5
+   }
+  },
+  {
+   "id": "alphabet-029",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the left of the 8th letter from the left?",
+   "options": [
+    "C",
+    "D",
+    "M",
+    "B"
+   ],
+   "answer": 0,
+   "explain": "The 8th letter is H; 5 places to the left is C (the 3rd letter).",
+   "check": {
+    "from": 8,
+    "k": 5,
+    "dir": "left",
+    "target": 3
+   }
+  },
+  {
+   "id": "alphabet-030",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 7th to the right of the 13th letter from the left?",
+   "options": [
+    "S",
+    "F",
+    "T",
+    "U"
+   ],
+   "answer": 2,
+   "explain": "The 13th letter is M; 7 places to the right is T (the 20th letter).",
+   "check": {
+    "from": 13,
+    "k": 7,
+    "dir": "right",
+    "target": 20
+   }
+  },
+  {
+   "id": "alphabet-031",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 8th to the right of the 12th letter from the left?",
+   "options": [
+    "U",
+    "S",
+    "D",
+    "T"
+   ],
+   "answer": 3,
+   "explain": "The 12th letter is L; 8 places to the right is T (the 20th letter).",
+   "check": {
+    "from": 12,
+    "k": 8,
+    "dir": "right",
+    "target": 20
+   }
+  },
+  {
+   "id": "alphabet-032",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the right of the 7th letter from the left?",
+   "options": [
+    "A",
+    "M",
+    "N",
+    "L"
+   ],
+   "answer": 1,
+   "explain": "The 7th letter is G; 6 places to the right is M (the 13th letter).",
+   "check": {
+    "from": 7,
+    "k": 6,
+    "dir": "right",
+    "target": 13
+   }
+  },
+  {
+   "id": "alphabet-033",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 8th to the left of the 9th letter from the left?",
+   "options": [
+    "A",
+    "Q",
+    "B",
+    "Z"
+   ],
+   "answer": 0,
+   "explain": "The 9th letter is I; 8 places to the left is A (the 1st letter).",
+   "check": {
+    "from": 9,
+    "k": 8,
+    "dir": "left",
+    "target": 1
+   }
+  },
+  {
+   "id": "alphabet-034",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 4th to the right of the 18th letter from the left?",
+   "options": [
+    "V",
+    "N",
+    "U",
+    "W"
+   ],
+   "answer": 0,
+   "explain": "The 18th letter is R; 4 places to the right is V (the 22nd letter).",
+   "check": {
+    "from": 18,
+    "k": 4,
+    "dir": "right",
+    "target": 22
+   }
+  },
+  {
+   "id": "alphabet-035",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 2nd to the left of the 3rd letter from the left?",
+   "options": [
+    "B",
+    "Z",
+    "A",
+    "E"
+   ],
+   "answer": 2,
+   "explain": "The 3rd letter is C; 2 places to the left is A (the 1st letter).",
+   "check": {
+    "from": 3,
+    "k": 2,
+    "dir": "left",
+    "target": 1
+   }
+  },
+  {
+   "id": "alphabet-036",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 3rd to the right of the 19th letter from the left?",
+   "options": [
+    "V",
+    "W",
+    "U",
+    "P"
+   ],
+   "answer": 0,
+   "explain": "The 19th letter is S; 3 places to the right is V (the 22nd letter).",
+   "check": {
+    "from": 19,
+    "k": 3,
+    "dir": "right",
+    "target": 22
+   }
+  },
+  {
+   "id": "alphabet-037",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 6th to the left of the 17th letter from the left?",
+   "options": [
+    "W",
+    "K",
+    "L",
+    "J"
+   ],
+   "answer": 1,
+   "explain": "The 17th letter is Q; 6 places to the left is K (the 11th letter).",
+   "check": {
+    "from": 17,
+    "k": 6,
+    "dir": "left",
+    "target": 11
+   }
+  },
+  {
+   "id": "alphabet-038",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 2nd to the right of the 8th letter from the left?",
+   "options": [
+    "J",
+    "I",
+    "F",
+    "K"
+   ],
+   "answer": 0,
+   "explain": "The 8th letter is H; 2 places to the right is J (the 10th letter).",
+   "check": {
+    "from": 8,
+    "k": 2,
+    "dir": "right",
+    "target": 10
+   }
+  },
+  {
+   "id": "alphabet-039",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 5th to the right of the 3rd letter from the left?",
+   "options": [
+    "I",
+    "K",
+    "G",
+    "H"
+   ],
+   "answer": 3,
+   "explain": "The 3rd letter is C; 5 places to the right is H (the 8th letter).",
+   "check": {
+    "from": 3,
+    "k": 5,
+    "dir": "right",
+    "target": 8
+   }
+  },
+  {
+   "id": "alphabet-040",
+   "type": "alphabet",
+   "level": "easy",
+   "q": "In the English alphabet, which letter is 7th to the left of the 19th letter from the left?",
+   "options": [
+    "L",
+    "Z",
+    "M",
+    "K"
+   ],
+   "answer": 0,
+   "explain": "The 19th letter is S; 7 places to the left is L (the 12th letter).",
+   "check": {
+    "from": 19,
+    "k": 7,
+    "dir": "left",
+    "target": 12
+   }
+  },
+  {
+   "id": "clock-001",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 8:40?",
+   "options": [
+    "340°",
+    "10°",
+    "50°",
+    "20°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 8 − 5.5 × 40| = 20°.",
+   "check": {
+    "h": 8,
+    "m": 40,
+    "angle": 20
+   }
+  },
+  {
+   "id": "clock-002",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 3:20?",
+   "options": [
+    "10°",
+    "50°",
+    "340°",
+    "20°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 3 − 5.5 × 20| = 20°.",
+   "check": {
+    "h": 3,
+    "m": 20,
+    "angle": 20
+   }
+  },
+  {
+   "id": "clock-003",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 4:20?",
+   "options": [
+    "350°",
+    "20°",
+    "40°",
+    "10°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 4 − 5.5 × 20| = 10°.",
+   "check": {
+    "h": 4,
+    "m": 20,
+    "angle": 10
+   }
+  },
+  {
+   "id": "clock-004",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 7:20?",
+   "options": [
+    "70°",
+    "100°",
+    "130°",
+    "260°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 7 − 5.5 × 20| = 100°.",
+   "check": {
+    "h": 7,
+    "m": 20,
+    "angle": 100
+   }
+  },
+  {
+   "id": "clock-005",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:10?",
+   "options": [
+    "25°",
+    "335°",
+    "5°",
+    "55°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 10| = 25°.",
+   "check": {
+    "h": 1,
+    "m": 10,
+    "angle": 25
+   }
+  },
+  {
+   "id": "clock-006",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 6:10?",
+   "options": [
+    "235°",
+    "155°",
+    "125°",
+    "95°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 6 − 5.5 × 10| = 125°.",
+   "check": {
+    "h": 6,
+    "m": 10,
+    "angle": 125
+   }
+  },
+  {
+   "id": "clock-007",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 5:50?",
+   "options": [
+    "235°",
+    "95°",
+    "155°",
+    "125°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 5 − 5.5 × 50| = 125°.",
+   "check": {
+    "h": 5,
+    "m": 50,
+    "angle": 125
+   }
+  },
+  {
+   "id": "clock-008",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 4:15?",
+   "options": [
+    "37.5°",
+    "322.5°",
+    "67.5°",
+    "7.5°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 4 − 5.5 × 15| = 37.5°.",
+   "check": {
+    "h": 4,
+    "m": 15,
+    "angle": 37.5
+   }
+  },
+  {
+   "id": "clock-009",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:50?",
+   "options": [
+    "145°",
+    "115°",
+    "85°",
+    "245°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 50| = 245°; the smaller angle is 360° minus that = 115°.",
+   "check": {
+    "h": 1,
+    "m": 50,
+    "angle": 115
+   }
+  },
+  {
+   "id": "clock-010",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 2:20?",
+   "options": [
+    "310°",
+    "20°",
+    "80°",
+    "50°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 2 − 5.5 × 20| = 50°.",
+   "check": {
+    "h": 2,
+    "m": 20,
+    "angle": 50
+   }
+  },
+  {
+   "id": "clock-011",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 6:45?",
+   "options": [
+    "97.5°",
+    "67.5°",
+    "37.5°",
+    "292.5°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 6 − 5.5 × 45| = 67.5°.",
+   "check": {
+    "h": 6,
+    "m": 45,
+    "angle": 67.5
+   }
+  },
+  {
+   "id": "clock-012",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 9:30?",
+   "options": [
+    "75°",
+    "135°",
+    "105°",
+    "255°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 9 − 5.5 × 30| = 105°.",
+   "check": {
+    "h": 9,
+    "m": 30,
+    "angle": 105
+   }
+  },
+  {
+   "id": "clock-013",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 3:30?",
+   "options": [
+    "105°",
+    "75°",
+    "285°",
+    "45°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 3 − 5.5 × 30| = 75°.",
+   "check": {
+    "h": 3,
+    "m": 30,
+    "angle": 75
+   }
+  },
+  {
+   "id": "clock-014",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 6:50?",
+   "options": [
+    "95°",
+    "65°",
+    "265°",
+    "125°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 6 − 5.5 × 50| = 95°.",
+   "check": {
+    "h": 6,
+    "m": 50,
+    "angle": 95
+   }
+  },
+  {
+   "id": "clock-015",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 12:45?",
+   "options": [
+    "82.5°",
+    "142.5°",
+    "112.5°",
+    "247.5°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 0 − 5.5 × 45| = 247.5°; the smaller angle is 360° minus that = 112.5°.",
+   "check": {
+    "h": 12,
+    "m": 45,
+    "angle": 112.5
+   }
+  },
+  {
+   "id": "clock-016",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 7:15?",
+   "options": [
+    "157.5°",
+    "97.5°",
+    "232.5°",
+    "127.5°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 7 − 5.5 × 15| = 127.5°.",
+   "check": {
+    "h": 7,
+    "m": 15,
+    "angle": 127.5
+   }
+  },
+  {
+   "id": "clock-017",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 10:15?",
+   "options": [
+    "112.5°",
+    "142.5°",
+    "217.5°",
+    "172.5°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 10 − 5.5 × 15| = 217.5°; the smaller angle is 360° minus that = 142.5°.",
+   "check": {
+    "h": 10,
+    "m": 15,
+    "angle": 142.5
+   }
+  },
+  {
+   "id": "clock-018",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 3:15?",
+   "options": [
+    "7.5°",
+    "37.5°",
+    "352.5°",
+    "22.5°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 3 − 5.5 × 15| = 7.5°.",
+   "check": {
+    "h": 3,
+    "m": 15,
+    "angle": 7.5
+   }
+  },
+  {
+   "id": "clock-019",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 4:45?",
+   "options": [
+    "97.5°",
+    "127.5°",
+    "232.5°",
+    "157.5°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 4 − 5.5 × 45| = 127.5°.",
+   "check": {
+    "h": 4,
+    "m": 45,
+    "angle": 127.5
+   }
+  },
+  {
+   "id": "clock-020",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 2:10?",
+   "options": [
+    "355°",
+    "5°",
+    "35°",
+    "25°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 2 − 5.5 × 10| = 5°.",
+   "check": {
+    "h": 2,
+    "m": 10,
+    "angle": 5
+   }
+  },
+  {
+   "id": "clock-021",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 5:00?",
+   "options": [
+    "210°",
+    "180°",
+    "120°",
+    "150°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 5 − 5.5 × 0| = 150°.",
+   "check": {
+    "h": 5,
+    "m": 0,
+    "angle": 150
+   }
+  },
+  {
+   "id": "clock-022",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 2:45?",
+   "options": [
+    "172.5°",
+    "187.5°",
+    "142.5°",
+    "202.5°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 2 − 5.5 × 45| = 187.5°; the smaller angle is 360° minus that = 172.5°.",
+   "check": {
+    "h": 2,
+    "m": 45,
+    "angle": 172.5
+   }
+  },
+  {
+   "id": "clock-023",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 4:10?",
+   "options": [
+    "95°",
+    "35°",
+    "295°",
+    "65°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 4 − 5.5 × 10| = 65°.",
+   "check": {
+    "h": 4,
+    "m": 10,
+    "angle": 65
+   }
+  },
+  {
+   "id": "clock-024",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 10:30?",
+   "options": [
+    "165°",
+    "225°",
+    "135°",
+    "105°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 10 − 5.5 × 30| = 135°.",
+   "check": {
+    "h": 10,
+    "m": 30,
+    "angle": 135
+   }
+  },
+  {
+   "id": "clock-025",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 4:30?",
+   "options": [
+    "15°",
+    "315°",
+    "75°",
+    "45°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 4 − 5.5 × 30| = 45°.",
+   "check": {
+    "h": 4,
+    "m": 30,
+    "angle": 45
+   }
+  },
+  {
+   "id": "clock-026",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 12:20?",
+   "options": [
+    "80°",
+    "250°",
+    "110°",
+    "140°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 0 − 5.5 × 20| = 110°.",
+   "check": {
+    "h": 12,
+    "m": 20,
+    "angle": 110
+   }
+  },
+  {
+   "id": "clock-027",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:45?",
+   "options": [
+    "217.5°",
+    "172.5°",
+    "112.5°",
+    "142.5°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 45| = 217.5°; the smaller angle is 360° minus that = 142.5°.",
+   "check": {
+    "h": 1,
+    "m": 45,
+    "angle": 142.5
+   }
+  },
+  {
+   "id": "clock-028",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:40?",
+   "options": [
+    "190°",
+    "200°",
+    "140°",
+    "170°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 40| = 190°; the smaller angle is 360° minus that = 170°.",
+   "check": {
+    "h": 1,
+    "m": 40,
+    "angle": 170
+   }
+  },
+  {
+   "id": "clock-029",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:00?",
+   "options": [
+    "0°",
+    "30°",
+    "60°",
+    "330°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 0| = 30°.",
+   "check": {
+    "h": 1,
+    "m": 0,
+    "angle": 30
+   }
+  },
+  {
+   "id": "clock-030",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 9:40?",
+   "options": [
+    "20°",
+    "310°",
+    "80°",
+    "50°"
+   ],
+   "answer": 3,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 9 − 5.5 × 40| = 50°.",
+   "check": {
+    "h": 9,
+    "m": 40,
+    "angle": 50
+   }
+  },
+  {
+   "id": "clock-031",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 6:40?",
+   "options": [
+    "10°",
+    "70°",
+    "40°",
+    "320°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 6 − 5.5 × 40| = 40°.",
+   "check": {
+    "h": 6,
+    "m": 40,
+    "angle": 40
+   }
+  },
+  {
+   "id": "clock-032",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 5:45?",
+   "options": [
+    "262.5°",
+    "127.5°",
+    "97.5°",
+    "67.5°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 5 − 5.5 × 45| = 97.5°.",
+   "check": {
+    "h": 5,
+    "m": 45,
+    "angle": 97.5
+   }
+  },
+  {
+   "id": "clock-033",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 1:30?",
+   "options": [
+    "135°",
+    "225°",
+    "165°",
+    "105°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 1 − 5.5 × 30| = 135°.",
+   "check": {
+    "h": 1,
+    "m": 30,
+    "angle": 135
+   }
+  },
+  {
+   "id": "clock-034",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 11:20?",
+   "options": [
+    "140°",
+    "110°",
+    "220°",
+    "170°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 11 − 5.5 × 20| = 220°; the smaller angle is 360° minus that = 140°.",
+   "check": {
+    "h": 11,
+    "m": 20,
+    "angle": 140
+   }
+  },
+  {
+   "id": "clock-035",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 3:40?",
+   "options": [
+    "130°",
+    "100°",
+    "160°",
+    "230°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 3 − 5.5 × 40| = 130°.",
+   "check": {
+    "h": 3,
+    "m": 40,
+    "angle": 130
+   }
+  },
+  {
+   "id": "clock-036",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 3:45?",
+   "options": [
+    "187.5°",
+    "157.5°",
+    "127.5°",
+    "202.5°"
+   ],
+   "answer": 1,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 3 − 5.5 × 45| = 157.5°.",
+   "check": {
+    "h": 3,
+    "m": 45,
+    "angle": 157.5
+   }
+  },
+  {
+   "id": "clock-037",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 6:15?",
+   "options": [
+    "67.5°",
+    "262.5°",
+    "97.5°",
+    "127.5°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 6 − 5.5 × 15| = 97.5°.",
+   "check": {
+    "h": 6,
+    "m": 15,
+    "angle": 97.5
+   }
+  },
+  {
+   "id": "clock-038",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 11:10?",
+   "options": [
+    "115°",
+    "55°",
+    "85°",
+    "275°"
+   ],
+   "answer": 2,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 11 − 5.5 × 10| = 275°; the smaller angle is 360° minus that = 85°.",
+   "check": {
+    "h": 11,
+    "m": 10,
+    "angle": 85
+   }
+  },
+  {
+   "id": "clock-039",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 10:20?",
+   "options": [
+    "170°",
+    "190°",
+    "140°",
+    "200°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 10 − 5.5 × 20| = 190°; the smaller angle is 360° minus that = 170°.",
+   "check": {
+    "h": 10,
+    "m": 20,
+    "angle": 170
+   }
+  },
+  {
+   "id": "clock-040",
+   "type": "clock",
+   "level": "medium",
+   "q": "What is the smaller angle between the hour and minute hands of a clock at 7:30?",
+   "options": [
+    "45°",
+    "15°",
+    "315°",
+    "75°"
+   ],
+   "answer": 0,
+   "explain": "Angle = |30 × hours − 5.5 × minutes| = |30 × 7 − 5.5 × 30| = 45°.",
+   "check": {
+    "h": 7,
+    "m": 30,
+    "angle": 45
+   }
+  },
+  {
+   "id": "symbols-001",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '÷', '÷' means '+', what is 54 - 6 ÷ 7?",
+   "options": [
+    "325",
+    "662",
+    "337",
+    "331"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 54 × 6 + 7, then work it out (× and ÷ first) = 331.",
+   "check": {
+    "a": 54,
+    "b": 6,
+    "c": 7,
+    "s1": "-",
+    "s2": "÷",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "÷",
+     "÷": "+"
+    },
+    "value": 331
+   }
+  },
+  {
+   "id": "symbols-002",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '-', '×' means '+', '÷' means '×', what is 18 + 6 × 7?",
+   "options": [
+    "10",
+    "8",
+    "12",
+    "168"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 18 ÷ 6 + 7, then work it out (× and ÷ first) = 10.",
+   "check": {
+    "a": 18,
+    "b": 6,
+    "c": 7,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "÷",
+     "-": "-",
+     "×": "+",
+     "÷": "×"
+    },
+    "value": 10
+   }
+  },
+  {
+   "id": "symbols-003",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '÷', '÷' means '-', what is 25 + 5 × 5?",
+   "options": [
+    "150",
+    "34",
+    "25",
+    "16"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 25 × 5 ÷ 5, then work it out (× and ÷ first) = 25.",
+   "check": {
+    "a": 25,
+    "b": 5,
+    "c": 5,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "÷",
+     "÷": "-"
+    },
+    "value": 25
+   }
+  },
+  {
+   "id": "symbols-004",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '÷', '×' means '-', '÷' means '×', what is 30 - 5 × 4?",
+   "options": [
+    "7",
+    "-3",
+    "100",
+    "2"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 30 ÷ 5 - 4, then work it out (× and ÷ first) = 2.",
+   "check": {
+    "a": 30,
+    "b": 5,
+    "c": 4,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "+",
+     "-": "÷",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": 2
+   }
+  },
+  {
+   "id": "symbols-005",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '-', '×' means '×', '÷' means '+', what is 15 + 5 ÷ 9?",
+   "options": [
+    "12",
+    "24",
+    "16",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 15 ÷ 5 + 9, then work it out (× and ÷ first) = 12.",
+   "check": {
+    "a": 15,
+    "b": 5,
+    "c": 9,
+    "s1": "+",
+    "s2": "÷",
+    "map": {
+     "+": "÷",
+     "-": "-",
+     "×": "×",
+     "÷": "+"
+    },
+    "value": 12
+   }
+  },
+  {
+   "id": "symbols-006",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '+', '÷' means '÷', what is 8 - 4 × 8?",
+   "options": [
+    "40",
+    "32",
+    "35",
+    "45"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 8 × 4 + 8, then work it out (× and ÷ first) = 40.",
+   "check": {
+    "a": 8,
+    "b": 4,
+    "c": 8,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "+",
+     "÷": "÷"
+    },
+    "value": 40
+   }
+  },
+  {
+   "id": "symbols-007",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '÷', '×' means '-', '÷' means '×', what is 30 × 5 ÷ 5?",
+   "options": [
+    "6",
+    "4",
+    "5",
+    "30"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 30 - 5 × 5, then work it out (× and ÷ first) = 5.",
+   "check": {
+    "a": 30,
+    "b": 5,
+    "c": 5,
+    "s1": "×",
+    "s2": "÷",
+    "map": {
+     "+": "+",
+     "-": "÷",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": 5
+   }
+  },
+  {
+   "id": "symbols-008",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '÷', '×' means '-', '÷' means '+', what is 18 ÷ 2 × 3?",
+   "options": [
+    "27",
+    "14",
+    "20",
+    "17"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 18 + 2 - 3, then work it out (× and ÷ first) = 17.",
+   "check": {
+    "a": 18,
+    "b": 2,
+    "c": 3,
+    "s1": "÷",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "÷",
+     "×": "-",
+     "÷": "+"
+    },
+    "value": 17
+   }
+  },
+  {
+   "id": "symbols-009",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '÷', '×' means '×', '÷' means '+', what is 20 - 5 + 5?",
+   "options": [
+    "3",
+    "-1",
+    "-5",
+    "20"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 20 ÷ 5 - 5, then work it out (× and ÷ first) = -1.",
+   "check": {
+    "a": 20,
+    "b": 5,
+    "c": 5,
+    "s1": "-",
+    "s2": "+",
+    "map": {
+     "+": "-",
+     "-": "÷",
+     "×": "×",
+     "÷": "+"
+    },
+    "value": -1
+   }
+  },
+  {
+   "id": "symbols-010",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '-', '÷' means '÷', what is 20 × 5 + 6?",
+   "options": [
+    "-11",
+    "-10",
+    "106",
+    "-9"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 20 - 5 × 6, then work it out (× and ÷ first) = -10.",
+   "check": {
+    "a": 20,
+    "b": 5,
+    "c": 6,
+    "s1": "×",
+    "s2": "+",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "-",
+     "÷": "÷"
+    },
+    "value": -10
+   }
+  },
+  {
+   "id": "symbols-011",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '+', '×' means '×', '÷' means '-', what is 9 + 3 ÷ 5?",
+   "options": [
+    "-4",
+    "-2",
+    "-6",
+    "2"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 9 ÷ 3 - 5, then work it out (× and ÷ first) = -2.",
+   "check": {
+    "a": 9,
+    "b": 3,
+    "c": 5,
+    "s1": "+",
+    "s2": "÷",
+    "map": {
+     "+": "÷",
+     "-": "+",
+     "×": "×",
+     "÷": "-"
+    },
+    "value": -2
+   }
+  },
+  {
+   "id": "symbols-012",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '×', '×' means '÷', '÷' means '-', what is 42 × 6 - 8?",
+   "options": [
+    "60",
+    "56",
+    "52",
+    "244"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 42 ÷ 6 × 8, then work it out (× and ÷ first) = 56.",
+   "check": {
+    "a": 42,
+    "b": 6,
+    "c": 8,
+    "s1": "×",
+    "s2": "-",
+    "map": {
+     "+": "+",
+     "-": "×",
+     "×": "÷",
+     "÷": "-"
+    },
+    "value": 56
+   }
+  },
+  {
+   "id": "symbols-013",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '÷', '×' means '+', '÷' means '×', what is 10 + 2 × 3?",
+   "options": [
+    "15",
+    "36",
+    "7",
+    "11"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 10 - 2 + 3, then work it out (× and ÷ first) = 11.",
+   "check": {
+    "a": 10,
+    "b": 2,
+    "c": 3,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "-",
+     "-": "÷",
+     "×": "+",
+     "÷": "×"
+    },
+    "value": 11
+   }
+  },
+  {
+   "id": "symbols-014",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '÷', '×' means '×', '÷' means '-', what is 36 - 4 ÷ 8?",
+   "options": [
+    "4",
+    "2",
+    "0",
+    "1"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 36 ÷ 4 - 8, then work it out (× and ÷ first) = 1.",
+   "check": {
+    "a": 36,
+    "b": 4,
+    "c": 8,
+    "s1": "-",
+    "s2": "÷",
+    "map": {
+     "+": "+",
+     "-": "÷",
+     "×": "×",
+     "÷": "-"
+    },
+    "value": 1
+   }
+  },
+  {
+   "id": "symbols-015",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '+', '÷' means '÷', what is 27 + 3 × 2?",
+   "options": [
+    "31",
+    "21",
+    "26",
+    "60"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 27 - 3 + 2, then work it out (× and ÷ first) = 26.",
+   "check": {
+    "a": 27,
+    "b": 3,
+    "c": 2,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "+",
+     "÷": "÷"
+    },
+    "value": 26
+   }
+  },
+  {
+   "id": "symbols-016",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '-', '÷' means '÷', what is 16 - 2 × 3?",
+   "options": [
+    "15",
+    "42",
+    "19",
+    "11"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 16 + 2 - 3, then work it out (× and ÷ first) = 15.",
+   "check": {
+    "a": 16,
+    "b": 2,
+    "c": 3,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "-",
+     "÷": "÷"
+    },
+    "value": 15
+   }
+  },
+  {
+   "id": "symbols-017",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '÷', '÷' means '+', what is 28 × 4 - 2?",
+   "options": [
+    "110",
+    "14",
+    "17",
+    "11"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 28 ÷ 4 × 2, then work it out (× and ÷ first) = 14.",
+   "check": {
+    "a": 28,
+    "b": 4,
+    "c": 2,
+    "s1": "×",
+    "s2": "-",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "÷",
+     "÷": "+"
+    },
+    "value": 14
+   }
+  },
+  {
+   "id": "symbols-018",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '÷', '×' means '×', '÷' means '+', what is 28 - 4 + 7?",
+   "options": [
+    "31",
+    "8",
+    "0",
+    "-8"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 28 ÷ 4 - 7, then work it out (× and ÷ first) = 0.",
+   "check": {
+    "a": 28,
+    "b": 4,
+    "c": 7,
+    "s1": "-",
+    "s2": "+",
+    "map": {
+     "+": "-",
+     "-": "÷",
+     "×": "×",
+     "÷": "+"
+    },
+    "value": 0
+   }
+  },
+  {
+   "id": "symbols-019",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '÷', '÷' means '-', what is 20 × 5 ÷ 3?",
+   "options": [
+    "2",
+    "-6",
+    "1",
+    "8"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 20 ÷ 5 - 3, then work it out (× and ÷ first) = 1.",
+   "check": {
+    "a": 20,
+    "b": 5,
+    "c": 3,
+    "s1": "×",
+    "s2": "÷",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "÷",
+     "÷": "-"
+    },
+    "value": 1
+   }
+  },
+  {
+   "id": "symbols-020",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '+', '×' means '-', '÷' means '×', what is 6 + 2 × 7?",
+   "options": [
+    "1",
+    "56",
+    "-4",
+    "-9"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 6 ÷ 2 - 7, then work it out (× and ÷ first) = -4.",
+   "check": {
+    "a": 6,
+    "b": 2,
+    "c": 7,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "÷",
+     "-": "+",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": -4
+   }
+  },
+  {
+   "id": "symbols-021",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '÷', '×' means '-', '÷' means '×', what is 48 × 6 ÷ 9?",
+   "options": [
+    "-1",
+    "32",
+    "-11",
+    "-6"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 48 - 6 × 9, then work it out (× and ÷ first) = -6.",
+   "check": {
+    "a": 48,
+    "b": 6,
+    "c": 9,
+    "s1": "×",
+    "s2": "÷",
+    "map": {
+     "+": "+",
+     "-": "÷",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": -6
+   }
+  },
+  {
+   "id": "symbols-022",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '+', '×' means '-', '÷' means '×', what is 8 - 4 × 7?",
+   "options": [
+    "28",
+    "8",
+    "2",
+    "5"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 8 + 4 - 7, then work it out (× and ÷ first) = 5.",
+   "check": {
+    "a": 8,
+    "b": 4,
+    "c": 7,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "÷",
+     "-": "+",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": 5
+   }
+  },
+  {
+   "id": "symbols-023",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '÷', '÷' means '-', what is 18 ÷ 2 + 2?",
+   "options": [
+    "11",
+    "28",
+    "14",
+    "17"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 18 - 2 × 2, then work it out (× and ÷ first) = 14.",
+   "check": {
+    "a": 18,
+    "b": 2,
+    "c": 2,
+    "s1": "÷",
+    "s2": "+",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "÷",
+     "÷": "-"
+    },
+    "value": 14
+   }
+  },
+  {
+   "id": "symbols-024",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '÷', '÷' means '+', what is 20 + 4 - 2?",
+   "options": [
+    "22",
+    "12",
+    "17",
+    "7"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 20 - 4 × 2, then work it out (× and ÷ first) = 12.",
+   "check": {
+    "a": 20,
+    "b": 4,
+    "c": 2,
+    "s1": "+",
+    "s2": "-",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "÷",
+     "÷": "+"
+    },
+    "value": 12
+   }
+  },
+  {
+   "id": "symbols-025",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '×', '×' means '-', '÷' means '÷', what is 35 - 5 × 5?",
+   "options": [
+    "163",
+    "150",
+    "177",
+    "170"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 35 × 5 - 5, then work it out (× and ÷ first) = 170.",
+   "check": {
+    "a": 35,
+    "b": 5,
+    "c": 5,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "+",
+     "-": "×",
+     "×": "-",
+     "÷": "÷"
+    },
+    "value": 170
+   }
+  },
+  {
+   "id": "symbols-026",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '+', '×' means '÷', '÷' means '×', what is 4 × 2 - 6?",
+   "options": [
+    "1",
+    "15",
+    "8",
+    "2"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 4 ÷ 2 + 6, then work it out (× and ÷ first) = 8.",
+   "check": {
+    "a": 4,
+    "b": 2,
+    "c": 6,
+    "s1": "×",
+    "s2": "-",
+    "map": {
+     "+": "-",
+     "-": "+",
+     "×": "÷",
+     "÷": "×"
+    },
+    "value": 8
+   }
+  },
+  {
+   "id": "symbols-027",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '×', '×' means '+', '÷' means '-', what is 15 × 3 ÷ 2?",
+   "options": [
+    "16",
+    "32",
+    "24",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 15 + 3 - 2, then work it out (× and ÷ first) = 16.",
+   "check": {
+    "a": 15,
+    "b": 3,
+    "c": 2,
+    "s1": "×",
+    "s2": "÷",
+    "map": {
+     "+": "÷",
+     "-": "×",
+     "×": "+",
+     "÷": "-"
+    },
+    "value": 16
+   }
+  },
+  {
+   "id": "symbols-028",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '×', '×' means '÷', '÷' means '-', what is 54 × 6 - 2?",
+   "options": [
+    "18",
+    "322",
+    "26",
+    "10"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 54 ÷ 6 × 2, then work it out (× and ÷ first) = 18.",
+   "check": {
+    "a": 54,
+    "b": 6,
+    "c": 2,
+    "s1": "×",
+    "s2": "-",
+    "map": {
+     "+": "+",
+     "-": "×",
+     "×": "÷",
+     "÷": "-"
+    },
+    "value": 18
+   }
+  },
+  {
+   "id": "symbols-029",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '÷', '×' means '+', '÷' means '×', what is 8 × 2 ÷ 2?",
+   "options": [
+    "19",
+    "12",
+    "5",
+    "8"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 8 + 2 × 2, then work it out (× and ÷ first) = 12.",
+   "check": {
+    "a": 8,
+    "b": 2,
+    "c": 2,
+    "s1": "×",
+    "s2": "÷",
+    "map": {
+     "+": "-",
+     "-": "÷",
+     "×": "+",
+     "÷": "×"
+    },
+    "value": 12
+   }
+  },
+  {
+   "id": "symbols-030",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '÷', '×' means '-', '÷' means '+', what is 42 - 6 × 8?",
+   "options": [
+    "-1",
+    "288",
+    "-10",
+    "8"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 42 ÷ 6 - 8, then work it out (× and ÷ first) = -1.",
+   "check": {
+    "a": 42,
+    "b": 6,
+    "c": 8,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "÷",
+     "×": "-",
+     "÷": "+"
+    },
+    "value": -1
+   }
+  },
+  {
+   "id": "symbols-031",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '÷', '×' means '+', '÷' means '-', what is 48 ÷ 6 + 3?",
+   "options": [
+    "39",
+    "30",
+    "21",
+    "11"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 48 - 6 × 3, then work it out (× and ÷ first) = 30.",
+   "check": {
+    "a": 48,
+    "b": 6,
+    "c": 3,
+    "s1": "÷",
+    "s2": "+",
+    "map": {
+     "+": "×",
+     "-": "÷",
+     "×": "+",
+     "÷": "-"
+    },
+    "value": 30
+   }
+  },
+  {
+   "id": "symbols-032",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '-', '×' means '÷', '÷' means '+', what is 24 + 6 × 9?",
+   "options": [
+    "7",
+    "25",
+    "270",
+    "16"
+   ],
+   "answer": 3,
+   "explain": "Replace the signs: 24 × 6 ÷ 9, then work it out (× and ÷ first) = 16.",
+   "check": {
+    "a": 24,
+    "b": 6,
+    "c": 9,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "-",
+     "×": "÷",
+     "÷": "+"
+    },
+    "value": 16
+   }
+  },
+  {
+   "id": "symbols-033",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '+', '×' means '-', '÷' means '÷', what is 30 - 5 + 9?",
+   "options": [
+    "34",
+    "81",
+    "75",
+    "69"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 30 + 5 × 9, then work it out (× and ÷ first) = 75.",
+   "check": {
+    "a": 30,
+    "b": 5,
+    "c": 9,
+    "s1": "-",
+    "s2": "+",
+    "map": {
+     "+": "×",
+     "-": "+",
+     "×": "-",
+     "÷": "÷"
+    },
+    "value": 75
+   }
+  },
+  {
+   "id": "symbols-034",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '+', '×' means '×', '÷' means '-', what is 27 ÷ 3 + 3?",
+   "options": [
+    "31",
+    "12",
+    "26",
+    "21"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 27 - 3 ÷ 3, then work it out (× and ÷ first) = 26.",
+   "check": {
+    "a": 27,
+    "b": 3,
+    "c": 3,
+    "s1": "÷",
+    "s2": "+",
+    "map": {
+     "+": "÷",
+     "-": "+",
+     "×": "×",
+     "÷": "-"
+    },
+    "value": 26
+   }
+  },
+  {
+   "id": "symbols-035",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '÷', '-' means '+', '×' means '-', '÷' means '×', what is 12 - 6 × 8?",
+   "options": [
+    "10",
+    "9",
+    "11",
+    "48"
+   ],
+   "answer": 0,
+   "explain": "Replace the signs: 12 + 6 - 8, then work it out (× and ÷ first) = 10.",
+   "check": {
+    "a": 12,
+    "b": 6,
+    "c": 8,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "÷",
+     "-": "+",
+     "×": "-",
+     "÷": "×"
+    },
+    "value": 10
+   }
+  },
+  {
+   "id": "symbols-036",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '÷', '×' means '+', '÷' means '-', what is 30 ÷ 5 × 3?",
+   "options": [
+    "33",
+    "28",
+    "18",
+    "23"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 30 - 5 + 3, then work it out (× and ÷ first) = 28.",
+   "check": {
+    "a": 30,
+    "b": 5,
+    "c": 3,
+    "s1": "÷",
+    "s2": "×",
+    "map": {
+     "+": "×",
+     "-": "÷",
+     "×": "+",
+     "÷": "-"
+    },
+    "value": 28
+   }
+  },
+  {
+   "id": "symbols-037",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '×', '-' means '÷', '×' means '+', '÷' means '-', what is 8 + 2 ÷ 2?",
+   "options": [
+    "5",
+    "22",
+    "14",
+    "6"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 8 × 2 - 2, then work it out (× and ÷ first) = 14.",
+   "check": {
+    "a": 8,
+    "b": 2,
+    "c": 2,
+    "s1": "+",
+    "s2": "÷",
+    "map": {
+     "+": "×",
+     "-": "÷",
+     "×": "+",
+     "÷": "-"
+    },
+    "value": 14
+   }
+  },
+  {
+   "id": "symbols-038",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '÷', '÷' means '+', what is 16 + 4 × 2?",
+   "options": [
+    "21",
+    "14",
+    "40",
+    "7"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 16 - 4 ÷ 2, then work it out (× and ÷ first) = 14.",
+   "check": {
+    "a": 16,
+    "b": 4,
+    "c": 2,
+    "s1": "+",
+    "s2": "×",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "÷",
+     "÷": "+"
+    },
+    "value": 14
+   }
+  },
+  {
+   "id": "symbols-039",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '+', '-' means '×', '×' means '-', '÷' means '÷', what is 16 - 4 × 6?",
+   "options": [
+    "72",
+    "58",
+    "62",
+    "54"
+   ],
+   "answer": 1,
+   "explain": "Replace the signs: 16 × 4 - 6, then work it out (× and ÷ first) = 58.",
+   "check": {
+    "a": 16,
+    "b": 4,
+    "c": 6,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "+",
+     "-": "×",
+     "×": "-",
+     "÷": "÷"
+    },
+    "value": 58
+   }
+  },
+  {
+   "id": "symbols-040",
+   "type": "symbols",
+   "level": "medium",
+   "q": "If '+' means '-', '-' means '×', '×' means '+', '÷' means '÷', what is 25 - 5 × 6?",
+   "options": [
+    "120",
+    "129",
+    "131",
+    "133"
+   ],
+   "answer": 2,
+   "explain": "Replace the signs: 25 × 5 + 6, then work it out (× and ÷ first) = 131.",
+   "check": {
+    "a": 25,
+    "b": 5,
+    "c": 6,
+    "s1": "-",
+    "s2": "×",
+    "map": {
+     "+": "-",
+     "-": "×",
+     "×": "+",
+     "÷": "÷"
+    },
+    "value": 131
+   }
+  },
+  {
+   "id": "relations-001",
+   "type": "relations",
+   "level": "easy",
+   "q": "Dev is the father of Anita. Anita is married to Arun. How is Dev related to Arun?",
+   "options": [
+    "Grandfather",
+    "Uncle",
+    "Aunt",
+    "Father-in-law"
+   ],
+   "answer": 3,
+   "explain": "Dev is the father of Arun's wife.",
+   "check": {
+    "kind": "father-in-law"
+   }
+  },
+  {
+   "id": "relations-002",
+   "type": "relations",
+   "level": "easy",
+   "q": "Dev and Rohit are brothers. Kavya is the daughter of Rohit. How is Dev related to Kavya?",
+   "options": [
+    "Son",
+    "Uncle",
+    "Aunt",
+    "Brother"
+   ],
+   "answer": 1,
+   "explain": "Dev is the brother of Kavya's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-003",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Kabir are brothers. Meera is the daughter of Manav and Arun is the son of Kabir. How is Meera related to Arun?",
+   "options": [
+    "Brother-in-law",
+    "Nephew",
+    "Cousin",
+    "Son"
+   ],
+   "answer": 2,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-004",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir is the father of Pooja. Pooja is married to Vikram. How is Kabir related to Vikram?",
+   "options": [
+    "Son",
+    "Aunt",
+    "Cousin",
+    "Father-in-law"
+   ],
+   "answer": 3,
+   "explain": "Kabir is the father of Vikram's wife.",
+   "check": {
+    "kind": "father-in-law"
+   }
+  },
+  {
+   "id": "relations-005",
+   "type": "relations",
+   "level": "easy",
+   "q": "Pooja is the sister of Manav. Vikram is the son of Manav. How is Vikram related to Pooja?",
+   "options": [
+    "Aunt",
+    "Nephew",
+    "Father",
+    "Grandfather"
+   ],
+   "answer": 1,
+   "explain": "Vikram is the son of Pooja's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-006",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir and Dev are brothers. Riya is the daughter of Dev. How is Kabir related to Riya?",
+   "options": [
+    "Niece",
+    "Son",
+    "Cousin",
+    "Uncle"
+   ],
+   "answer": 3,
+   "explain": "Kabir is the brother of Riya's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-007",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir and Dev are brothers. Anita is the daughter of Kabir and Manav is the son of Dev. How is Anita related to Manav?",
+   "options": [
+    "Cousin",
+    "Son",
+    "Brother-in-law",
+    "Father"
+   ],
+   "answer": 0,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-008",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kavya is the sister of Manav. Arun is the son of Manav. How is Kavya related to Arun?",
+   "options": [
+    "Aunt",
+    "Brother",
+    "Cousin",
+    "Nephew"
+   ],
+   "answer": 0,
+   "explain": "Kavya is the sister of Arun's father.",
+   "check": {
+    "kind": "aunt"
+   }
+  },
+  {
+   "id": "relations-009",
+   "type": "relations",
+   "level": "easy",
+   "q": "Riya is the sister of Dev. Rohit is the son of Dev. How is Rohit related to Riya?",
+   "options": [
+    "Grandfather",
+    "Father-in-law",
+    "Nephew",
+    "Brother-in-law"
+   ],
+   "answer": 2,
+   "explain": "Rohit is the son of Riya's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-010",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav is the father of Rohit. Rohit is the father of Sana. How is Manav related to Sana?",
+   "options": [
+    "Father-in-law",
+    "Nephew",
+    "Cousin",
+    "Grandfather"
+   ],
+   "answer": 3,
+   "explain": "Manav is the father of Sana's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-011",
+   "type": "relations",
+   "level": "easy",
+   "q": "Dev is the father of Meera. Meera is married to Rohit. How is Dev related to Rohit?",
+   "options": [
+    "Father-in-law",
+    "Uncle",
+    "Son",
+    "Brother-in-law"
+   ],
+   "answer": 0,
+   "explain": "Dev is the father of Rohit's wife.",
+   "check": {
+    "kind": "father-in-law"
+   }
+  },
+  {
+   "id": "relations-012",
+   "type": "relations",
+   "level": "easy",
+   "q": "Arun and Dev are brothers. Sana is the daughter of Dev. How is Arun related to Sana?",
+   "options": [
+    "Son",
+    "Father",
+    "Aunt",
+    "Uncle"
+   ],
+   "answer": 3,
+   "explain": "Arun is the brother of Sana's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-013",
+   "type": "relations",
+   "level": "easy",
+   "q": "Rohit is the father of Arun. Arun is the father of Riya. How is Rohit related to Riya?",
+   "options": [
+    "Father-in-law",
+    "Nephew",
+    "Niece",
+    "Grandfather"
+   ],
+   "answer": 3,
+   "explain": "Rohit is the father of Riya's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-014",
+   "type": "relations",
+   "level": "easy",
+   "q": "Arun is the father of Kabir. Kabir is the father of Pooja. How is Arun related to Pooja?",
+   "options": [
+    "Grandfather",
+    "Father-in-law",
+    "Son",
+    "Niece"
+   ],
+   "answer": 0,
+   "explain": "Arun is the father of Pooja's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-015",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav is the father of Kabir. Kabir is the father of Anita. How is Manav related to Anita?",
+   "options": [
+    "Grandfather",
+    "Nephew",
+    "Father-in-law",
+    "Brother-in-law"
+   ],
+   "answer": 0,
+   "explain": "Manav is the father of Anita's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-016",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir and Dev are brothers. Anita is the daughter of Kabir and Rohit is the son of Dev. How is Anita related to Rohit?",
+   "options": [
+    "Cousin",
+    "Father",
+    "Grandfather",
+    "Niece"
+   ],
+   "answer": 0,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-017",
+   "type": "relations",
+   "level": "easy",
+   "q": "Rohit is the father of Vikram. Vikram is the father of Kavya. How is Rohit related to Kavya?",
+   "options": [
+    "Uncle",
+    "Grandfather",
+    "Cousin",
+    "Son"
+   ],
+   "answer": 1,
+   "explain": "Rohit is the father of Kavya's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-018",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kavya is the sister of Vikram. Rohit is the son of Vikram. How is Kavya related to Rohit?",
+   "options": [
+    "Aunt",
+    "Father",
+    "Father-in-law",
+    "Brother"
+   ],
+   "answer": 0,
+   "explain": "Kavya is the sister of Rohit's father.",
+   "check": {
+    "kind": "aunt"
+   }
+  },
+  {
+   "id": "relations-019",
+   "type": "relations",
+   "level": "easy",
+   "q": "Vikram is the father of Dev. Dev is the father of Pooja. How is Vikram related to Pooja?",
+   "options": [
+    "Uncle",
+    "Brother",
+    "Niece",
+    "Grandfather"
+   ],
+   "answer": 3,
+   "explain": "Vikram is the father of Pooja's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-020",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Arun are brothers. Meera is the daughter of Manav and Rohit is the son of Arun. How is Meera related to Rohit?",
+   "options": [
+    "Father",
+    "Son",
+    "Cousin",
+    "Grandfather"
+   ],
+   "answer": 2,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-021",
+   "type": "relations",
+   "level": "easy",
+   "q": "Riya is the sister of Kabir. Dev is the son of Kabir. How is Dev related to Riya?",
+   "options": [
+    "Nephew",
+    "Uncle",
+    "Niece",
+    "Father"
+   ],
+   "answer": 0,
+   "explain": "Dev is the son of Riya's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-022",
+   "type": "relations",
+   "level": "easy",
+   "q": "Vikram and Rohit are brothers. Meera is the daughter of Rohit. How is Vikram related to Meera?",
+   "options": [
+    "Uncle",
+    "Brother-in-law",
+    "Cousin",
+    "Father"
+   ],
+   "answer": 0,
+   "explain": "Vikram is the brother of Meera's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-023",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Vikram are brothers. Pooja is the daughter of Manav and Kabir is the son of Vikram. How is Pooja related to Kabir?",
+   "options": [
+    "Cousin",
+    "Grandfather",
+    "Nephew",
+    "Niece"
+   ],
+   "answer": 0,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-024",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Kabir are brothers. Riya is the daughter of Kabir. How is Manav related to Riya?",
+   "options": [
+    "Father-in-law",
+    "Uncle",
+    "Cousin",
+    "Aunt"
+   ],
+   "answer": 1,
+   "explain": "Manav is the brother of Riya's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-025",
+   "type": "relations",
+   "level": "easy",
+   "q": "Rohit is the father of Arun. Arun is the father of Pooja. How is Rohit related to Pooja?",
+   "options": [
+    "Grandfather",
+    "Cousin",
+    "Son",
+    "Nephew"
+   ],
+   "answer": 0,
+   "explain": "Rohit is the father of Pooja's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-026",
+   "type": "relations",
+   "level": "easy",
+   "q": "Vikram and Kabir are brothers. Anita is the daughter of Kabir. How is Vikram related to Anita?",
+   "options": [
+    "Father-in-law",
+    "Cousin",
+    "Nephew",
+    "Uncle"
+   ],
+   "answer": 3,
+   "explain": "Vikram is the brother of Anita's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-027",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav is the father of Arun. Arun is the father of Meera. How is Manav related to Meera?",
+   "options": [
+    "Father-in-law",
+    "Uncle",
+    "Father",
+    "Grandfather"
+   ],
+   "answer": 3,
+   "explain": "Manav is the father of Meera's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-028",
+   "type": "relations",
+   "level": "easy",
+   "q": "Dev is the father of Vikram. Vikram is the father of Anita. How is Dev related to Anita?",
+   "options": [
+    "Uncle",
+    "Grandfather",
+    "Father",
+    "Nephew"
+   ],
+   "answer": 1,
+   "explain": "Dev is the father of Anita's father.",
+   "check": {
+    "kind": "grandfather"
+   }
+  },
+  {
+   "id": "relations-029",
+   "type": "relations",
+   "level": "easy",
+   "q": "Riya is the sister of Rohit. Manav is the son of Rohit. How is Manav related to Riya?",
+   "options": [
+    "Brother",
+    "Aunt",
+    "Nephew",
+    "Niece"
+   ],
+   "answer": 2,
+   "explain": "Manav is the son of Riya's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-030",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Kabir are brothers. Meera is the daughter of Kabir. How is Manav related to Meera?",
+   "options": [
+    "Uncle",
+    "Brother-in-law",
+    "Son",
+    "Niece"
+   ],
+   "answer": 0,
+   "explain": "Manav is the brother of Meera's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-031",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir and Manav are brothers. Sana is the daughter of Manav. How is Kabir related to Sana?",
+   "options": [
+    "Brother",
+    "Father",
+    "Uncle",
+    "Father-in-law"
+   ],
+   "answer": 2,
+   "explain": "Kabir is the brother of Sana's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-032",
+   "type": "relations",
+   "level": "easy",
+   "q": "Rohit and Dev are brothers. Sana is the daughter of Rohit and Arun is the son of Dev. How is Sana related to Arun?",
+   "options": [
+    "Son",
+    "Cousin",
+    "Brother",
+    "Niece"
+   ],
+   "answer": 1,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "relations-033",
+   "type": "relations",
+   "level": "easy",
+   "q": "Vikram and Kabir are brothers. Sana is the daughter of Kabir. How is Vikram related to Sana?",
+   "options": [
+    "Uncle",
+    "Nephew",
+    "Grandfather",
+    "Father"
+   ],
+   "answer": 0,
+   "explain": "Vikram is the brother of Sana's father.",
+   "check": {
+    "kind": "uncle"
+   }
+  },
+  {
+   "id": "relations-034",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kavya is the sister of Vikram. Rohit is the son of Vikram. How is Rohit related to Kavya?",
+   "options": [
+    "Nephew",
+    "Father",
+    "Niece",
+    "Brother-in-law"
+   ],
+   "answer": 0,
+   "explain": "Rohit is the son of Kavya's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-035",
+   "type": "relations",
+   "level": "easy",
+   "q": "Kabir is the father of Riya. Riya is married to Dev. How is Kabir related to Dev?",
+   "options": [
+    "Aunt",
+    "Uncle",
+    "Father-in-law",
+    "Brother-in-law"
+   ],
+   "answer": 2,
+   "explain": "Kabir is the father of Dev's wife.",
+   "check": {
+    "kind": "father-in-law"
+   }
+  },
+  {
+   "id": "relations-036",
+   "type": "relations",
+   "level": "easy",
+   "q": "Pooja is the sister of Vikram. Arun is the son of Vikram. How is Pooja related to Arun?",
+   "options": [
+    "Father",
+    "Niece",
+    "Nephew",
+    "Aunt"
+   ],
+   "answer": 3,
+   "explain": "Pooja is the sister of Arun's father.",
+   "check": {
+    "kind": "aunt"
+   }
+  },
+  {
+   "id": "relations-037",
+   "type": "relations",
+   "level": "easy",
+   "q": "Riya is the sister of Vikram. Arun is the son of Vikram. How is Arun related to Riya?",
+   "options": [
+    "Aunt",
+    "Grandfather",
+    "Son",
+    "Nephew"
+   ],
+   "answer": 3,
+   "explain": "Arun is the son of Riya's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-038",
+   "type": "relations",
+   "level": "easy",
+   "q": "Dev is the father of Riya. Riya is married to Kabir. How is Dev related to Kabir?",
+   "options": [
+    "Aunt",
+    "Father-in-law",
+    "Nephew",
+    "Father"
+   ],
+   "answer": 1,
+   "explain": "Dev is the father of Kabir's wife.",
+   "check": {
+    "kind": "father-in-law"
+   }
+  },
+  {
+   "id": "relations-039",
+   "type": "relations",
+   "level": "easy",
+   "q": "Pooja is the sister of Manav. Kabir is the son of Manav. How is Kabir related to Pooja?",
+   "options": [
+    "Uncle",
+    "Cousin",
+    "Niece",
+    "Nephew"
+   ],
+   "answer": 3,
+   "explain": "Kabir is the son of Pooja's brother.",
+   "check": {
+    "kind": "nephew"
+   }
+  },
+  {
+   "id": "relations-040",
+   "type": "relations",
+   "level": "easy",
+   "q": "Manav and Dev are brothers. Riya is the daughter of Manav and Kabir is the son of Dev. How is Riya related to Kabir?",
+   "options": [
+    "Son",
+    "Cousin",
+    "Niece",
+    "Brother-in-law"
+   ],
+   "answer": 1,
+   "explain": "Their fathers are brothers.",
+   "check": {
+    "kind": "cousin"
+   }
+  },
+  {
+   "id": "analogy-001",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Doctor : Hospital :: Teacher : ?",
+   "options": [
+    "School",
+    "Flower",
+    "Camel",
+    "Pen"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Doctor → Hospital, so Teacher → School.",
+   "check": {
+    "row": [
+     "Doctor",
+     "Hospital",
+     "Teacher",
+     "School"
+    ]
+   }
+  },
+  {
+   "id": "analogy-002",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Pilot : Aircraft :: Captain : ?",
+   "options": [
+    "Sailor",
+    "Book",
+    "Ship",
+    "Admiral"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Pilot → Aircraft, so Captain → Ship.",
+   "check": {
+    "row": [
+     "Pilot",
+     "Aircraft",
+     "Captain",
+     "Ship"
+    ]
+   }
+  },
+  {
+   "id": "analogy-003",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Soldier : Army :: Sailor : ?",
+   "options": [
+    "See",
+    "Graphite",
+    "Navy",
+    "Rain"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Soldier → Army, so Sailor → Navy.",
+   "check": {
+    "row": [
+     "Soldier",
+     "Army",
+     "Sailor",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "id": "analogy-004",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Pen : Write :: Knife : ?",
+   "options": [
+    "Map",
+    "Judge",
+    "Cut",
+    "Hand"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Pen → Write, so Knife → Cut.",
+   "check": {
+    "row": [
+     "Pen",
+     "Write",
+     "Knife",
+     "Cut"
+    ]
+   }
+  },
+  {
+   "id": "analogy-005",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Eye : See :: Ear : ?",
+   "options": [
+    "Camel",
+    "Hear",
+    "Clothes",
+    "Day"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Eye → See, so Ear → Hear.",
+   "check": {
+    "row": [
+     "Eye",
+     "See",
+     "Ear",
+     "Hear"
+    ]
+   }
+  },
+  {
+   "id": "analogy-006",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Bird : Nest :: Bee : ?",
+   "options": [
+    "Hive",
+    "Kilogram",
+    "Knife",
+    "Winter"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Bird → Nest, so Bee → Hive.",
+   "check": {
+    "row": [
+     "Bird",
+     "Nest",
+     "Bee",
+     "Hive"
+    ]
+   }
+  },
+  {
+   "id": "analogy-007",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Cow : Calf :: Dog : ?",
+   "options": [
+    "Write",
+    "Puppy",
+    "Summer",
+    "Bird"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Cow → Calf, so Dog → Puppy.",
+   "check": {
+    "row": [
+     "Cow",
+     "Calf",
+     "Dog",
+     "Puppy"
+    ]
+   }
+  },
+  {
+   "id": "analogy-008",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Water : Thirst :: Food : ?",
+   "options": [
+    "Stick",
+    "School",
+    "Hunger",
+    "Compass"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Water → Thirst, so Food → Hunger.",
+   "check": {
+    "row": [
+     "Water",
+     "Thirst",
+     "Food",
+     "Hunger"
+    ]
+   }
+  },
+  {
+   "id": "analogy-009",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Book : Library :: Painting : ?",
+   "options": [
+    "Gallery",
+    "Sun",
+    "Kilogram",
+    "Head"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Book → Library, so Painting → Gallery.",
+   "check": {
+    "row": [
+     "Book",
+     "Library",
+     "Painting",
+     "Gallery"
+    ]
+   }
+  },
+  {
+   "id": "analogy-010",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Wheel : Car :: Wing : ?",
+   "options": [
+    "General",
+    "Compass",
+    "Judge",
+    "Aircraft"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Wheel → Car, so Wing → Aircraft.",
+   "check": {
+    "row": [
+     "Wheel",
+     "Car",
+     "Wing",
+     "Aircraft"
+    ]
+   }
+  },
+  {
+   "id": "analogy-011",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Day : Night :: Summer : ?",
+   "options": [
+    "Car",
+    "School",
+    "Metal",
+    "Winter"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Day → Night, so Summer → Winter.",
+   "check": {
+    "row": [
+     "Day",
+     "Night",
+     "Summer",
+     "Winter"
+    ]
+   }
+  },
+  {
+   "id": "analogy-012",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Gold : Metal :: Rose : ?",
+   "options": [
+    "Parliament",
+    "Book",
+    "Pilot",
+    "Flower"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Gold → Metal, so Rose → Flower.",
+   "check": {
+    "row": [
+     "Gold",
+     "Metal",
+     "Rose",
+     "Flower"
+    ]
+   }
+  },
+  {
+   "id": "analogy-013",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Thermometer : Temperature :: Barometer : ?",
+   "options": [
+    "Roar",
+    "Clothes",
+    "Navy",
+    "Pressure"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Thermometer → Temperature, so Barometer → Pressure.",
+   "check": {
+    "row": [
+     "Thermometer",
+     "Temperature",
+     "Barometer",
+     "Pressure"
+    ]
+   }
+  },
+  {
+   "id": "analogy-014",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Kilogram : Mass :: Metre : ?",
+   "options": [
+    "Wall",
+    "Length",
+    "Knife",
+    "Summer"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Kilogram → Mass, so Metre → Length.",
+   "check": {
+    "row": [
+     "Kilogram",
+     "Mass",
+     "Metre",
+     "Length"
+    ]
+   }
+  },
+  {
+   "id": "analogy-015",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Lion : Roar :: Elephant : ?",
+   "options": [
+    "Trumpet",
+    "Cow",
+    "See",
+    "Metre"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Lion → Roar, so Elephant → Trumpet.",
+   "check": {
+    "row": [
+     "Lion",
+     "Roar",
+     "Elephant",
+     "Trumpet"
+    ]
+   }
+  },
+  {
+   "id": "analogy-016",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Brick : Wall :: Page : ?",
+   "options": [
+    "Bird",
+    "Calf",
+    "Book",
+    "Navy"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Brick → Wall, so Page → Book.",
+   "check": {
+    "row": [
+     "Brick",
+     "Wall",
+     "Page",
+     "Book"
+    ]
+   }
+  },
+  {
+   "id": "analogy-017",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Farmer : Crop :: Tailor : ?",
+   "options": [
+    "Barometer",
+    "Clothes",
+    "Army",
+    "Lion"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Farmer → Crop, so Tailor → Clothes.",
+   "check": {
+    "row": [
+     "Farmer",
+     "Crop",
+     "Tailor",
+     "Clothes"
+    ]
+   }
+  },
+  {
+   "id": "analogy-018",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Rain : Umbrella :: Sun : ?",
+   "options": [
+    "Sunglasses",
+    "Mine",
+    "Time",
+    "Gallery"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Rain → Umbrella, so Sun → Sunglasses.",
+   "check": {
+    "row": [
+     "Rain",
+     "Umbrella",
+     "Sun",
+     "Sunglasses"
+    ]
+   }
+  },
+  {
+   "id": "analogy-019",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Fish : Water :: Camel : ?",
+   "options": [
+    "Soldier",
+    "Hospital",
+    "Page",
+    "Desert"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Fish → Water, so Camel → Desert.",
+   "check": {
+    "row": [
+     "Fish",
+     "Water",
+     "Camel",
+     "Desert"
+    ]
+   }
+  },
+  {
+   "id": "analogy-020",
+   "type": "analogy",
+   "level": "easy",
+   "q": "General : Army :: Admiral : ?",
+   "options": [
+    "Ship",
+    "Seed",
+    "Navy",
+    "Kilogram"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: General → Army, so Admiral → Navy.",
+   "check": {
+    "row": [
+     "General",
+     "Army",
+     "Admiral",
+     "Navy"
+    ]
+   }
+  },
+  {
+   "id": "analogy-021",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Seed : Tree :: Egg : ?",
+   "options": [
+    "Bird",
+    "Ear",
+    "Thermometer",
+    "Camel"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Seed → Tree, so Egg → Bird.",
+   "check": {
+    "row": [
+     "Seed",
+     "Tree",
+     "Egg",
+     "Bird"
+    ]
+   }
+  },
+  {
+   "id": "analogy-022",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Coal : Mine :: Water : ?",
+   "options": [
+    "Tree",
+    "Well",
+    "Nest",
+    "Navy"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Coal → Mine, so Water → Well.",
+   "check": {
+    "row": [
+     "Coal",
+     "Mine",
+     "Water",
+     "Well"
+    ]
+   }
+  },
+  {
+   "id": "analogy-023",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Map : Route :: Compass : ?",
+   "options": [
+    "Direction",
+    "Navy",
+    "Egg",
+    "Brick"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Map → Route, so Compass → Direction.",
+   "check": {
+    "row": [
+     "Map",
+     "Route",
+     "Compass",
+     "Direction"
+    ]
+   }
+  },
+  {
+   "id": "analogy-024",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Helmet : Head :: Glove : ?",
+   "options": [
+    "Navy",
+    "Gold",
+    "Hand",
+    "Fish"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Helmet → Head, so Glove → Hand.",
+   "check": {
+    "row": [
+     "Helmet",
+     "Head",
+     "Glove",
+     "Hand"
+    ]
+   }
+  },
+  {
+   "id": "analogy-025",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Court : Judge :: Parliament : ?",
+   "options": [
+    "Painting",
+    "Water",
+    "Speaker",
+    "Winter"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Court → Judge, so Parliament → Speaker.",
+   "check": {
+    "row": [
+     "Court",
+     "Judge",
+     "Parliament",
+     "Speaker"
+    ]
+   }
+  },
+  {
+   "id": "analogy-026",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Cricket : Bat :: Hockey : ?",
+   "options": [
+    "Speaker",
+    "Sunglasses",
+    "Wing",
+    "Stick"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Cricket → Bat, so Hockey → Stick.",
+   "check": {
+    "row": [
+     "Cricket",
+     "Bat",
+     "Hockey",
+     "Stick"
+    ]
+   }
+  },
+  {
+   "id": "analogy-027",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Ink : Pen :: Graphite : ?",
+   "options": [
+    "Pencil",
+    "Farmer",
+    "Cow",
+    "Camel"
+   ],
+   "answer": 0,
+   "explain": "The second word relates to the first in the same way: Ink → Pen, so Graphite → Pencil.",
+   "check": {
+    "row": [
+     "Ink",
+     "Pen",
+     "Graphite",
+     "Pencil"
+    ]
+   }
+  },
+  {
+   "id": "analogy-028",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Hour : Day :: Month : ?",
+   "options": [
+    "Elephant",
+    "Car",
+    "Winter",
+    "Year"
+   ],
+   "answer": 3,
+   "explain": "The second word relates to the first in the same way: Hour → Day, so Month → Year.",
+   "check": {
+    "row": [
+     "Hour",
+     "Day",
+     "Month",
+     "Year"
+    ]
+   }
+  },
+  {
+   "id": "analogy-029",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Clock : Time :: Scale : ?",
+   "options": [
+    "Stick",
+    "Length",
+    "Helmet",
+    "Ship"
+   ],
+   "answer": 1,
+   "explain": "The second word relates to the first in the same way: Clock → Time, so Scale → Length.",
+   "check": {
+    "row": [
+     "Clock",
+     "Time",
+     "Scale",
+     "Length"
+    ]
+   }
+  },
+  {
+   "id": "analogy-030",
+   "type": "analogy",
+   "level": "easy",
+   "q": "Ship : Harbour :: Aircraft : ?",
+   "options": [
+    "Coal",
+    "Hear",
+    "Hangar",
+    "Dog"
+   ],
+   "answer": 2,
+   "explain": "The second word relates to the first in the same way: Ship → Harbour, so Aircraft → Hangar.",
+   "check": {
+    "row": [
+     "Ship",
+     "Harbour",
+     "Aircraft",
+     "Hangar"
+    ]
+   }
+  }
+ ]
+}
