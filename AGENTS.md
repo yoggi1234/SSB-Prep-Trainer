@@ -46,7 +46,7 @@ and run the packaged smoke. Never weaken a check to make it pass — a failing c
   asserts the ground colour and a 7:1 contrast for body text in both palettes, and that
   `prefers-reduced-motion` stops the animations).
 - **Home and the ☰ menu are the only navigation** (owner's decision, 2026-11-29). Home is a grid
-  of ten tiles with a military picture each (`src/renderer/icons.js`); Settings, Add material, Bin,
+  of eleven tiles (Discover added in 1.0.28) with a military picture each (`src/renderer/icons.js`); Settings, Add material, Bin,
   Suggestions and Donate (and the Owner desk on the master) are in the menu (`TILES` entries with
   `menu: true`). Arrow keys and Enter move on Home; nothing moves by itself. Add a section by adding
   a `TILES` entry, an icon and a `render()` branch.

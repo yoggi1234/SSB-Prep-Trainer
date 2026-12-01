@@ -5,6 +5,50 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## Discover — built in 1.0.28 (owner's design, 2026-12-01)
+
+**Built (2026-12-01).** An 11th Home tile, **Discover** (binoculars icon), with three tabs — WAT words,
+SRT situations, Pictures — each with Find more, a status line and the last cards kept in config
+`discover` (shown offline). The engine (renderer, `app.js`, "Discover" section) keeps a record per query
+(runs, results, new results, likes, dislikes; score = recent new-yield + likes − dislikes + liked-word
+weights), picks the best query or, one time in four, an untried one, and when a run is ≥70 % repeats
+changes the query (WAT: a related word from the run, the next theme, or the next 60 words; pictures: the
+next page, a Datamuse-related word, the next theme; SRT: the same category narrowed to one kind of place,
+or the next category, preferring categories in today's headlines) and records the change as a new query;
+which kind of change pays best is learned too. Fingerprints of everything shown/added/turned down (2000 per
+kind) plus everything already in the app's sets are skipped. Sources: WAT via `onlineWords` (Datamuse,
+filtered: letters/space/hyphen, 3–14 chars, a blocklist), each card with English+Hindi meaning from the
+meaning engine; SRT written on the device from 48 openings × 80 events in 15 categories (no copied
+material; headlines only choose topical categories); pictures from the Art Institute of Chicago (public
+domain) through new IPC `discover:pictures`, `discover:thumb` (card pictures fetched and kept by the main
+process, so the renderer CSP is unchanged) and `discover:pictureSave` (saved to
+`%APPDATA%\SSB Prep Trainer\discover-pictures`, added to `tatImages`, tagged TAT/PPDT/both via `picFor`).
+Phone: the same three calls in `mobile/extras.js` (search via `net.getJson`; the picture goes into the
+`ssb-mine` IndexedDB table that holds your own pictures; phone CSP gains `api.artic.edu`/`www.artic.edu` in
+connect-src). Each card has only ❤️ Add (into one of your sets or a new set named in a small sheet; the next
+❤️ goes to the same set in one tap, with a "change" link) and 👎 Not for me. Also: "What's new in 1.0.28" rows
+lead the Home news board for four hours after the version first starts (outlined green tag, apart from
+headlines and yellow notices). Smoke: Home tile count 10 → 11 and tutorial guide rows 14 → 15 (deliberate);
+new checks for the Discover screen, the engine changing a query fed only repeats, ❤️ Add into a named set
+then one-tap, 👎, SRT Find more, and the What's-new rows — full run 0 failures, 0 console errors; the live
+WAT/picture probes found words and pictures and saved one picture on this PC. **Not exercised:** anything on
+a real phone (AIC search through the native layer, the picture saved into IndexedDB — platform.js reads that
+table once per launch, so on the phone the saved picture is used this session through the page's copy and is
+listed with your pictures from the next start).
+
+Original plan:
+
+A "Discover" screen that finds new WAT words (Datamuse + the offline dictionary), PPDT/TAT pictures
+(public-domain museum / Wikimedia scenes with people) and SRT situations (made from news headlines and
+templates — never copied from coaching sites or PDFs, which are copyrighted). The engine learns which
+searches pay off: it remembers queries and result fingerprints, and when a search returns mostly seen
+items (>70%) it changes it (related words, next theme, next page, other date range or source); each query
+is scored by how many new, good items it yields. Quality filters run on the device. Each card has only
+two buttons (owner's choice): **❤️ Add** — adds to a set / a new named "playlist" set AND counts as a like
+that steers the engine — and **👎 Not for me** — hides it and steers the engine away. No separate like button.
+
+---
+
 ## 2026-11-29 — Released 1.0.27
 
 Commit 662f32a on `feature/important-topics`; `main` fast-forwarded to it; GitHub release **v1.0.27**

@@ -31,6 +31,11 @@ contextBridge.exposeInMainWorld('api', {
   tatLibrary: () => ipcRenderer.invoke('tat:library'),
   tatClassic: () => ipcRenderer.invoke('tat:classic'),
   tatOnline: (opts) => ipcRenderer.invoke('tat:online', opts),
+  // Discover: one page of public-domain museum pictures for a word, and one
+  // of them saved as your own TAT/PPDT picture (❤️ Add).
+  discoverPictures: (opts) => ipcRenderer.invoke('discover:pictures', opts),
+  discoverThumb: (rec) => ipcRenderer.invoke('discover:thumb', rec),
+  discoverPictureSave: (rec) => ipcRenderer.invoke('discover:pictureSave', rec),
 
   // Lecturette: bundled topics in the 3-minute SSB pattern + hot topics.
   lecturesList: () => ipcRenderer.invoke('lectures:list'),
@@ -76,6 +81,10 @@ contextBridge.exposeInMainWorld('api', {
   watHints: () => ipcRenderer.invoke('wat:hints'),
   // English + Hindi meaning of every built-in WAT word; online lookup for new words.
   watMeanings: () => ipcRenderer.invoke('wat:meanings'),
+  // Headlines for the Home news board (sections from the person's profile).
+  newsBoard: (opts) => ipcRenderer.invoke('news:board', opts),
+  // Five model TAT stories per picture.
+  tatStories: () => ipcRenderer.invoke('tat:stories'),
   wordLookup: (word) => ipcRenderer.invoke('word:lookup', word),
   // Photos of handwritten responses, kept in the app's own folder.
   photoSave: (id, dataUrl) => ipcRenderer.invoke('photo:save', id, dataUrl),

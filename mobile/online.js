@@ -164,15 +164,20 @@
         var theme = String(o.theme || 'duty').toLowerCase().replace(/[^a-z ]/g, '').slice(0, 40) || 'duty';
         var count = Math.max(10, Math.min(120, o.count || 60));
         return net
-          .getJson('https://api.datamuse.com/words?ml=' + encodeURIComponent(theme) + '&max=' + count, 7000)
+          .getJson('https://api.datamuse.com/words?ml=' + encodeURIComponent(theme) + '&max=' + count + '&md=f', 7000)
           .then(
             function (rows) {
               var words = [];
+              var freq = {};
               (Array.isArray(rows) ? rows : []).forEach(function (r) {
                 var x = String(r.word || '').trim();
-                if (x && /^[a-zA-Z][a-zA-Z' -]*$/.test(x) && words.indexOf(x) < 0) words.push(x);
+                if (x && /^[a-zA-Z][a-zA-Z' -]*$/.test(x) && words.indexOf(x) < 0) {
+                  words.push(x);
+                  var f = (r.tags || []).map(String).filter(function (t) { return t.indexOf('f:') === 0; })[0];
+                  if (f) freq[x.toLowerCase()] = parseFloat(f.slice(2)) || 0;
+                }
               });
-              return { ok: true, theme: theme, words: words.slice(0, count), source: 'datamuse' };
+              return { ok: true, theme: theme, words: words.slice(0, count), freq: freq, source: 'datamuse' };
             },
             function (err) { return { ok: false, error: 'network', detail: err.message }; }
           );

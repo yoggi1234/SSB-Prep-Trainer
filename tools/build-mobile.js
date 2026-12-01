@@ -49,7 +49,8 @@ function main() {
       // Only the few hosts the online extras use are allowed. Everything else
       // stays locked out, exactly like the desktop CSP's connect-src 'none'.
       // img-src needs blob: because the pictures you add are shown as object URLs.
-      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com https://translate.googleapis.com https://api.dictionaryapi.dev; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
+      // api.artic.edu / www.artic.edu: Discover's Pictures tab (search, then the IIIF picture).
+      'content="default-src \'self\'; script-src \'self\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob: https://upload.wikimedia.org https://www.artic.edu; media-src \'self\' https://raw.githubusercontent.com; font-src \'self\' data:; connect-src \'self\' https://api.datamuse.com https://commons.wikimedia.org https://upload.wikimedia.org https://en.wikipedia.org https://raw.githubusercontent.com https://api.github.com https://translate.googleapis.com https://api.dictionaryapi.dev https://api.artic.edu https://www.artic.edu; object-src \'none\'; base-uri \'none\'; form-action \'none\'"'
     )
     .replace(
       '<script src="app.js"></script>',
@@ -104,7 +105,9 @@ function main() {
     'wat-hints/set-2.json',
     'wat-hints/set-3.json',
     'wat-hints/set-4.json',
-    'wat-meanings.json'
+    'wat-hints/set-5.json',
+    'wat-meanings.json',
+    'tat-stories.json'
   ];
   for (const f of dataFiles) {
     const from = path.join(ROOT, 'data', f);

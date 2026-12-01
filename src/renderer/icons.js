@@ -133,6 +133,19 @@
       '<path d="M33,35 L31,42 M47,35 L49,42 M25,42.5 H53 Q56.5,42.5 57.5,39.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>' +
       '</g></svg>',
 
+    /* Discover: field binoculars, front view, with the two objective lenses cut out */
+    discover: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" focusable="false">' +
+      '<rect x="13" y="8" width="12" height="9" rx="2"/>' +
+      '<rect x="39" y="8" width="12" height="9" rx="2"/>' +
+      '<rect x="29" y="13" width="6" height="6" rx="1.5"/>' +
+      '<rect x="27.5" y="21" width="9" height="13" rx="2"/>' +
+      '<path fill-rule="evenodd" d="M12,16 H26 L30,30 V50 a6,6 0 0 1 -6,6 H10 a6,6 0 0 1 -6,-6 V30 Z' +
+      'M9.5,23 H27 V25.5 H8.3 Z M23.5,46 a6.5,6.5 0 1 0 -13,0 a6.5,6.5 0 1 0 13,0 Z"/>' +
+      '<path fill-rule="evenodd" d="M38,16 H52 L60,30 V50 a6,6 0 0 1 -6,6 H40 a6,6 0 0 1 -6,-6 V30 Z' +
+      'M37,23 H54.5 L55.7,25.5 H37 Z M53.5,46 a6.5,6.5 0 1 0 -13,0 a6.5,6.5 0 1 0 13,0 Z"/>' +
+      '<circle cx="15" cy="43.5" r="2.2"/><circle cx="45" cy="43.5" r="2.2"/>' +
+      '</svg>',
+
     /* Add material: supply crate with a plus cut-out */
     add: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" focusable="false">' +
       '<rect x="6" y="16" width="52" height="8" rx="2"/>' +

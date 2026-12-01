@@ -49,6 +49,16 @@ SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate ar
   account is needed) where you can attach a screenshot or a file.
 - Notices from the owner roll at the top of Home.
 
+**New in 1.0.28**
+- **Profile** on first start (your state and the news you want; change it in Settings), and a bigger
+  **news board** on Home: the top 3 headlines of each chosen section, refreshed every 4–5 hours, tap to
+  read. The owner's notices show in yellow, and a short "What's new" list after each update.
+- **Model answers built in:** 5 sentences for every WAT word (1,228), 5 TAT stories and 5 PPDT stories
+  for every picture — offline, no AI needed.
+- **Discover:** finds new WAT words, SRT situations and public-domain pictures, learns from what you
+  add (❤️ Add) or turn down (👎), and puts them in your own sets like a playlist.
+- **AI is optional:** only your own free Gemini key, or tap **Ask Gemini**.
+
 ## Download the app
 
 | Format | Size | What it does |

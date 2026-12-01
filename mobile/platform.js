@@ -238,6 +238,13 @@
   }
 
   SSB.platform = {
+    // A picture saved from Discover (mobile/extras.js) joins the in-memory list
+    // at once, with the same "mine:<n>" key, instead of only after a restart.
+    addMine: function (key, blob) {
+      if (!mineUrl) return URL.createObjectURL(blob);
+      mineRemember(key, blob);
+      return mineUrl['mine:' + key];
+    },
     api: {
       // The page reaches the phone's own pictures through an <input type=file>;
       // the chosen files are kept on the phone (see mineAdd) and survive a restart.

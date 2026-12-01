@@ -1,4 +1,4 @@
-﻿'use strict';
+'use strict';
 
 const { app, BrowserWindow, ipcMain, dialog, shell, powerSaveBlocker, nativeImage } = require('electron');
 const path = require('path');
@@ -117,7 +117,13 @@ function defaults() {
       onlineEnabled: true,
       // Your own WAT sentences, keyed by word: {natural, positive, leadership,
       // factual, general}. Written on the result screen, kept on this machine.
-      watSentences: {}
+      watSentences: {},
+      // Discover: the learning finder's memory (queries and their yield, what
+      // was shown, liked and turned down, the last cards). Built by the renderer.
+      discover: {},
+      // "What's new" rows on the Home news board for a few hours after an update.
+      whatsNewVersion: '',
+      whatsNewSince: 0
     },
     attempts: [],
     tatImages: [],
@@ -879,6 +885,131 @@ ipcMain.handle('tat:online', async (_e, opts) => {
   };
 });
 
+/* -------------------------------------------------------------- Discover */
+// The Discover screen's Pictures tab: one page of public-domain works from the
+// Art Institute of Chicago for one search word, and - on ❤️ Add - one of them
+// saved as the person's own picture. Own pictures are absolute paths in
+// store.tatImages (as tat:pick makes them), so the file goes in the user
+// folder, where an app update never touches it. Requests keep the museum's
+// one-a-second pace (same gate idea as tat:online).
+let discoverGateAt = 0;
+async function discoverGate() {
+  const now = Date.now();
+  const wait = Math.max(0, discoverGateAt - now);
+  discoverGateAt = Math.max(now, discoverGateAt) + 1100;
+  if (wait) await new Promise((r) => setTimeout(r, wait));
+}
+
+function discoverDir() {
+  return path.join(app.getPath('userData'), 'discover-pictures');
+}
+
+ipcMain.handle('discover:pictures', async (_e, opts) => {
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const q = String((opts && opts.q) || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+  if (!q) return { ok: false, error: 'empty' };
+  const page = clampInt(opts && opts.page, 1, 20, 1);
+  const url =
+    AIC_API + '/artworks/search?q=' + encodeURIComponent(q) +
+    '&query%5Bterm%5D%5Bis_public_domain%5D=true&fields=id,title,image_id,artist_display&limit=20&page=' + page;
+  try {
+    await discoverGate();
+    const res = await fetch(url, {
+      signal: AbortSignal.timeout(12000),
+      headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'application/json' }
+    });
+    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const body = await res.json();
+    const items = (body.data || [])
+      .filter((r) => r && Number.isInteger(r.id) && /^[0-9a-f-]{36}$/i.test(String(r.image_id || '')))
+      .map((r) => ({
+        id: r.id,
+        imageId: String(r.image_id),
+        title: String(r.title || 'Untitled').slice(0, 160),
+        artist: String(r.artist_display || '').split('\n')[0].slice(0, 100)
+      }));
+    const pg = body.pagination || {};
+    return { ok: true, q, page, totalPages: Number(pg.total_pages) || 0, items };
+  } catch (err) {
+    return { ok: false, error: 'network', detail: err.message };
+  }
+});
+
+// A card's small picture, fetched here and kept on disk: the page itself
+// cannot load the museum's pictures (img-src has no web hosts, and the museum
+// turns away browser-style requests), and a kept copy still shows offline.
+// Only the newest 80 are kept.
+function discoverThumbDir() {
+  return path.join(app.getPath('userData'), 'discover-thumbs');
+}
+ipcMain.handle('discover:thumb', async (_e, rec) => {
+  const id = Number(rec && rec.id);
+  const imageId = String((rec && rec.imageId) || '');
+  if (!Number.isInteger(id) || id <= 0 || !/^[0-9a-f-]{36}$/i.test(imageId)) return { ok: false, error: 'bad-picture' };
+  const file = path.join(discoverThumbDir(), 'aic-' + id + '.jpg');
+  if (fs.existsSync(file)) return { ok: true, file };
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  try {
+    await discoverGate();
+    const res = await fetch(AIC_IIIF + '/' + imageId + '/full/400,/0/default.jpg', {
+      signal: AbortSignal.timeout(15000),
+      headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'image/jpeg' }
+    });
+    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const img = nativeImage.createFromBuffer(buf);
+    if (buf.length < 1024 || img.isEmpty()) return { ok: false, error: 'not-a-picture' };
+    fs.mkdirSync(discoverThumbDir(), { recursive: true });
+    fs.writeFileSync(file, img.toJPEG(78));
+    const kept = fs.readdirSync(discoverThumbDir())
+      .map((n) => ({ n, t: fs.statSync(path.join(discoverThumbDir(), n)).mtimeMs }))
+      .sort((a, b) => b.t - a.t);
+    for (const old of kept.slice(80)) {
+      try { fs.unlinkSync(path.join(discoverThumbDir(), old.n)); } catch (_) { /* in use: next time */ }
+    }
+    return { ok: true, file };
+  } catch (err) {
+    return { ok: false, error: 'network', detail: err.message };
+  }
+});
+
+// The id and image id are checked and the address is built here, so the page
+// can never make the main process fetch or write anything else.
+ipcMain.handle('discover:pictureSave', async (_e, rec) => {
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const id = Number(rec && rec.id);
+  const imageId = String((rec && rec.imageId) || '');
+  if (!Number.isInteger(id) || id <= 0 || !/^[0-9a-f-]{36}$/i.test(imageId)) return { ok: false, error: 'bad-picture' };
+  const s = getStore();
+  const file = path.join(discoverDir(), 'aic-' + id + '.jpg');
+  const visible = () => s.tatImages.filter((p) => !binnedKeys().has(String(p)));
+  if (fs.existsSync(file) && s.tatImages.includes(file)) return { ok: true, already: true, file, images: visible() };
+  try {
+    await discoverGate();
+    const res = await fetch(AIC_IIIF + '/' + imageId + '/full/843,/0/default.jpg', {
+      signal: AbortSignal.timeout(20000),
+      headers: { 'AIC-User-Agent': AIC_UA, 'User-Agent': AIC_UA, Accept: 'image/jpeg' }
+    });
+    if (res.status === 403 || res.status === 429) return { ok: false, error: 'blocked' };
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const buf = Buffer.from(await res.arrayBuffer());
+    const img = nativeImage.createFromBuffer(buf);
+    if (buf.length < 2048 || img.isEmpty()) return { ok: false, error: 'not-a-picture' };
+    const size = img.getSize();
+    const out = (size.width > 640 ? img.resize({ width: 640, quality: 'good' }) : img).toJPEG(82);
+    fs.mkdirSync(discoverDir(), { recursive: true });
+    fs.writeFileSync(file, out);
+    if (!s.tatImages.includes(file)) s.tatImages.push(file);
+    persist();
+    appLog('discover', 'picture saved', { id, bytes: out.length });
+    return { ok: true, file, images: visible() };
+  } catch (err) {
+    return { ok: false, error: 'network', detail: err.message };
+  }
+});
+
 /* ------------------------------------------------------------ lecturette */
 // The catalogue in data/lecturettes.json is built by tools/build-lecturettes.py.
 // Every entry follows the three-minute SSB pattern - intro (30s), body (2 min),
@@ -1234,6 +1365,40 @@ async function googleNews(query) {
   }
   return out;
 }
+
+// The Home news board: the top few headlines of each section the person chose
+// in their profile (the same Google News source as the News Digest), last day
+// only, repeats across sections dropped. Called at most every few hours.
+ipcMain.handle('news:board', async (_e, opts) => {
+  if (!onlineAllowed()) return { ok: false, error: 'offline' };
+  const sections = (opts && Array.isArray(opts.sections) ? opts.sections : []).slice(0, 14);
+  const per = Math.max(1, Math.min(5, parseInt(opts && opts.per, 10) || 3));
+  const seen = new Set();
+  const items = [];
+  for (const s of sections) {
+    const q = String(s.q || '').slice(0, 200);
+    if (!q) continue;
+    try {
+      const rows = await googleNews(q + ' when:1d');
+      let n = 0;
+      for (const r of rows) {
+        if (n >= per) break;
+        let title = r.title;
+        let source = '';
+        const dash = title.lastIndexOf(' - ');
+        if (dash > 20) { source = title.slice(dash + 3).trim(); title = title.slice(0, dash).trim(); }
+        const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        items.push({ section: String(s.key || ''), label: String(s.label || ''), title, source, link: r.link, date: r.date });
+        n++;
+      }
+    } catch (err) {
+      appLog('news', 'board section failed', { section: s.key, error: err.message });
+    }
+  }
+  return { ok: items.length > 0, error: items.length ? undefined : 'empty', at: Date.now(), items };
+});
 
 // The newspaper reader's "Latest on this": recent coverage of one story from
 // Google News (no key needed). Titles end in " - Publisher"; that becomes the source.
@@ -1965,14 +2130,21 @@ ipcMain.handle('online:words', async (_e, opts) => {
   const theme = String((opts && opts.theme) || 'duty').toLowerCase().replace(/[^a-z ]/g, '').slice(0, 40) || 'duty';
   const count = clampInt(opts && opts.count, 10, 120, 60);
   try {
-    const rows = await datamuse('/words?ml=' + encodeURIComponent(theme) + '&max=' + count);
+    // md=f adds each word's frequency (per million words), so callers can keep
+    // only common, simple words.
+    const rows = await datamuse('/words?ml=' + encodeURIComponent(theme) + '&max=' + count + '&md=f');
     const words = [];
+    const freq = {};
     for (const r of rows) {
       const w = String(r.word || '').trim();
-      if (w && /^[a-zA-Z][a-zA-Z' -]*$/.test(w)) words.push(w);
+      if (w && /^[a-zA-Z][a-zA-Z' -]*$/.test(w)) {
+        words.push(w);
+        const f = (r.tags || []).map(String).filter((t) => t.indexOf('f:') === 0)[0];
+        if (f) freq[w.toLowerCase()] = parseFloat(f.slice(2)) || 0;
+      }
       if (words.length >= count) break;
     }
-    return { ok: true, theme: theme, words: words, source: 'datamuse' };
+    return { ok: true, theme: theme, words: words, freq: freq, source: 'datamuse' };
   } catch (err) {
     return { ok: false, error: 'network', detail: err.message };
   }
@@ -2553,6 +2725,19 @@ function readWatHints() {
 }
 
 ipcMain.handle('wat:hints', () => readWatHints());
+
+/* ------------------------------------------------- model TAT stories */
+// data/tat-stories.json: { pictureId: { scene, stories: [5 x {type,title,story,olqs}] } }.
+let TAT_STORIES = null;
+ipcMain.handle('tat:stories', () => {
+  if (TAT_STORIES) return TAT_STORIES;
+  try {
+    TAT_STORIES = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'tat-stories.json'), 'utf8'));
+  } catch (err) {
+    TAT_STORIES = {};
+  }
+  return TAT_STORIES;
+});
 
 /* ------------------------------------------------ WAT meanings and lookups */
 // data/wat-meanings.json: { words: { word: { en, hi } } } for every built-in
@@ -3932,10 +4117,11 @@ async function runSmoke() {
     await wait(600);
     const dash = await js('window.__smoke.dashInfo()', 'the dashboard tiles');
     results.push({
-      step: 'Home carries the ten sections as grid tiles; Settings, Add material, Bin, Suggestions and Donate are in the menu',
+      // Eleven since 1.0.28: Discover joined Home as a section of its own.
+      step: 'Home carries the eleven sections as grid tiles; Settings, Add material, Bin, Suggestions and Donate are in the menu',
       result:
         !!dash &&
-        dash.tiles === 10 &&
+        dash.tiles === 11 &&
         dash.menuButton === true &&
         dash.menuItems >= 6 &&
         dash.suggestBox === true &&
@@ -4241,7 +4427,7 @@ async function runSmoke() {
       // 43 = the 41 bundled plates plus the two drawings the user supplied on
       // 2026-10-21. This is a literal on purpose: the check is that diagnostics
       // reports real numbers, not numbers read back from the same function.
-      result: !!diagInfo && diagInfo.data.classicPictures === 43 && diagInfo.data.watHints === 238 && diagInfo.data.museumPictures === 2001,
+      result: !!diagInfo && diagInfo.data.classicPictures === 43 && diagInfo.data.watHints === 1228 && diagInfo.data.museumPictures === 2001,
       got: diagInfo && diagInfo.data
     });
     await takeShot('16-diagnostics');
@@ -4360,8 +4546,9 @@ async function runSmoke() {
     });
     const newScreens = await js('window.__smoke.newScreens()', 'state question, timeline and AI settings');
     results.push({
-      step: 'the digest asks the state first, the timeline opens, and Settings offers the AI providers',
-      result: !!newScreens && newScreens.stateBox && newScreens.timeline && newScreens.providers === 4,
+      // Only the person's own Gemini key since 1.0.28 (owner's decision).
+      step: 'the digest asks the state first, the timeline opens, and Settings offers the Gemini key',
+      result: !!newScreens && newScreens.stateBox && newScreens.timeline && newScreens.providers === 1,
       got: newScreens
     });
     const tut = await js('window.__smoke.tutorialInfo()', 'How to use this app');
@@ -4369,7 +4556,8 @@ async function runSmoke() {
     results.push({
       step: '"How to use this app" is the first row, with the guided tour, the full video (not boxed on the page), the AI-key steps and a guide to every section',
       result: !!tut && tut.first && tut.invite && tut.title === 'How to use this app' && tut.tourButton && tut.videoButton && !tut.videoOnPage &&
-        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 14 && tut.blurbsFilled,
+        // 15 guide rows since 1.0.28: Discover has one too.
+        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 15 && tut.blurbsFilled,
       got: tut
     });
     // Every voice clip the tour names is shipped, and no step is missing one.
@@ -4430,6 +4618,61 @@ async function runSmoke() {
       got: topicsRun
     });
 
+    /* ---- Discover (1.0.28): the learning finder, ❤️ Add and 👎 ---- */
+    const disc = await js('window.__smoke.discoverInfo()', 'the Discover section');
+    results.push({
+      step: 'Discover opens from its own Home tile with three tabs (WAT words, SRT situations, Pictures), Find more and a status line',
+      result: !!disc && disc.tile && disc.icon && disc.view === 'discover' && disc.h1 === 'Discover' &&
+        disc.tabs.join(',') === 'wat,srt,pic' && disc.tabOpens.length === 3 && disc.tabOpens.every(Boolean) &&
+        disc.find && disc.status && disc.cards && disc.dest,
+      got: disc
+    });
+    await js('window.__smoke.goto("discover")', 'open Discover for the picture');
+    await wait(300);
+    await takeShot('44-discover');
+    const discMut = await js('window.__smoke.discoverMutation()', 'the Discover engine fed runs of repeats');
+    results.push({
+      step: 'the Discover engine changes a query whose run brings only repeats, records the change as a new query, and keeps a query that still brings new items',
+      result: !!discMut && discMut.rate === 1 && discMut.repeats === 10 && !!discMut.mutated && discMut.mutated.to !== 'courage' &&
+        discMut.recorded && discMut.madeFrom === 'courage' && !!discMut.how && discMut.runs === 1 && discMut.fresh === 0 &&
+        discMut.keptWhenNew && /^Old search gave repeats — trying .+ instead$/.test(discMut.note) &&
+        !!discMut.srt && discMut.srt.to !== 'fire' && !!discMut.pic && discMut.pic.to !== 'villagers' &&
+        discMut.srtBank.setups >= 40 && discMut.srtBank.events >= 60 && /(He|She)…$/.test(discMut.srtBank.sample) &&
+        discMut.seeds.wat >= 25 && discMut.seeds.pic >= 25,
+      got: discMut
+    });
+    const discAdd = await js('window.__smoke.discoverAdd()', '❤️ Add into a new named set');
+    results.push({
+      step: '❤️ Add puts a WAT word into a new set named in the sheet, and the next ❤️ goes to that set in one tap',
+      result: !!discAdd && discAdd.sheet && discAdd.inNewSet && discAdd.cardGone && discAdd.oneTap &&
+        discAdd.items.join(',') === 'Steadfast,Unflinching' && discAdd.remembered && discAdd.likes === 2 && discAdd.seen && discAdd.savedShape,
+      got: discAdd
+    });
+    const discNo = await js('window.__smoke.discoverDislike()', '👎 Not for me');
+    results.push({
+      step: '👎 Not for me hides the card, records a dislike against its query and steers the finder away from it',
+      result: !!discNo && discNo.shown && discNo.cardGone && discNo.dislikes === 1 && discNo.seen && discNo.weight < 0 && discNo.steered,
+      got: discNo
+    });
+    const live = await js('window.__smoke.discoverLive()', 'Discover Find more: SRT on the device, words and pictures when online');
+    await wait(300);
+    await takeShot('45-discover-pictures');
+    results.push({
+      step: 'Find more writes new SRT situations on the device and shows them as cards',
+      result: !!live && !!live.srt && live.srt.found > 0 && live.srt.shown === live.srt.found && live.srt.cards === live.srt.found &&
+        /(He|She)…$/.test(live.srt.sample),
+      got: live && live.srt
+    });
+    // The words and pictures depend on the network, so they are recorded, not asserted.
+    await js('window.__smoke.discoverLiveSave()', 'Discover ❤️ Add on a found picture (online only)');
+    const wn = await js('window.__smoke.whatsNewInfo()', "What's new rows on the Home board");
+    results.push({
+      step: "after an update the Home board leads with What's new rows (own tag, unlike a headline's) for four hours, even with no headlines, then drops them",
+      result: !!wn && wn.items === 6 && wn.on.board && wn.on.rows === wn.items && wn.on.first && /^New in 1\.0\.28$/.test(wn.on.tag) && wn.on.discoverGo &&
+        wn.mixed.rows === wn.items && wn.mixed.first && wn.mixed.distinct && wn.off.rows === 0,
+      got: wn
+    });
+
     results.push({
       step: 'all three test data packs load with their full content',
       result:
@@ -4440,7 +4683,7 @@ async function runSmoke() {
         boot.watItems >= 60 &&
         boot.srtItems >= 60 &&
         boot.tatScenes >= 11 &&
-        boot.tileCount === 10 &&
+        boot.tileCount === 11 &&
         boot.navLinks === 1
     });
 

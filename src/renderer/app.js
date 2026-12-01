@@ -898,6 +898,7 @@
     { id: 'digest', label: 'News Digest', code: 'NEWS' },
     { id: 'timeline', label: 'News Timeline', code: 'LINE' },
     { id: 'paper', label: 'Newspaper', code: 'PAPER' },
+    { id: 'discover', label: 'Discover', code: 'FIND' },
     // These live in the ☰ menu, not on the Home grid.
     { id: 'add', label: 'Add material', code: 'ADD', menu: true },
     { id: 'bin', label: 'Bin', code: 'BIN', menu: true },
@@ -1049,6 +1050,7 @@
       window.api.keepAwake(false);
     }
     if (view !== 'home') stopDashTimer();
+    if (view !== 'donate') S.donateIntro = false;
     if (view !== 'lecturette') {
       stopLectTimer();
       window.api.keepAwake(false);
@@ -1078,9 +1080,11 @@
     if (S.view === 'add') return renderAdd();
     if (S.view === 'bin') return renderBin();
     if (S.view === 'diagnostics') return renderDiagnostics();
+    if (S.view === 'profile') return renderProfile();
     if (S.view === 'suggest') return renderSuggest();
     if (S.view === 'donate') return renderDonate();
     if (S.view === 'owner') return renderOwner();
+    if (S.view === 'discover') return renderDiscover();
     if (S.view.indexOf('run:') === 0) return; // run views mount themselves
     return renderHome();
   }
@@ -1233,6 +1237,16 @@
           '<li><span>Source</span><b>GitHub</b></li>' +
           '<li><span>On this ' + (onPhone() ? 'phone' : 'PC') + '</span><b>' + (tdb ? tHave + ' PDFs' : 'none yet') + '</b></li>' +
           '<li><span>Updates</span><b>auto-checked</b></li>'
+      };
+    }
+    if (t.id === 'discover') {
+      var dcards = (S.config && S.config.discover && S.config.discover.cards) || {};
+      var waiting = ['wat', 'srt', 'pic'].reduce(function (a, k) { return a + (Array.isArray(dcards[k]) ? dcards[k].length : 0); }, 0);
+      return {
+        code: t.code,
+        chip: waiting ? waiting + ' waiting' : 'find new',
+        blurb: 'New WAT words, SRT situations and pictures found for you: ❤️ Add puts one in your own set, 👎 steers the finder away.',
+        rows: ''
       };
     }
     if (t.id === 'timeline') {
@@ -1419,19 +1433,174 @@
     var list = S.isMaster ? (S.config.masterBulletin || []) : (pack && Array.isArray(pack.bulletin) ? pack.bulletin : []);
     return list.filter(function (b) { return b && typeof b.text === 'string' && b.text.trim(); }).slice(0, 20);
   }
+  /* ------------------------------------ profile and the Home news board */
+  // The profile (asked once, on first start; changed in Settings) picks the
+  // person's state and the News Digest sections they want. The news board on
+  // Home shows the top 3 headlines of each, fetched in the background at most
+  // every 4-5 hours, with the owner's notices in neon yellow between them.
+  var NEWS_SECTIONS = [
+    { key: 'national', label: 'National', q: 'India government OR Union Cabinet OR Supreme Court India' },
+    { key: 'defence', label: 'Defence', q: 'Indian Army OR Indian Navy OR Indian Air Force OR DRDO' },
+    { key: 'international', label: 'International', q: 'world news OR United Nations' },
+    { key: 'regional', label: 'Regional (States)', q: 'state government India chief minister' },
+    { key: 'neighbours', label: 'Neighbouring countries', q: 'Pakistan OR Bangladesh OR Nepal OR Sri Lanka OR China India' },
+    { key: 'geopolitics', label: 'Geopolitics', q: 'India foreign policy OR Quad OR BRICS OR G20' },
+    { key: 'economy', label: 'Economy', q: 'India economy OR GDP OR inflation OR RBI' },
+    { key: 'politics', label: 'Politics', q: 'India politics OR Election Commission India' },
+    { key: 'science', label: 'Science and space', q: 'ISRO OR India science research' },
+    { key: 'sports', label: 'Sports', q: 'India sports' }
+  ];
+  var NB_EVERY = 4.5 * 3600 * 1000;
+  function profile() {
+    return (S.config && S.config.profile) || {};
+  }
+  function boardSections() {
+    var p = profile();
+    var keys = p.sections && p.sections.length ? p.sections : ['national', 'defence', 'international'];
+    var list = NEWS_SECTIONS.filter(function (s) { return keys.indexOf(s.key) >= 0; });
+    if (p.state) list.unshift({ key: 'state', label: p.state, q: '"' + p.state + '" news' });
+    return list;
+  }
+  function ago(ts) {
+    var m = Math.max(0, Math.round((Date.now() - ts) / 60000));
+    return m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago';
+  }
+  var NB_BUSY = false;
+  function refreshNewsBoard(force) {
+    if (NB_BUSY || !window.api.newsBoard || !S.config || !S.config.onlineEnabled) return;
+    var nb = S.config.newsBoard || {};
+    if (!force && nb.at && Date.now() - nb.at < NB_EVERY) return;
+    NB_BUSY = true;
+    window.api.newsBoard({ sections: boardSections(), per: 3 }).then(function (r) {
+      NB_BUSY = false;
+      if (r && r.ok) {
+        S.config.newsBoard = { at: r.at, items: r.items };
+        window.api.setConfig({ newsBoard: S.config.newsBoard });
+        if (S.view === 'home') render();
+      } else if (force) toast('Could not fetch the news just now.');
+    }, function () { NB_BUSY = false; });
+  }
+  // What's new: for four hours after this version first starts, the board leads
+  // with these rows, tagged "New in <version>" in their own style (an outlined
+  // green tag), apart from the headlines and the owner's yellow notices. After
+  // that only news and notices remain. A row may open the screen it is about.
+  var WHATS_NEW = {
+    version: '1.0.28',
+    hours: 4,
+    items: [
+      { text: 'News board on Home: top headlines from your sections, notices in yellow', go: '' },
+      { text: 'Profile: pick your state and news sections (Settings → My profile)', go: 'profile' },
+      { text: 'Discover: find new WAT words, SRT situations and pictures — ❤️ Add to your sets', go: 'discover' },
+      { text: 'Every WAT word now has 5 model sentences', go: '' },
+      { text: 'Every picture now has 5 model TAT stories, and PPDT stories', go: '' },
+      { text: 'AI is optional: only your own Gemini key, or tap Ask Gemini', go: '' }
+    ]
+  };
+  // First start of this version (an update or a new install): the clock starts.
+  function noteWhatsNew() {
+    if (!S.config || S.config.whatsNewVersion === WHATS_NEW.version) return;
+    S.config.whatsNewVersion = WHATS_NEW.version;
+    S.config.whatsNewSince = Date.now();
+    window.api.setConfig({ whatsNewVersion: S.config.whatsNewVersion, whatsNewSince: S.config.whatsNewSince });
+  }
+  function whatsNewItems() {
+    var since = Number((S.config && S.config.whatsNewSince) || 0);
+    if (!S.config || S.config.whatsNewVersion !== WHATS_NEW.version || !since) return [];
+    var age = Date.now() - since;
+    if (age < 0 || age >= WHATS_NEW.hours * 3600 * 1000) return [];
+    return WHATS_NEW.items.map(function (it) { return { kind: 'new', text: it.text, go: it.go }; });
+  }
+
+  // Headlines, with a notice after every four so the owner's messages stand apart.
+  function boardItems() {
+    var notices = bulletinItems().map(function (n) { return { kind: 'notice', text: n.text, at: n.at }; });
+    var heads = ((S.config && S.config.newsBoard && S.config.newsBoard.items) || []).map(function (h) { return Object.assign({ kind: 'news' }, h); });
+    var out = [];
+    var ni = 0;
+    heads.forEach(function (h, i) {
+      if (i % 4 === 0 && ni < notices.length) out.push(notices[ni++]);
+      out.push(h);
+    });
+    while (ni < notices.length) out.push(notices[ni++]);
+    return whatsNewItems().concat(out);
+  }
   function bulletinHtml() {
-    var list = bulletinItems();
-    if (!list.length) return '';
-    var rows = list.map(function (b) {
-      return '<li><span class="bul-date">' + esc(b.at || '') + '</span> ' + esc(b.text) + '</li>';
-    }).join('');
+    var items = boardItems();
+    var nb = (S.config && S.config.newsBoard) || {};
     var seen = (S.config && S.config.noticesSeenAt) || '';
-    var unread = list.some(function (b) { return String(b.at || '') > seen; });
-    return '<div class="bulletin" id="bulletin" role="marquee" aria-label="Notices from the app owner">' +
-      '<span class="bul-ico">' + (icon('bell') || '📣') + '</span>' +
-      (unread ? '<span class="chip ok">New</span>' : '') +
-      '<div class="bul-win"><ul class="bul-roll' + (list.length > 1 ? ' rolling' : '') + '" style="--n:' + list.length + '">' + rows + (list.length > 1 ? rows : '') + '</ul></div>' +
-      '</div>';
+    var unread = bulletinItems().some(function (b) { return String(b.at || '') > seen; });
+    var head = '<div class="nb-head"><span class="bul-ico">' + (icon('bell') || '📣') + '</span><b>News board</b>' +
+      (unread ? '<span class="chip ok">New notice</span>' : '') +
+      '<span class="small muted nb-when">' + (nb.at ? 'updated ' + ago(nb.at)
+        : S.config.onlineEnabled ? 'fetching your headlines…' : 'turn on Online lookup in Settings for news') + '</span>' +
+      '<button class="btn sm ghost" id="nbRefresh">Refresh</button></div>';
+    if (!items.length) {
+      return '<div class="bulletin newsboard" id="bulletin">' + head +
+        '<div class="nb-empty small muted">Top headlines from the sections in your profile appear here. Tap one to read it.</div></div>';
+    }
+    var rows = items.map(function (it) {
+      if (it.kind === 'new') {
+        return '<li class="nb-new"' + (it.go ? ' data-new-go="' + esc(it.go) + '"' : '') + '><span class="nb-tag">New in ' + esc(WHATS_NEW.version) + '</span>' +
+          '<span class="nb-text">' + esc(it.text) + '</span></li>';
+      }
+      return it.kind === 'notice'
+        ? '<li class="nb-notice" data-notice="1"><span class="nb-tag">Notice</span><span class="nb-text">' + esc(it.text) + '</span></li>'
+        : '<li class="nb-news" data-link="' + esc(it.link || '') + '"><span class="nb-tag">' + esc(it.label) + '</span>' +
+          '<span class="nb-text">' + esc(it.title) + '</span>' + (it.source ? '<span class="nb-src">' + esc(it.source) + '</span>' : '') + '</li>';
+    }).join('');
+    var roll = items.length > 4;
+    return '<div class="bulletin newsboard" id="bulletin" aria-label="News board: headlines and notices">' + head +
+      '<div class="nb-win"><ul class="nb-roll' + (roll ? ' rolling' : '') + '" style="--n:' + items.length + '">' + rows + (roll ? rows : '') + '</ul></div></div>';
+  }
+
+  // First start: a short profile, then Home. Saved on the device only.
+  function renderProfile() {
+    var p = profile();
+    var first = !p.done;
+    var chosen = p.sections && p.sections.length ? p.sections : ['national', 'defence', 'international'];
+    body(
+      '<h1>' + (first ? 'Welcome! Build your profile' : 'My profile') + '</h1>' +
+      '<p class="lead">Two quick choices. They stay on this ' + (onPhone() ? 'phone' : 'computer') + ' and fill the news board on Home. ' +
+      'You can change them any time in Settings.</p>' +
+      '<div class="card">' +
+      '<div class="field"><label for="pfName">Your name<br><span class="small muted">Optional</span></label><div class="ctl"><input id="pfName" class="textinput" maxlength="40" value="' + esc(p.name || '') + '" /></div></div>' +
+      '<div class="field"><label for="pfState">Your state<br><span class="small muted">Its top news joins your board</span></label><div class="ctl"><select id="pfState" class="textinput">' +
+      '<option value="">No state news</option>' + DIGEST_STATES.map(function (s) {
+        return '<option' + (s === p.state ? ' selected' : '') + '>' + esc(s) + '</option>';
+      }).join('') + '</select></div></div>' +
+      '<h3>News you want on your board</h3><div class="pf-grid">' + NEWS_SECTIONS.map(function (s) {
+        return '<label class="pf-opt"><input type="checkbox" data-pfsec="' + s.key + '"' + (chosen.indexOf(s.key) >= 0 ? ' checked' : '') + ' /> ' + esc(s.label) + '</label>';
+      }).join('') + '</div>' +
+      '<p class="small muted">The top 3 headlines of each, refreshed every 4–5 hours when you are online. Tap a headline to read it.</p>' +
+      '<div class="row"><button class="btn primary" id="pfSave">' + (first ? 'Save and start' : 'Save') + '</button>' +
+      '<button class="btn ghost" id="pfSkip">' + (first ? 'Skip for now' : 'Cancel') + '</button></div></div>'
+    );
+    document.getElementById('pfSave').addEventListener('click', function () {
+      var secs = Array.prototype.filter.call(appEl.querySelectorAll('[data-pfsec]'), function (c) { return c.checked; }).map(function (c) { return c.getAttribute('data-pfsec'); });
+      var next = {
+        name: document.getElementById('pfName').value.trim().slice(0, 40),
+        state: document.getElementById('pfState').value,
+        sections: secs,
+        done: true,
+        at: new Date().toISOString().slice(0, 10)
+      };
+      var patch = { profile: next, newsBoard: null };
+      S.config.profile = next;
+      S.config.newsBoard = null;
+      // The News Digest uses the same state.
+      if (next.state) { S.config.digestState = next.state; patch.digestState = next.state; }
+      window.api.setConfig(patch).then(function () {
+        toast('Profile saved.');
+        goto('home');
+        refreshNewsBoard(true);
+      });
+    });
+    document.getElementById('pfSkip').addEventListener('click', function () {
+      if (!first) return goto('settings');
+      var next = Object.assign({}, p, { done: true, sections: chosen, at: new Date().toISOString().slice(0, 10) });
+      S.config.profile = next;
+      window.api.setConfig({ profile: next }).then(function () { goto('home'); refreshNewsBoard(false); });
+    });
   }
   // Tapping the strip opens every notice in a window (notices.js); "Send your
   // sets" in it leads to Suggestions. Without that module it goes straight there.
@@ -1455,7 +1624,20 @@
   }
   function wireBulletin() {
     var b = document.getElementById('bulletin');
-    if (b) b.addEventListener('click', function () { openNotices(false); });
+    if (!b) return;
+    var rf = document.getElementById('nbRefresh');
+    if (rf) rf.addEventListener('click', function (e) { e.stopPropagation(); toast('Fetching the latest headlines…'); refreshNewsBoard(true); });
+    b.addEventListener('click', function (e) {
+      var li = e.target.closest && e.target.closest('li');
+      // A What's new row opens the screen it is about, or does nothing.
+      if (li && li.classList.contains('nb-new')) {
+        if (li.getAttribute('data-new-go')) goto(li.getAttribute('data-new-go'));
+        return;
+      }
+      if (li && li.getAttribute('data-link')) { window.api.openExternal(li.getAttribute('data-link')); return; }
+      if (li && li.getAttribute('data-notice')) { openNotices(false); return; }
+      if (!li && bulletinItems().length) openNotices(false);
+    });
   }
   // Notices and the donation QR arrive with the content pack; fetch it quietly
   // at most every six hours when online, so a phone sees new notices without
@@ -1632,7 +1814,12 @@
     var qr = typeof d.qr === 'string' && /^data:image\/(png|jpe?g|webp);base64,/i.test(d.qr) ? d.qr : '';
     body(
       '<h1>Donate</h1>' +
-      '<p class="lead">This app is free, offline and has no ads. If it helps you, a small donation keeps it alive and growing.</p>' +
+      '<p class="lead">This app is free, offline and has no ads, and it will stay that way. If it has helped your preparation, ' +
+      'your support can help it reach the <b>Google Play Store</b>: one-tap installs, automatic updates and an app every phone trusts, ' +
+      'so thousands more candidates can practise for their SSB. Every donation, big or small, brings that day closer, and I will be happy ' +
+      'to publish it there as soon as we get there together.</p>' +
+      // On the very first start this screen comes before the profile builder.
+      (S.donateIntro ? '<div class="row"><button class="btn primary" id="dnSkip">Skip</button></div>' : '') +
       '<div class="card donate-card">' +
       (qr
         ? '<img class="donate-qr" src="' + esc(qr) + '" alt="Payment QR code" />' +
@@ -1642,6 +1829,13 @@
         : '<p class="muted">Donations are not open yet. The payment QR will appear here when the owner adds it.</p>') +
       '</div>'
     );
+    var skip = document.getElementById('dnSkip');
+    if (skip) skip.addEventListener('click', function () {
+      S.donateIntro = false;
+      S.config.donateIntroSeen = true;
+      window.api.setConfig({ donateIntroSeen: true });
+      goto('profile');
+    });
   }
 
   /* ---------------------------------------------------- owner desk (master) */
@@ -2877,7 +3071,7 @@
       // WAT and TAT only move forward, so the slide on screen is how far you got.
       reached: Math.min(s.items.length, s.index + 1),
       items: s.items.map(function (i) {
-        return { prompt: i.prompt, kind: i.kind || 'text', src: i.src || '', response: i.response || '' };
+        return { prompt: i.prompt, kind: i.kind || 'text', src: i.src || '', response: i.response || '', picId: i.picId || '' };
       })
     };
 
@@ -3030,6 +3224,45 @@
     }).join('');
   }
 
+  // Five model TAT stories per picture (data/tat-stories.json), written for the
+  // app: a hero of about the candidate's age, past -> present -> future, a
+  // realistic good ending, one theme each. Loaded once, on first need.
+  function tatStoryId(it) {
+    if (it.picId) return it.picId;
+    var f = String(it.src || '').split(/[\\/]/).pop().replace(/\?.*$/, '');
+    return f.replace(/\.(jpe?g|png|webp)$/i, '');
+  }
+  function loadTatStories() {
+    if (S.tatStories || S.tatStoriesLoading || !window.api.tatStories) return;
+    S.tatStoriesLoading = true;
+    window.api.tatStories().then(function (d) {
+      S.tatStories = d || {};
+      S.tatStoriesLoading = false;
+      if (S.view === 'result') render();
+    }, function () { S.tatStories = {}; S.tatStoriesLoading = false; });
+  }
+  function tatModelsHtml(items) {
+    if (!S.tatStories) return '<div class="muted">Opening the model stories…</div>';
+    S.tatTab = S.tatTab || {};
+    var cards = (items || []).filter(function (it) { return it.kind === 'image'; }).map(function (it, i) {
+      var id = tatStoryId(it);
+      var m = S.tatStories[id];
+      if (!m || !m.stories || !m.stories.length) return '';
+      var tab = Math.min(S.tatTab[id] || 0, m.stories.length - 1);
+      var st = m.stories[tab];
+      return '<div class="card tat-model">' +
+        '<div class="tat-model-head"><img src="' + esc(it.src) + '" alt="" /><div><b>Picture ' + (i + 1) + '</b>' +
+        (m.scene ? '<div class="small muted">' + esc(m.scene) + '</div>' : '') + '</div></div>' +
+        '<div class="tabs ppdt-tabs">' + m.stories.map(function (s, k) {
+          return '<button class="navlink' + (k === tab ? ' active' : '') + '" data-tattab="' + esc(id) + '" data-k="' + k + '">' + esc(s.type || 'Story ' + (k + 1)) + '</button>';
+        }).join('') + '</div>' +
+        '<h3>' + esc(st.title || st.type) + '</h3><p>' + esc(st.story) + '</p>' +
+        (st.olqs && st.olqs.length ? '<div class="words">' + st.olqs.map(function (q) { return '<span class="chip">' + esc(q) + '</span>'; }).join('') + '</div>' : '') +
+        '</div>';
+    }).join('');
+    return cards || '<div class="muted">No model stories for these pictures (your own pictures have none).</div>';
+  }
+
   // Attempts saved before `reached` existed only know the set size.
   function practised(r) {
     return r.reached && r.reached < r.total ? r.reached + ' / ' + r.total : String(r.total);
@@ -3037,6 +3270,7 @@
 
   function renderResult() {
     var r = S.lastResult;
+    if (r && r.test === 'tat') loadTatStories();
     // The news line for a WAT word needs the headline index; ask once, off the
     // clock, and the screen simply renders without it if nothing comes back.
     if (r && r.test === 'wat' && !S.newsIndex && !S.newsLoading) loadNewsIndex(false);
@@ -3095,7 +3329,11 @@
         ? '<h2>Slides you practised</h2>' +
           '<p class="lead small">You wrote these in your practice copy. The pictures are listed in the order they came, ' +
           'including the blank twelfth slide.</p>' +
-          '<div class="card tat-gallery">' + tatGalleryHtml(r.items) + '</div>'
+          '<div class="card tat-gallery">' + tatGalleryHtml(r.items) + '</div>' +
+          '<h2>Model TAT stories — five for each picture</h2>' +
+          '<p class="lead small">Compare your hero, your actions and your ending with these. Each picture has five themes: ' +
+          'leadership, helping society, hard work, courage in a crisis, and family and values. A guide to the shape, not answers to copy.</p>' +
+          tatModelsHtml(r.items)
         : r.test === 'srt'
           ? '<h2>Situations you practised</h2>' +
             '<p class="lead small">Your reactions are in your practice copy. The situations are listed in the order they came, ' +
@@ -3117,6 +3355,16 @@
         answerSection
     );
 
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-tattab]'), function (b) {
+      b.addEventListener('click', function () {
+        S.tatTab = S.tatTab || {};
+        S.tatTab[b.getAttribute('data-tattab')] = parseInt(b.getAttribute('data-k'), 10) || 0;
+        var y = (document.querySelector('.scroll') || {}).scrollTop;
+        render();
+        var sc = document.querySelector('.scroll');
+        if (sc && y != null) sc.scrollTop = y;
+      });
+    });
     document.getElementById('again').addEventListener('click', function () {
       // WAT: the words of this very result, run as attempted words. Restarting
       // the set by name would leave out every word just done (nothing left
@@ -3396,7 +3644,7 @@
         '<div class="row" style="margin:14px 0">' +
         '<button class="btn primary" id="ppdtAgain">Next picture</button>' +
         '<button class="btn" id="ppdtGen"' + (P.gen && P.gen.busy ? ' disabled' : '') + '>' +
-        (P.gen && P.gen.busy ? 'Writing stories…' : stories.length ? 'Write 5 new stories' : 'Write 5 stories') + '</button>' +
+        (P.gen && P.gen.busy ? 'Writing stories…' : !aiChain(true).length ? 'Ask Gemini for stories' : stories.length ? 'Write 5 new stories' : 'Write 5 stories') + '</button>' +
         '<button class="btn danger" id="ppdtDrop">Take this picture out</button>' +
         '<button class="btn ghost" id="ppdtHome">Dashboard</button></div>' +
         (P.gen && P.gen.error ? '<div class="note">' + esc(P.gen.error) + '</div>' : '') +
@@ -3419,6 +3667,8 @@
     });
     document.getElementById('ppdtGen').addEventListener('click', function () {
       if (P.gen && P.gen.busy) return;
+      // No Gemini key: hand the question to the Gemini app/website instead.
+      if (!aiChain(true).length) { askGemini(PPDT_ASK, 'Attach this picture there too.'); return; }
       var pic = P.pic;
       P.gen = { busy: true };
       render();
@@ -3440,17 +3690,41 @@
   // All of these answer the same chat API, so a provider is only an address and
   // a model name. They are tried in this order until one answers, so one being
   // down or out of free quota never stops the writing.
+  // Only the person's own free Gemini key (owner's decision, 1.0.28): the app
+  // works fully without AI; with a key Gemini writes extra stories and notes.
+  // Without one, "Ask Gemini" hands the question to the Gemini app or website.
   var AI_PROVIDERS = {
-    local: { label: 'Ollama app on this PC', base: 'http://localhost:11434/v1', model: 'gemma4:31b-cloud', pc: true, vision: true },
-    // Needs no account and no key, so a shared copy can write lectures from its first run.
-    free: { label: 'Pollinations (no login)', base: 'https://text.pollinations.ai/openai', model: 'openai', noLogin: true,
-      // Left to itself this model spends its whole allowance thinking and returns nothing.
-      extra: { max_tokens: 4000, reasoning_effort: 'low' } },
-    gemini: { label: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-3.6-flash', url: 'https://aistudio.google.com/apikey', vision: true },
-    groq: { label: 'Groq', base: 'https://api.groq.com/openai/v1', model: 'openai/gpt-oss-120b', url: 'https://console.groq.com/keys' },
-    openrouter: { label: 'OpenRouter', base: 'https://openrouter.ai/api/v1', model: 'openrouter/free', url: 'https://openrouter.ai/keys' },
-    ollama: { label: 'Ollama cloud', base: 'https://ollama.com/v1', model: 'gemma4:31b', url: 'https://ollama.com/settings/keys', vision: true }
+    gemini: { label: 'Google Gemini', base: 'https://generativelanguage.googleapis.com/v1beta/openai', model: 'gemini-3.6-flash', url: 'https://aistudio.google.com/apikey', vision: true }
   };
+
+  // Copy the question and open Gemini (the share sheet on the phone, so the
+  // Gemini app can be picked; the website on the PC). Free, no key needed.
+  function askGemini(prompt, hint) {
+    var copy = function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(prompt).catch(function () {});
+      var ta = document.createElement('textarea');
+      ta.value = prompt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      return Promise.resolve();
+    };
+    copy().then(function () {
+      var share = onPhone() && window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+      if (share) {
+        share.share({ title: 'Ask Gemini', text: prompt, dialogTitle: 'Open in Gemini' }).catch(function () {});
+        toast('Pick Gemini in the list.' + (hint ? ' ' + hint : ''));
+      } else {
+        window.api.openExternal('https://gemini.google.com/app');
+        toast('Question copied: paste it in Gemini (Ctrl+V).' + (hint ? ' ' + hint : ''));
+      }
+    });
+  }
+  var PPDT_ASK = 'I am preparing for the SSB PPDT (Picture Perception and Description Test). Look at the picture I attach. ' +
+    'First list the characters (how many, age, sex, mood, what each is doing). Then write 5 short stories in simple English, ' +
+    '110 to 140 words each, past tense, types: Leadership, Social responsibility, Courage in a crisis, Initiative and achievement, Teamwork. ' +
+    'Each story: what led to the scene, what the hero (an Indian, aged 18 to 28, visible in the picture) does step by step, and a realistic positive ending.';
 
   // Keys built into this copy of the app (data/ai-keys.json), so a person it is
   // shared with has working AI with no setup. A key they paste themselves goes first.
@@ -4774,14 +5048,13 @@
       '<div class="tut-grow"><b>Full video</b><div class="small">Every feature, step by step, and how to add free AI keys. ' +
       'Plays full screen; needs the internet.</div></div>' +
       '<button class="btn" id="tutPlay">Play the video</button></div>' +
-      '<h2>Better answers with free AI keys</h2>' +
+      '<h2>AI is optional: your own free Gemini key</h2>' +
       '<div class="card"><ol class="tut-steps">' +
-      '<li>Open <b>Settings</b> and turn on <b>Online lookup</b>.</li>' +
-      '<li>In <b>AI writing</b>, press <b>Log in / Sign up</b> next to <b>Google Gemini</b> (free). Sign in with Google and press <b>Create API key</b>.</li>' +
+      '<li>The app works fully without AI: model sentences, TAT and PPDT stories and meanings are built in.</li>' +
+      '<li>For extra stories and notes, open <b>Settings</b>, turn on <b>Online lookup</b>, and in <b>AI writing</b> press <b>Log in / Sign up</b> next to <b>Google Gemini</b> (free). Sign in with Google and press <b>Create API key</b>.</li>' +
       '<li>Copy the key and paste it in the box next to Google Gemini. It is kept only on this ' + (onPhone() ? 'phone' : 'computer') + '.</li>' +
-      '<li>Optional: add free keys for <b>Groq</b>, <b>OpenRouter</b> or <b>Ollama cloud</b> the same way. The app tries them in order, so if one is busy the next one answers.</li>' +
-      (onPhone() ? '' : '<li>On a PC you can also run the free <b>Ollama</b> app; the trainer uses it first when it is open.</li>') +
-      '<li>AI is used for lecturettes, PPDT model stories and newspaper notes. Everything else works without it.</li>' +
+      '<li>No key? Buttons like <b>Ask Gemini for stories</b> copy the question and open Gemini for you.</li>' +
+      '<li>Press <b>Test my Gemini key</b> to check it works. You can remove the key any time; the free limit is your own.</li>' +
       '</ol><button class="btn primary sm" data-goto="settings">Open Settings</button></div>' +
       '<h2>Every section in one line</h2>' + guide
     );
@@ -7179,8 +7452,15 @@
             '<div class="ctl"><input data-aikey="' + id + '" type="password" class="textinput" autocomplete="off" placeholder="' + (AI_BUILT_IN[id] ? 'built in' : 'paste your key') + '" value="' + esc(((S.config.aiKeys || {})[id]) || (id === 'ollama' ? S.config.ollamaKey || '' : '')) + '" />' +
             '<input data-aimodel="' + id + '" class="textinput" autocomplete="off" aria-label="' + esc(a.label) + ' model" value="' + esc(a.model) + '" /></div></div>';
         }).join('') +
-        '<div class="row"><button class="btn" id="aiTest">Test them all</button></div><div class="small muted" id="aiTestOut"></div>' +
+        '<div class="row"><button class="btn" id="aiTest">Test my Gemini key</button></div><div class="small muted" id="aiTestOut"></div>' +
         '</div>' +
+
+        '<h2>My profile and news board</h2>' +
+        '<div class="card"><p class="small" style="margin-top:0">' +
+        (profile().done
+          ? 'State: <b>' + esc(profile().state || 'none') + '</b> · News: ' + esc(boardSections().filter(function (s) { return s.key !== 'state'; }).map(function (s) { return s.label; }).join(', ') || 'none')
+          : 'Not set up yet.') + '</p>' +
+        '<div class="row"><button class="btn" id="pfOpen">Change my profile</button></div></div>' +
 
         '<h2>WAT timings</h2>' +
         '<div class="card">' +
@@ -7304,6 +7584,8 @@
         } else out.textContent = 'You have ' + u.current + ', the latest.';
       });
     });
+    var pfOpen = document.getElementById('pfOpen');
+    if (pfOpen) pfOpen.addEventListener('click', function () { goto('profile'); });
     document.getElementById('aiTest').addEventListener('click', function () {
       var out = document.getElementById('aiTestOut');
       out.textContent = 'Asking…';
@@ -8281,6 +8563,1161 @@
 
   setTimeout(function () { if (!window.__noStateGate) checkUpdate(); }, 6000);
 
+  /* ------------------------------------------------------------- Discover */
+  // New WAT words, SRT situations and TAT/PPDT pictures, found by a small engine
+  // that learns which searches pay off. Every search is a "query" with a record:
+  // runs, results, new results, likes (❤️ Add) and dislikes (👎). The next query
+  // is mostly the best scorer and sometimes an untried one (epsilon-greedy). A
+  // run that brings back 70% or more repeats changes its query - a related word,
+  // the next page, a narrower place, another theme - and the change is kept as a
+  // query of its own, so its yield is learned too; which kind of change pays off
+  // is learned the same way. Words come from Datamuse (window.api.onlineWords, as
+  // the word library uses), situations are written here from the template bank
+  // below (nothing is copied from coaching books or sites), pictures are public-
+  // domain works from the Art Institute of Chicago. Everything shown, added or
+  // turned down is fingerprinted so it does not come round again. No AI, no
+  // account. State lives in S.config.discover, with every list capped.
+  var DISC_KINDS = ['wat', 'srt', 'pic'];
+  var DISC_TABS = { wat: 'WAT words', srt: 'SRT situations', pic: 'Pictures' };
+  var DISC_REPEAT = 0.7; // a run with this share of repeats changes its query
+  var DISC_EXPLORE = 0.25; // how often an untried query is tried instead of the best
+  var DISC_SEEN_CAP = 2000; // fingerprints per kind: 6000 in all
+  var DISC_CARD_CAP = 40; // saved cards per kind, shown offline
+  var DISC_QUERY_CAP = 300;
+  var DISC_TOKEN_CAP = 400;
+  var DISC_PER_RUN = { wat: 12, srt: 8, pic: 8 };
+  var DISC_PICFOR = { both: 'TAT and PPDT', tat: 'TAT only', ppdt: 'PPDT only' };
+  var DISC = { tab: 'wat', busy: {}, note: {}, seenMap: null, saveTimer: null, meanTimer: null, sheetOpen: false, autoTried: {}, thumbs: {}, thumbFail: {}, thumbBusy: false };
+
+  var DISC_SEEDS = {
+    wat: ['courage', 'duty', 'team', 'village', 'family', 'sports', 'science', 'discipline', 'nation', 'disaster',
+      'exam', 'travel', 'hospital', 'school', 'leadership', 'honesty', 'friendship', 'army', 'farmer', 'river',
+      'mountain', 'health', 'success', 'failure', 'patience', 'sacrifice', 'honour', 'freedom', 'justice', 'trust',
+      'adventure', 'kindness', 'victory', 'effort', 'environment', 'community', 'journey', 'responsibility'],
+    // Words that bring pictures of people doing something, which is what a
+    // TAT or PPDT story needs.
+    pic: ['villagers', 'soldiers', 'workers', 'family', 'rescue', 'sport', 'market', 'farmers', 'fishermen', 'children',
+      'school', 'harvest', 'sailors', 'crowd', 'travellers', 'mother and child', 'street scene', 'festival', 'labourers',
+      'boat', 'horseman', 'camp', 'shepherd', 'blacksmith', 'musicians', 'procession', 'storm', 'fire', 'flood',
+      'hunters', 'doctor', 'teacher', 'students', 'wrestlers', 'dancers', 'nurse', 'railway']
+  };
+
+  // Words a WAT set must never carry, whatever the word source returns.
+  var DISC_BLOCK_STEM = /^(fuck|shit|bitch|whore|slut|porn|cunt|pussy|asshole|retard|nigg|fag)/;
+  var DISC_BLOCK_WORD = {};
+  ['rape', 'raped', 'rapist', 'dick', 'cock', 'arse', 'damn', 'crap', 'piss', 'pissed', 'nude', 'naked', 'sex', 'sexy',
+    'suicide', 'murder', 'murderer', 'cocaine', 'heroin', 'idiot', 'moron', 'tit', 'tits', 'boob', 'boobs', 'bastard',
+    'booze', 'slave'].forEach(function (w) { DISC_BLOCK_WORD[w] = 1; });
+
+  // SRT: openings ("He was ... when") and events, each tagged with the places it
+  // fits, so a situation always reads as one believable moment. Written for
+  // this app in the usual SRT form; the pronouns follow the person.
+  var SRT_SETUPS = [
+    ['road bus exam', '{He} was going for {his} exam by bus when'],
+    ['road', '{He} was riding {his} scooter to the market when'],
+    ['road', '{He} was returning home late at night in an auto-rickshaw when'],
+    ['road bus', '{He} was on a long bus journey to {his} uncle\'s town when'],
+    ['road', '{He} was cycling to the coaching centre early in the morning when'],
+    ['road', '{He} was driving {his} father\'s car on the highway when'],
+    ['road', '{He} was waiting at a busy traffic signal on {his} way to an interview when'],
+    ['rail onboard', '{He} was travelling by train to join {his} new college when'],
+    ['rail station', '{He} was waiting at the railway station for a delayed train when'],
+    ['rail onboard', '{He} was going home for the festival in a crowded train when'],
+    ['rail onboard exam', '{He} was travelling by train to another city for an entrance exam when'],
+    ['home', '{He} was alone at home studying for a test when'],
+    ['home', '{He} was helping {his} mother in the kitchen when'],
+    ['home', '{He} was looking after {his} younger brother while {his} parents were away when'],
+    ['home', '{He} had just come home after a long day when'],
+    ['home', '{He} was getting the house ready for a family function when'],
+    ['home', '{He} was sleeping in {his} room late at night when'],
+    ['campus', '{He} was the class monitor on a school trip when'],
+    ['campus', '{He} was leading {his} college team at an inter-college fest when'],
+    ['campus', '{He} was working on a project in the college library when'],
+    ['campus', '{He} was organising the annual day function of {his} school when'],
+    ['campus', '{He} was staying in the college hostel during the holidays when'],
+    ['hall', '{He} was writing {his} final exam in the hall when'],
+    ['hall', '{He} was sitting for an entrance test in a new city when'],
+    ['work', '{He} had just joined a new job in a factory when'],
+    ['work', '{He} was working late in the office to finish a report when'],
+    ['work', '{He} was looking after {his} uncle\'s shop for the day when'],
+    ['work', '{He} was supervising labourers at a building site when'],
+    ['work', '{He} was on {his} first day as a trainee in a bank when'],
+    ['ground', '{He} was captain of the football team in a final match when'],
+    ['ground', '{He} was practising for a district athletics meet when'],
+    ['ground', '{He} was playing cricket with friends in the colony ground when'],
+    ['ground', '{He} was the referee of a local kabaddi match when'],
+    ['water', '{He} was swimming with friends in the river when'],
+    ['water', '{He} was on a boat ride across a lake with a group of tourists when'],
+    ['village', '{He} had gone to {his} native village for the holidays when'],
+    ['village', '{He} was helping farmers in the fields at harvest time when'],
+    ['village', '{He} was at a village fair with {his} cousins when'],
+    ['village', '{He} was the only educated youth in a small village when'],
+    ['village', '{He} was teaching children in the village school as a volunteer when'],
+    ['outdoor', '{He} was leading a group of friends on a trek in the hills when'],
+    ['outdoor', '{He} was at an NCC camp far from the town when'],
+    ['outdoor', '{He} was camping with {his} scout troop near a forest when'],
+    ['outdoor', '{He} was on a mountain trip with {his} classmates when'],
+    ['city', '{He} was shopping in a crowded market when'],
+    ['city', '{He} was walking back from the cinema with friends when'],
+    ['city', '{He} was attending a wedding in the city when'],
+    ['hosp', '{He} was standing in a long queue at the hospital to see a doctor when']
+  ];
+  var SRT_EVENTS = [
+    ['accident', 'a speeding truck hit a motorcyclist just ahead and drove away', 'road city village'],
+    ['accident', 'the vehicle in front overturned and its passengers were trapped inside', 'road'],
+    ['accident', 'an old man slipped on the steps and fell badly near {him}', 'rail city campus work hosp'],
+    ['accident', 'two cars collided at the turning and one driver was bleeding', 'road city'],
+    ['accident', 'a child running across the road was knocked down by a bike', 'road city village'],
+    ['fire', 'smoke started pouring out of the next building and people began to panic', 'city work home campus hosp'],
+    ['fire', 'the gas cylinder in the kitchen caught fire', 'home village'],
+    ['fire', 'a fire broke out in a crowded shop nearby', 'city village road'],
+    ['fire', 'the dry grass around the camp caught fire in the strong wind', 'outdoor'],
+    ['fire', 'a short circuit set the wiring on fire and the lights went out', 'home campus work hall'],
+    ['fire', 'smoke started coming out of the next coach and passengers rushed to the doors', 'onboard'],
+    ['flood', 'heavy rain flooded the road and the water kept rising', 'road city village'],
+    ['flood', 'the river overflowed and the low-lying houses started going under water', 'village outdoor'],
+    ['flood', 'a friend slipped into the fast-flowing water and could not swim', 'water outdoor'],
+    ['flood', 'word came that the dam upstream had been opened and the area would flood', 'village outdoor water'],
+    ['flood', 'rain water entered the ground floor and the elderly could not move out', 'home city'],
+    ['theft', '{he} saw a man quietly cutting open a passenger\'s bag', 'bus onboard station city'],
+    ['theft', '{he} found that {his} wallet with all {his} money and ID card was gone', 'road rail city campus hall hosp'],
+    ['theft', '{he} saw two boys breaking the lock of a neighbour\'s house', 'home city village'],
+    ['theft', 'a shopkeeper accused {him} of stealing something {he} had not taken', 'city'],
+    ['theft', '{he} noticed that the cash box was open and money was missing', 'work campus'],
+    ['injured', 'a friend fell from a height and could not move his leg', 'outdoor campus'],
+    ['injured', 'a labourer was badly hurt by a falling iron rod', 'work city'],
+    ['injured', 'a co-passenger suddenly fainted and was breathing with difficulty', 'bus onboard water'],
+    ['injured', 'a player collapsed on the ground holding his chest', 'ground'],
+    ['injured', 'a stray dog bit a small child who started crying loudly', 'village city home'],
+    ['injured', 'a candidate sitting next to {him} fainted in the heat', 'hall'],
+    ['lost', '{he} found a small child crying alone who could not tell his address', 'city rail village'],
+    ['lost', 'one member of the group was missing at the head count', 'outdoor campus water'],
+    ['lost', 'an old woman who had lost her way asked {him} for help', 'city rail road hosp'],
+    ['lost', 'the child {he} was looking after went missing in the crowd', 'city village'],
+    ['lost', 'a confused old man was wandering on the road, not knowing where he lived', 'road village city'],
+    ['exam', '{he} realised that {he} had left {his} admit card at home', 'exam'],
+    ['exam', '{he} learnt that the exam time had been changed and {he} was already late', 'exam'],
+    ['exam', 'a classmate asked {him} to help him cheat', 'hall campus'],
+    ['exam', '{he} fell ill the night before an important exam', 'home campus'],
+    ['exam', 'the question paper had many questions from topics {he} had not prepared', 'hall'],
+    ['exam', '{his} pen stopped working in the middle of the paper', 'hall'],
+    ['team', 'two members of {his} team started quarrelling over who would get the credit', 'campus work ground'],
+    ['team', 'the best player refused to play because he was not made captain', 'ground'],
+    ['team', '{his} team lost badly and everyone started blaming one another', 'ground campus'],
+    ['team', 'a team member did not do his share and the deadline was the next day', 'campus work'],
+    ['team', 'the group refused to follow {his} plan and wanted to turn back', 'outdoor campus water'],
+    ['village', 'two families started fighting over the boundary of a field', 'village'],
+    ['village', 'some villagers refused to send their daughters to school', 'village'],
+    ['village', 'a quarrel broke out at the hand-pump over who would fill water first', 'village'],
+    ['village', 'the village head was misusing money meant for a new road', 'village'],
+    ['village', 'people blamed a poor family for a theft without any proof', 'village city'],
+    ['snake', 'a snake came out of the bushes and bit a friend on the leg', 'outdoor village ground'],
+    ['snake', '{he} saw a cobra entering the room where children were sleeping', 'home village'],
+    ['snake', 'a snake was found inside the classroom and the students panicked', 'campus'],
+    ['snake', 'a farmer was bitten by a snake and the nearest hospital was far away', 'village'],
+    ['snake', 'a big snake was lying across the narrow path ahead of the group', 'outdoor village'],
+    ['power', 'the power suddenly went off and the lift stopped between two floors', 'work city hosp'],
+    ['power', 'the power went off for the whole night before {his} exam', 'home campus'],
+    ['power', 'the lights failed in the middle of the function and the crowd grew restless', 'campus city'],
+    ['power', 'the power failed in a ward where a patient needed oxygen', 'hosp'],
+    ['power', 'an electric wire snapped in the storm and fell on the wet road', 'road city village'],
+    ['missed', '{he} missed the last train and was stranded at the station at night', 'station'],
+    ['missed', 'the bus broke down in the middle of nowhere and it was getting dark', 'bus'],
+    ['missed', '{his} train was cancelled and {he} had to reach an interview the next morning', 'station'],
+    ['missed', '{he} got down at a station to buy water and the train started moving', 'onboard'],
+    ['missed', 'a road block meant {he} would not reach on time', 'road city'],
+    ['money', '{he} found a purse with a large amount of cash and some documents', 'road rail city campus village'],
+    ['money', 'a stranger asked {him} for money saying his wife was in hospital', 'city rail road hosp'],
+    ['money', 'a friend asked {him} to lie to {his} parents about borrowed money', 'home campus'],
+    ['money', '{he} was offered a bribe to keep quiet about a mistake {he} had seen', 'work'],
+    ['money', '{he} learnt that {his} father had lost a lot of money in business', 'home'],
+    ['health', '{his} mother suddenly had severe chest pain', 'home'],
+    ['health', 'many people in the village fell sick after drinking water from the well', 'village'],
+    ['health', 'a friend had a high fever and there was no doctor nearby', 'outdoor village campus'],
+    ['health', '{he} saw a man lying unconscious by the roadside while people walked past', 'road city'],
+    ['health', '{he} sprained {his} ankle badly but the group still had a long way to go', 'outdoor'],
+    ['health', 'the heat was so severe that two players fainted on the field', 'ground'],
+    ['storm', 'a sudden storm uprooted trees and blocked the road', 'road village outdoor'],
+    ['storm', 'the ground started shaking and cracks appeared in the walls', 'home campus work city hall hosp'],
+    ['storm', 'a landslide blocked the path and it began to rain heavily', 'outdoor road'],
+    ['storm', 'lightning struck a tree under which people were sheltering', 'village ground outdoor'],
+    ['storm', 'a hailstorm destroyed the crop the family depended on', 'village'],
+    ['storm', 'strong winds made the boat rock dangerously', 'water']
+  ];
+  var SRT_CATS = {
+    accident: 'accidents', fire: 'fire', flood: 'floods and rain', theft: 'theft', injured: 'someone hurt',
+    lost: 'someone lost', exam: 'exam trouble', team: 'team conflict', village: 'village disputes', snake: 'snakes',
+    power: 'power cuts', missed: 'missed trains and buses', money: 'money and honesty', health: 'sudden illness',
+    storm: 'storms and earthquakes'
+  };
+  var SRT_PLACES = {
+    road: 'on the road', bus: 'on a bus', rail: 'by train', onboard: 'on a train', station: 'at a station',
+    exam: 'on the way to an exam', home: 'at home', campus: 'at school or college', hall: 'in the exam hall',
+    work: 'at work', ground: 'on the sports ground', water: 'on the water', village: 'in a village',
+    outdoor: 'on a trek or camp', city: 'in the city', hosp: 'at a hospital'
+  };
+  // Which situations are in the news today: headlines only pick the topical
+  // categories, they are never turned into situations.
+  var SRT_NEWS = {
+    accident: /accident|crash|collision|collide|overturn/i, fire: /\bfire|blaze/i, flood: /flood|heavy rain|cloudburst|waterlog/i,
+    theft: /theft|thief|robber|stolen|loot|snatch/i, injured: /injur|wounded|hurt/i, lost: /missing|kidnap/i,
+    exam: /\bexam|paper leak|admit card|\bneet\b|\bjee\b/i, team: /\bteam\b|captain|squad/i,
+    village: /village|panchayat|land dispute|sarpanch/i, snake: /snake|cobra/i, power: /power cut|outage|blackout/i,
+    missed: /train|cancelled|delayed|stranded/i, money: /scam|fraud|bribe|cheat/i,
+    health: /outbreak|fever|dengue|heat ?stroke|illness/i, storm: /storm|earthquake|landslide|lightning|hailstorm|cyclone/i
+  };
+  var DISC_STOP = {};
+  ('the and was his her him she for who not had one but all are out off new two with when that from into were been have ' +
+    'they their there about after before while where which would could some just very your this them then than what over ' +
+    'under also will being other only still long more most such many much each ahead near next away back down upon untitled ' +
+    'scene view').split(' ').forEach(function (w) { DISC_STOP[w] = 1; });
+
+  function discState() {
+    var d = S.config.discover;
+    if (!d || typeof d !== 'object' || d.v !== 1) {
+      d = { v: 1 };
+      S.config.discover = d;
+      DISC.seenMap = null;
+    }
+    ['seen', 'queries', 'strat', 'cards', 'status', 'next', 'tokens', 'last', 'related', 'added'].forEach(function (k) {
+      if (!d[k] || typeof d[k] !== 'object' || Array.isArray(d[k])) d[k] = {};
+    });
+    DISC_KINDS.forEach(function (k) {
+      if (!Array.isArray(d.seen[k])) d.seen[k] = [];
+      if (!d.queries[k] || typeof d.queries[k] !== 'object') d.queries[k] = {};
+      if (!d.strat[k] || typeof d.strat[k] !== 'object') d.strat[k] = {};
+      if (!Array.isArray(d.cards[k])) d.cards[k] = [];
+    });
+    return d;
+  }
+
+  // Lists are capped here, so the store never grows without end.
+  function discTrim() {
+    var d = discState();
+    DISC_KINDS.forEach(function (k) {
+      var Q = d.queries[k];
+      var keys = Object.keys(Q);
+      if (keys.length > DISC_QUERY_CAP) {
+        keys.sort(function (a, b) { return (Q[a].at || 0) - (Q[b].at || 0); });
+        keys.slice(0, keys.length - DISC_QUERY_CAP).forEach(function (x) { delete Q[x]; });
+      }
+      if (d.cards[k].length > DISC_CARD_CAP) d.cards[k].length = DISC_CARD_CAP;
+    });
+    var rel = Object.keys(d.related);
+    if (rel.length > 60) rel.slice(0, rel.length - 60).forEach(function (x) { delete d.related[x]; });
+    var added = Object.keys(d.added);
+    if (added.length > 2000) added.slice(0, added.length - 2000).forEach(function (x) { delete d.added[x]; });
+  }
+
+  function discSave(now) {
+    if (DISC.saveTimer) clearTimeout(DISC.saveTimer);
+    var go = function () {
+      DISC.saveTimer = null;
+      discTrim();
+      return window.api.setConfig({ discover: S.config.discover });
+    };
+    if (now) return go();
+    DISC.saveTimer = setTimeout(go, 700);
+    return null;
+  }
+
+  function discHash(s) {
+    var h = 5381;
+    s = String(s);
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+  }
+
+  function capWord(w) {
+    var s = String(w || '');
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  // Queries: WAT "courage" or "courage@2" (the next 60 related words); pictures
+  // "villagers" or "villagers@3" (a page of results); SRT "fire" or
+  // "fire|road" (a category, narrowed to one kind of place).
+  function discBase(kind, q) {
+    return String(q || '').split(kind === 'srt' ? '|' : '@')[0];
+  }
+  function discPage(q) {
+    return Math.max(1, parseInt(String(q || '').split('@')[1], 10) || 1);
+  }
+  function discQLabel(kind, q) {
+    if (kind === 'srt') {
+      var p = String(q || '').split('|');
+      return (SRT_CATS[p[0]] || p[0]) + (p[1] ? ' ' + (SRT_PLACES[p[1]] || p[1]) : '');
+    }
+    var page = discPage(q);
+    return '\'' + discBase(kind, q) + '\'' + (page > 1 ? (kind === 'wat' ? ' (more words)' : ' page ' + page) : '');
+  }
+  function discMutNote(kind, to) {
+    return 'Old search gave repeats — trying ' + discQLabel(kind, to) + ' instead';
+  }
+
+  function discSeenMap(kind) {
+    var d = discState();
+    if (!DISC.seenMap) DISC.seenMap = {};
+    if (!DISC.seenMap[kind]) {
+      var m = Object.create(null);
+      d.seen[kind].forEach(function (fp) { m[fp] = 1; });
+      DISC.seenMap[kind] = m;
+    }
+    return DISC.seenMap[kind];
+  }
+  function discMarkSeen(kind, fps) {
+    var d = discState();
+    var m = discSeenMap(kind);
+    (fps || []).forEach(function (fp) {
+      if (fp && !m[fp]) { m[fp] = 1; d.seen[kind].push(fp); }
+    });
+    if (d.seen[kind].length > DISC_SEEN_CAP) {
+      d.seen[kind].splice(0, d.seen[kind].length - DISC_SEEN_CAP).forEach(function (fp) { delete m[fp]; });
+    }
+  }
+  // What the app already holds counts as seen: every WAT word in a set or
+  // attempted, every SRT situation in a set, every picture already in a pool.
+  function discInApp(kind) {
+    var m = Object.create(null);
+    if (kind === 'wat') {
+      allSets('wat').forEach(function (s) { (s.items || []).forEach(function (w) { m['w:' + wkey(w)] = 1; }); });
+      attemptedWords().forEach(function (x) { m['w:' + wkey(x.w)] = 1; });
+    } else if (kind === 'srt') {
+      allSets('srt').forEach(function (s) { (s.items || []).forEach(function (t) { m['t:' + textKey(t)] = 1; }); });
+    } else {
+      (S.tatLibrary || []).concat(S.tatClassic || [], S.ppdt || []).forEach(function (p) {
+        if (p && p.id) m['p:' + String(p.id).replace(/^aic-/, '')] = 1;
+      });
+      (S.tatImages || []).forEach(function (f) {
+        var x = /aic-(\d+)\.jpe?g$/i.exec(String(f || ''));
+        if (x) m['p:' + x[1]] = 1;
+      });
+      Object.keys(discState().added).forEach(function (id) { m['p:' + id] = 1; });
+    }
+    return m;
+  }
+
+  function discWordOk(w) {
+    if (!/^[a-z][a-z -]{1,12}[a-z]$/.test(w) || /[ -]{2}/.test(w)) return false;
+    return !w.split(/[ -]/).some(function (p) { return DISC_BLOCK_WORD[p] || DISC_BLOCK_STEM.test(p); });
+  }
+
+  // Likes and dislikes are kept as word weights (-5..5), so what you add pulls
+  // the finder towards queries with those words and what you turn down pushes
+  // it away.
+  function discTokens(text) {
+    var seen = {};
+    return (String(text || '').toLowerCase().match(/[a-z]{3,}/g) || []).filter(function (t) {
+      if (DISC_STOP[t] || seen[t]) return false;
+      seen[t] = 1;
+      return true;
+    }).slice(0, 12);
+  }
+  function discNudge(words, delta) {
+    var t = discState().tokens;
+    words.forEach(function (w) {
+      var v = Math.max(-5, Math.min(5, (t[w] || 0) + delta));
+      if (v) t[w] = v; else delete t[w];
+    });
+    var keys = Object.keys(t);
+    if (keys.length > DISC_TOKEN_CAP) {
+      keys.sort(function (a, b) { return Math.abs(t[a]) - Math.abs(t[b]); });
+      keys.slice(0, keys.length - DISC_TOKEN_CAP).forEach(function (k) { delete t[k]; });
+    }
+  }
+  function discBoost(text) {
+    var t = discState().tokens;
+    var ws = discTokens(text);
+    if (!ws.length) return 0;
+    var sum = 0;
+    ws.forEach(function (w) { sum += t[w] || 0; });
+    return Math.max(-1, Math.min(1, sum / ws.length / 5));
+  }
+  function discQText(kind, q) {
+    return String(q || '').replace(/[@|]/g, ' ');
+  }
+  function discTopical(q) {
+    var t = discState().topical;
+    var n = t && t.cats ? t.cats[String(q || '').split('|')[0]] || 0 : 0;
+    return Math.min(1, n / 3);
+  }
+
+  function discQ(kind, q, from, how) {
+    var Q = discState().queries[kind];
+    if (!Q[q]) Q[q] = { runs: 0, results: 0, fresh: 0, likes: 0, dislikes: 0, y: 0.6, at: Date.now(), from: from || '', how: how || '' };
+    return Q[q];
+  }
+  // A query's worth: the recent share of new results (y, a running average,
+  // so a worn-out query falls fast), plus what you liked minus what you turned
+  // down, plus the word weights, plus (SRT) whether it is in today's news.
+  function discScore(kind, q) {
+    var r = discState().queries[kind][q];
+    var boost = 0.3 * discBoost(discQText(kind, q)) + (kind === 'srt' ? 0.2 * discTopical(q) : 0);
+    if (!r) return 0.6 + boost;
+    return r.y + 0.5 * (r.likes - r.dislikes) / (r.likes + r.dislikes + 2) + boost;
+  }
+  function discSeeds(kind) {
+    return kind === 'srt' ? Object.keys(SRT_CATS) : DISC_SEEDS[kind];
+  }
+  function discPick(kind) {
+    var d = discState();
+    var Q = d.queries[kind];
+    if (d.next[kind]) {
+      var nx = d.next[kind];
+      delete d.next[kind];
+      return nx;
+    }
+    var seeds = discSeeds(kind);
+    var untried = seeds.filter(function (s) { return !Q[s] || !Q[s].runs; })
+      .concat(Object.keys(Q).filter(function (k) { return !Q[k].runs && seeds.indexOf(k) < 0; }));
+    var good = Object.keys(Q).filter(function (k) { return Q[k].runs > 0 && Q[k].y >= 0.3; });
+    var best = function (list) {
+      var top = null;
+      var ts = -1e9;
+      list.forEach(function (k) {
+        var s = discScore(kind, k) + Math.random() * 0.08;
+        if (s > ts) { ts = s; top = k; }
+      });
+      return top;
+    };
+    if (untried.length && (!good.length || Math.random() < DISC_EXPLORE)) return best(untried);
+    if (good.length) return best(good);
+    var known = Object.keys(Q);
+    return best(untried.length ? untried : known.length ? known : seeds);
+  }
+
+  function discStratY(kind, how) {
+    var st = discState().strat[kind][how];
+    return st && st.n ? st.y : 0.55;
+  }
+  function discSrtGroups(cat) {
+    var groups = {};
+    SRT_EVENTS.forEach(function (e) { if (e[0] === cat) e[2].split(' ').forEach(function (g) { groups[g] = 1; }); });
+    return Object.keys(groups);
+  }
+  function discNextTheme(kind, base) {
+    var Q = discState().queries[kind];
+    var best = null;
+    var bs = -1e9;
+    discSeeds(kind).forEach(function (s) {
+      var r = Q[s];
+      if (s === base || (r && r.runs && r.y < 0.3)) return;
+      var sc = -(r ? r.runs : 0) * 0.5 + (r ? r.y : 0.6) + 0.3 * discBoost(s) + (kind === 'srt' ? 0.4 * discTopical(s) : 0) + Math.random() * 0.05;
+      if (sc > bs) { bs = sc; best = s; }
+    });
+    return best;
+  }
+  function discRelated(kind, base, cands) {
+    var Q = discState().queries[kind];
+    if (kind === 'pic') {
+      return (discState().related[base] || []).filter(function (w) { return w !== base && !Q[w]; })[0] || null;
+    }
+    var best = null;
+    var bs = -1e9;
+    (cands || []).forEach(function (c, i) {
+      var w = c && c.text;
+      if (!/^[a-z]{4,12}$/.test(w || '') || w === base || Q[w]) return;
+      var sc = discBoost(w) - i * 0.01;
+      if (sc > bs) { bs = sc; best = w; }
+    });
+    return best;
+  }
+  // The self-change: the possible new queries for a worn-out one, and the
+  // kind of change that has brought the most new items so far (now and then
+  // another one, so a better kind can still be found).
+  function discMutate(kind, q, cands, extra) {
+    var Q = discState().queries[kind];
+    var base = discBase(kind, q);
+    var page = discPage(q);
+    var opts = {};
+    var order = [];
+    var put = function (how, to) {
+      if (!to || to === q || (Q[to] && Q[to].runs && Q[to].y < 0.3)) return;
+      opts[how] = to;
+      order.push(how);
+    };
+    if (kind === 'wat') {
+      put('related', discRelated(kind, base, cands));
+      put('theme', discNextTheme(kind, base));
+      if (page < 2) put('page', base + '@2');
+    } else if (kind === 'pic') {
+      if (page < 8 && (!extra || !extra.totalPages || extra.totalPages > page)) put('page', base + '@' + (page + 1));
+      put('related', discRelated(kind, base, cands));
+      put('theme', discNextTheme(kind, base));
+    } else {
+      var p = String(q).split('|');
+      var groups = discSrtGroups(p[0]).filter(function (g) {
+        return g !== p[1] && !Q[p[0] + '|' + g] && srtCombos(p[0], g).length >= 3;
+      }).sort(function (a, b) { return srtCombos(p[0], b).length - srtCombos(p[0], a).length; });
+      if (groups.length) put('place', p[0] + '|' + groups[0]);
+      put('theme', discNextTheme(kind, p[0]));
+    }
+    if (!order.length) return null;
+    var how = Math.random() < 0.2
+      ? order[Math.floor(Math.random() * order.length)]
+      : order.slice().sort(function (a, b) { return discStratY(kind, b) - discStratY(kind, a); })[0];
+    return { from: q, to: opts[how], how: how };
+  }
+
+  // One finished run of a query: its results are sorted into new and already
+  // seen, the query's record is updated, and a run that was mostly repeats
+  // changes the query (the change is recorded as a query of its own). No
+  // network here, so the smoke test can drive it with made-up results.
+  function discRecordRun(kind, q, cands, extra) {
+    var d = discState();
+    var seen = discSeenMap(kind);
+    var inApp = (extra && extra.inApp) || discInApp(kind);
+    var fresh = [];
+    var inRun = {};
+    var total = 0;
+    (cands || []).forEach(function (c) {
+      if (!c || !c.fp || inRun[c.fp]) return;
+      inRun[c.fp] = 1;
+      total++;
+      if (seen[c.fp] || inApp[c.fp] || (c.tk && inApp[c.tk])) return;
+      fresh.push(c);
+    });
+    var runYield = total ? fresh.length / total : 0;
+    var r = discQ(kind, q);
+    r.y = r.runs ? 0.5 * r.y + 0.5 * runYield : runYield;
+    r.runs++;
+    r.results += total;
+    r.fresh += fresh.length;
+    r.at = Date.now();
+    if (r.how && r.runs === 1) {
+      var st = d.strat[kind][r.how] || (d.strat[kind][r.how] = { n: 0, y: 0 });
+      st.y = (st.y * st.n + runYield) / (st.n + 1);
+      st.n++;
+    }
+    var out = { query: q, results: total, fresh: fresh, repeats: total - fresh.length, rate: total ? 1 - runYield : 1, mutated: null };
+    if (out.rate >= DISC_REPEAT) {
+      var m = discMutate(kind, q, cands, extra || {});
+      if (m) {
+        discQ(kind, m.to, q, m.how);
+        out.mutated = m;
+      }
+    }
+    return out;
+  }
+
+  // SRT situations, written on the device.
+  function srtCombos(cat, group) {
+    var out = [];
+    SRT_EVENTS.forEach(function (e, ei) {
+      if (e[0] !== cat) return;
+      var eg = e[2].split(' ');
+      SRT_SETUPS.forEach(function (s, si) {
+        var sg = s[0].split(' ');
+        if (group && sg.indexOf(group) < 0) return;
+        if (sg.some(function (g) { return eg.indexOf(g) >= 0; })) out.push([si, ei]);
+      });
+    });
+    return out;
+  }
+  function srtText(si, ei) {
+    var she = (si + ei) % 2 === 1;
+    var P = she ? { He: 'She', he: 'she', his: 'her', him: 'her' } : { He: 'He', he: 'he', his: 'his', him: 'him' };
+    var fill = function (t) { return t.replace(/\{(He|he|his|him)\}/g, function (_, k) { return P[k]; }); };
+    return fill(SRT_SETUPS[si][1]) + ' ' + fill(SRT_EVENTS[ei][1]) + '. ' + P.He + '…';
+  }
+  function srtCands(q) {
+    var p = String(q).split('|');
+    return shuffle(srtCombos(p[0], p[1] || '')).slice(0, 12).map(function (c) {
+      var text = srtText(c[0], c[1]);
+      return {
+        fp: 's:' + discHash(SRT_SETUPS[c[0]][1] + '|' + SRT_EVENTS[c[1]][1]),
+        tk: 't:' + textKey(text),
+        text: text,
+        cat: p[0],
+        grp: SRT_SETUPS[c[0]][0],
+        q: q
+      };
+    });
+  }
+
+  function discFetch(kind, q) {
+    var base = discBase(kind, q);
+    var page = discPage(q);
+    var fail = function () { return { ok: false, error: 'network' }; };
+    if (kind === 'srt') return Promise.resolve({ ok: true, cands: srtCands(q) });
+    if (kind === 'wat') {
+      if (!window.api.onlineWords) return Promise.resolve({ ok: false, error: 'unsupported' });
+      return Promise.resolve(window.api.onlineWords({ theme: base, count: page > 1 ? 120 : 60 })).then(function (res) {
+        if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'network' };
+        var words = (res.words || []).map(function (w) { return String(w).trim().toLowerCase(); });
+        if (page > 1) words = words.slice(60);
+        var cands = [];
+        var dup = {};
+        // Only simple words (owner's rule): common in everyday English (at
+        // least 5 per million words when the source says how common it is)
+        // and of everyday length.
+        var freq = res.freq || null;
+        var simple = function (w) {
+          if (w.replace(/[ -]/g, '').length > 11) return false;
+          if (freq && freq[w] !== undefined && freq[w] < 5) return false;
+          return true;
+        };
+        words.forEach(function (w) {
+          if (!discWordOk(w) || !simple(w) || w === base || dup[w]) return;
+          dup[w] = 1;
+          cands.push({ fp: 'w:' + w, text: w, q: q });
+        });
+        // A WAT prompt is one word: single words first, phrases after (each
+        // group keeps the source's order of relevance).
+        cands = cands.filter(function (c) { return !/[ -]/.test(c.text); }).concat(cands.filter(function (c) { return /[ -]/.test(c.text); }));
+        return { ok: true, cands: cands };
+      }, fail);
+    }
+    if (!window.api.discoverPictures) return Promise.resolve({ ok: false, error: 'unsupported' });
+    return Promise.resolve(window.api.discoverPictures({ q: base, page: page })).then(function (res) {
+      if (!res || !res.ok) return { ok: false, error: (res && res.error) || 'network' };
+      return {
+        ok: true,
+        totalPages: res.totalPages,
+        cands: (res.items || []).map(function (it) {
+          return { fp: 'p:' + it.id, id: it.id, imageId: it.imageId, title: it.title, artist: it.artist, q: q };
+        })
+      };
+    }, fail);
+  }
+
+  // Related words for a picture word (Datamuse, as for WAT), fetched once in
+  // the background so a worn-out picture search can turn to one of them.
+  function discFillRelated(base) {
+    var d = discState();
+    if (d.related[base] || !window.api.onlineWords || !(S.config && S.config.onlineEnabled)) return;
+    d.related[base] = [];
+    Promise.resolve(window.api.onlineWords({ theme: base, count: 20 })).then(function (res) {
+      d.related[base] = ((res && res.ok && res.words) || []).map(function (w) { return String(w).toLowerCase(); })
+        .filter(function (w) { return /^[a-z]{4,14}$/.test(w) && w !== base && discWordOk(w); }).slice(0, 12);
+      discSave();
+    }, function () { delete d.related[base]; });
+  }
+
+  // Which SRT categories are in the news: the Home board's headlines plus two
+  // small queries at most every six hours. Never waited for.
+  function discTopicalRefresh() {
+    var d = discState();
+    if (d.topical && Date.now() - (d.topical.at || 0) < 6 * 3600 * 1000) return;
+    var heads = ((S.config.newsBoard && S.config.newsBoard.items) || []).map(function (h) { return String(h.title || ''); });
+    var tally = function (titles) {
+      var cats = {};
+      titles.forEach(function (t) {
+        Object.keys(SRT_NEWS).forEach(function (c) { if (SRT_NEWS[c].test(t)) cats[c] = (cats[c] || 0) + 1; });
+      });
+      return cats;
+    };
+    var online = S.config && S.config.onlineEnabled && window.api.newsBoard && !window.__noStateGate;
+    d.topical = { at: online ? Date.now() : 0, cats: tally(heads) };
+    if (!online) return;
+    window.api.newsBoard({
+      sections: [
+        { key: 'srt-a', label: 'SRT', q: 'accident OR fire OR flood OR landslide OR storm India' },
+        { key: 'srt-b', label: 'SRT', q: 'theft OR scam OR missing OR snake bite OR power cut India' }
+      ],
+      per: 5
+    }).then(function (r) {
+      if (!r || !r.ok) return;
+      d.topical = { at: Date.now(), cats: tally(heads.concat((r.items || []).map(function (i) { return String(i.title || ''); }))) };
+      discSave();
+    }, function () {});
+  }
+
+  function discErrText(kind, err) {
+    if (err === 'offline') return 'Turn on Online lookup in Settings to find more.';
+    if (err === 'blocked') return 'The museum asked for a pause — try again in a minute.';
+    if (err === 'unsupported') return 'This part is not available in this version.';
+    return 'Could not reach the ' + (kind === 'pic' ? 'museum' : 'word source') + ' just now — check the internet and try again.';
+  }
+
+  // Find more: pick a query, run it, and if it was worn out run its changed
+  // form once straight away. Never blocks the screen; the status line says
+  // what is happening.
+  function discRun(kind) {
+    if (DISC.busy[kind]) return Promise.resolve(null);
+    var d = discState();
+    if (kind !== 'srt' && !(S.config && S.config.onlineEnabled)) {
+      d.status[kind] = 'Online lookup is off — showing what was found before. Turn it on in Settings to find more.';
+      discPaint();
+      return Promise.resolve(null);
+    }
+    if (kind === 'srt') discTopicalRefresh();
+    if (kind === 'pic') DISC.thumbFail = {}; // pictures that failed offline get another try
+    DISC.busy[kind] = true;
+    var want = DISC_PER_RUN[kind];
+    var found = [];
+    var foundFp = {};
+    var notes = [];
+    var ran = [];
+    var inApp = discInApp(kind);
+    var attempt = function (q, tries) {
+      DISC.note[kind] = 'Looking for ' + discQLabel(kind, q) + '…';
+      discPaint();
+      if (kind === 'pic') discFillRelated(discBase(kind, q));
+      return discFetch(kind, q).then(function (res) {
+        if (!res.ok) return { error: res.error };
+        var run = discRecordRun(kind, q, res.cands, { inApp: inApp, totalPages: res.totalPages });
+        ran.push(run);
+        run.fresh.forEach(function (c) {
+          if (found.length < want && !foundFp[c.fp]) { foundFp[c.fp] = 1; found.push(c); }
+        });
+        if (run.mutated) {
+          notes.push(discMutNote(kind, run.mutated.to));
+          if (tries < 1 && found.length < want) return attempt(run.mutated.to, tries + 1);
+          d.next[kind] = run.mutated.to;
+        }
+        return null;
+      });
+    };
+    return attempt(discPick(kind), 0).catch(function () { return { error: 'network' }; }).then(function (err) {
+      DISC.busy[kind] = false;
+      DISC.note[kind] = '';
+      if (found.length) {
+        discMarkSeen(kind, found.map(function (c) { return c.fp; }));
+        var now = Date.now();
+        var cards = found.map(function (c) {
+          var card = { k: kind, fp: c.fp, q: c.q, at: now };
+          if (kind === 'pic') {
+            card.id = c.id;
+            card.imageId = c.imageId;
+            card.title = c.title;
+            card.artist = c.artist;
+          } else card.text = c.text;
+          if (kind === 'srt') { card.cat = c.cat; card.grp = c.grp; }
+          return card;
+        });
+        d.cards[kind] = cards.concat(d.cards[kind]).slice(0, DISC_CARD_CAP);
+        if (kind === 'wat') queueMeanings(found.map(function (c) { return c.text; }));
+      }
+      var last = ran[ran.length - 1];
+      var repeats = ran.reduce(function (a, r) { return a + r.repeats; }, 0);
+      d.status[kind] = !ran.length
+        ? discErrText(kind, err && err.error)
+        : (notes.length ? notes[notes.length - 1] + ' · ' : '') +
+          (found.length ? found.length + ' new from ' + discQLabel(kind, last.query) : 'Nothing new from ' + discQLabel(kind, last.query) + ' — press Find more again') +
+          (repeats ? ' · ' + repeats + ' already seen or in your sets, skipped' : '');
+      discSave();
+      discPaint();
+      return { found: found.length, runs: ran.length, notes: notes };
+    });
+  }
+
+  function discCardTokens(card) {
+    var base = discQText(card.k, discBase(card.k, card.q));
+    if (card.k === 'wat') return discTokens(card.text + ' ' + base);
+    if (card.k === 'srt') return discTokens([card.cat, card.grp, card.text].join(' ')).slice(0, 10);
+    return discTokens(card.title).slice(0, 6).concat(discTokens(base));
+  }
+  // ❤️ and 👎 both teach the finder: the query that found the card gets a
+  // like or a dislike, and the card's words are weighted up or down.
+  function discFeedback(card, like) {
+    var d = discState();
+    var r = d.queries[card.k][card.q];
+    if (r) { if (like) r.likes++; else r.dislikes++; }
+    discNudge(discCardTokens(card), like ? 1 : -1);
+    discMarkSeen(card.k, [card.fp]);
+    d.cards[card.k] = d.cards[card.k].filter(function (c) { return c.fp !== card.fp; });
+    // A word you liked becomes a search of its own, to be tried later.
+    if (like && card.k === 'wat' && /^[a-z]{4,12}$/.test(card.text || '')) discQ('wat', card.text, card.q, 'liked');
+    discSave();
+  }
+
+  function discDropCardEl(el) {
+    var node = el && el.closest ? el.closest('.disc-card') : null;
+    if (node && node.parentNode) node.parentNode.removeChild(node);
+    if (S.view === 'discover' && !appEl.querySelector('.disc-card')) discPaint();
+    else discPaintDest();
+  }
+
+  function discMySets(kind) {
+    return ((S.config.custom && S.config.custom[kind]) || []).filter(function (s) { return s && Array.isArray(s.items); });
+  }
+
+  // ❤️ Add for a word or a situation: into one of your sets, or a new set you
+  // name (a set of that name already there is used, like a playlist).
+  function discAddToSet(card, dest, el) {
+    var kind = card.k;
+    var cfg = S.config;
+    cfg.custom = cfg.custom || { tat: [], wat: [], srt: [] };
+    var mine = cfg.custom[kind] = cfg.custom[kind] || [];
+    var set = null;
+    if (dest && dest.newName) {
+      var name = String(dest.newName).replace(/\s+/g, ' ').trim().slice(0, 60);
+      if (!name) return Promise.resolve({ ok: false, error: 'name' });
+      set = mine.filter(function (s) { return String(s.name).toLowerCase() === name.toLowerCase(); })[0];
+      if (!set) {
+        set = { id: 'discover-' + kind + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: name, items: [] };
+        mine.push(set);
+      }
+    } else if (dest && dest.setId) {
+      set = mine.filter(function (s) { return s.id === dest.setId; })[0];
+    }
+    if (!set) return Promise.resolve({ ok: false, error: 'no-set' });
+    var item = kind === 'wat' ? capWord(card.text) : String(card.text);
+    var had = set.items.some(function (x) { return textKey(x) === textKey(item); });
+    if (!had) set.items.push(item);
+    discState().last[kind] = set.id;
+    discFeedback(card, true);
+    discDropCardEl(el);
+    return Promise.resolve(window.api.setConfig({ custom: cfg.custom })).then(function () {
+      if (kind === 'wat') queueMeanings([item]);
+      toast((had ? 'Already in "' : 'Added to "') + set.name + '"' + (kind === 'wat' ? ': ' + item : '') + '.');
+      discPaintDest();
+      return { ok: true, set: set.name, setId: set.id, item: item, already: had };
+    });
+  }
+
+  // ❤️ Add for a picture: saved among your own pictures (on the PC in the
+  // app's user folder, on the phone with your other pictures), tagged for TAT,
+  // PPDT or both exactly as an uploaded picture is.
+  function discAddPicture(card, picFor, el) {
+    var btn = el && el.closest ? el.closest('.disc-card') : null;
+    btn = btn ? btn.querySelector('[data-disc-add]') : null;
+    if (!window.api.discoverPictureSave) { toast('Saving pictures is not available in this version.'); return Promise.resolve({ ok: false }); }
+    if (!(S.config && S.config.onlineEnabled)) { toast('Turn on Online lookup in Settings to save this picture.'); return Promise.resolve({ ok: false, error: 'offline' }); }
+    if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+    return Promise.resolve(window.api.discoverPictureSave({ id: card.id, imageId: card.imageId, title: card.title })).then(function (res) {
+      if (!res || !res.ok) {
+        if (btn) { btn.disabled = false; btn.textContent = '❤️ Add'; }
+        toast(res && res.error === 'blocked' ? 'The museum asked for a pause — try again in a minute.' : 'Could not save the picture just now. Check the internet and try again.');
+        return res || { ok: false };
+      }
+      var d = discState();
+      d.last.pic = picFor;
+      d.added[card.id] = res.key || res.file || 1;
+      if (Array.isArray(res.images)) S.tatImages = res.images;
+      else if (res.url && (S.tatImages || []).indexOf(res.url) < 0) S.tatImages = (S.tatImages || []).concat([res.url]);
+      var tags = Object.assign({}, S.config.picFor || {});
+      [res.file, res.url, res.key].filter(Boolean).forEach(function (f) {
+        if (picFor === 'both') delete tags[strKey(f)];
+        else tags[strKey(f)] = picFor;
+      });
+      S.config.picFor = tags;
+      discFeedback(card, true);
+      discDropCardEl(el);
+      return Promise.resolve(window.api.setConfig({ picFor: tags })).then(function () {
+        toast(res.already ? 'That picture is already yours.' : 'Saved to your pictures for ' + DISC_PICFOR[picFor] + '.');
+        discPaintDest();
+        return res;
+      });
+    });
+  }
+
+  // The ❤️ button: one tap when a set was chosen before, else the small sheet.
+  function discHeart(card, el) {
+    var d = discState();
+    if (card.k === 'pic') {
+      if (d.last.pic) return discAddPicture(card, d.last.pic, el);
+      discOpenSheet(card.k, function (dest) { return discAddPicture(card, dest.picFor, el); });
+      return Promise.resolve(null);
+    }
+    var last = String(d.last[card.k] || '');
+    if (/^new:/.test(last)) return discAddToSet(card, { newName: last.slice(4) }, el);
+    if (last && discMySets(card.k).some(function (s) { return s.id === last; })) return discAddToSet(card, { setId: last }, el);
+    discOpenSheet(card.k, function (dest) { return discAddToSet(card, dest, el); });
+    return Promise.resolve(null);
+  }
+
+  function discNope(card, el) {
+    discFeedback(card, false);
+    discDropCardEl(el);
+    toast('Hidden. The finder will steer away from things like this.');
+  }
+
+  // The "Add to" sheet. With a card it adds; from "change" (no card) it only
+  // sets where the next ❤️ goes.
+  function discOpenSheet(kind, onDone) {
+    var old = document.getElementById('discSheet');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var d = discState();
+    var html;
+    if (kind === 'pic') {
+      var cur = d.last.pic || 'both';
+      html = '<h3>Save this picture for</h3>' + ['both', 'tat', 'ppdt'].map(function (v) {
+        return '<label class="disc-opt"><input type="radio" name="discPicFor" value="' + v + '"' + (v === cur ? ' checked' : '') + ' /> ' + esc(DISC_PICFOR[v]) + '</label>';
+      }).join('');
+    } else {
+      var sets = discMySets(kind);
+      var last = String(d.last[kind] || '');
+      var noun = kind === 'wat' ? 'words' : 'situations';
+      html = '<h3>Add to a set</h3>' +
+        (sets.length
+          ? '<label class="small" for="discSetSel">One of your sets</label><select id="discSetSel" class="textinput">' + sets.map(function (s) {
+            return '<option value="' + esc(s.id) + '"' + (s.id === last ? ' selected' : '') + '>' + esc(s.name) + ' (' + s.items.length + ')</option>';
+          }).join('') + '</select><div class="small muted disc-or">or a new set</div>'
+          : '') +
+        '<label class="small" for="discNewName">New set name' + (sets.length ? ' (leave empty to use the set above)' : '') + '</label>' +
+        '<input id="discNewName" class="textinput" maxlength="60" value="' + (sets.length ? '' : esc(kind === 'wat' ? 'My Discover words' : 'My Discover situations')) + '" placeholder="e.g. Strong ' + noun + '" />';
+    }
+    var back = document.createElement('div');
+    back.className = 'disc-sheet-back';
+    back.id = 'discSheet';
+    back.innerHTML = '<div class="disc-sheet card" role="dialog" aria-modal="true" aria-label="Add to">' + html +
+      '<div class="small disc-sheet-msg" id="discSheetMsg"></div>' +
+      '<div class="row disc-sheet-btns"><button class="btn primary" id="discSheetAdd">' + (onDone ? '❤️ Add' : 'Use this') + '</button>' +
+      '<button class="btn ghost" id="discSheetCancel">Cancel</button></div></div>';
+    appEl.appendChild(back);
+    DISC.sheetOpen = true;
+    var close = function () {
+      DISC.sheetOpen = false;
+      if (back.parentNode) back.parentNode.removeChild(back);
+    };
+    back.addEventListener('click', function (e) { if (e.target === back) close(); });
+    document.getElementById('discSheetCancel').addEventListener('click', close);
+    document.getElementById('discSheetAdd').addEventListener('click', function () {
+      var dest;
+      if (kind === 'pic') {
+        var pick = back.querySelector('input[name="discPicFor"]:checked');
+        dest = { picFor: pick ? pick.value : 'both' };
+      } else {
+        var nm = (document.getElementById('discNewName').value || '').trim();
+        var sel = document.getElementById('discSetSel');
+        dest = nm ? { newName: nm } : sel && sel.value ? { setId: sel.value } : null;
+        if (!dest) {
+          document.getElementById('discSheetMsg').textContent = 'Type a name for the new set.';
+          return;
+        }
+      }
+      close();
+      if (onDone) { onDone(dest); return; }
+      d.last[kind] = kind === 'pic' ? dest.picFor : dest.newName ? 'new:' + dest.newName.slice(0, 60) : dest.setId;
+      discSave();
+      discPaintDest();
+    });
+    var first = back.querySelector('input, select');
+    if (first && first.focus) first.focus();
+  }
+
+  function discDestHtml(kind) {
+    var d = discState();
+    var change = ' · <button class="disc-link" id="discChange">change</button>';
+    if (kind === 'pic') {
+      return d.last.pic
+        ? '❤️ Add saves the picture for <b>' + esc(DISC_PICFOR[d.last.pic] || d.last.pic) + '</b>' + change
+        : '❤️ Add asks once whether a picture is for TAT, PPDT or both.';
+    }
+    var last = String(d.last[kind] || '');
+    if (/^new:/.test(last)) return '❤️ Add goes to a new set <b>' + esc(last.slice(4)) + '</b>' + change;
+    var set = discMySets(kind).filter(function (s) { return s.id === last; })[0];
+    return set
+      ? '❤️ Add goes to <b>' + esc(set.name) + '</b> (' + set.items.length + ')' + change
+      : '❤️ Add asks which of your sets to use, or a new one you name.';
+  }
+  function discPaintDest() {
+    var el = document.getElementById('discDest');
+    if (!el || S.view !== 'discover') return;
+    el.innerHTML = discDestHtml(DISC.tab);
+    var ch = document.getElementById('discChange');
+    if (ch) ch.addEventListener('click', function () { discOpenSheet(DISC.tab, null); });
+    var tab = document.querySelector('[data-disctab="' + DISC.tab + '"] .chip');
+    if (tab) tab.textContent = String(discState().cards[DISC.tab].length);
+  }
+  function discPaint() {
+    if (S.view !== 'discover') return;
+    if (DISC.sheetOpen && document.getElementById('discSheet')) {
+      var st = document.getElementById('discStatus');
+      if (st) st.textContent = DISC.busy[DISC.tab] ? DISC.note[DISC.tab] || 'Looking…' : discState().status[DISC.tab] || '';
+      return;
+    }
+    renderDiscover(true);
+  }
+
+  function discMeanHtml(word) {
+    var m = meaningOf(word);
+    if (!m.en && !m.hi) return '<span class="muted">' + (S.config && S.config.onlineEnabled ? 'Meaning on its way…' : 'Meaning shows when online.') + '</span>';
+    return (m.en ? esc(m.en) : '') + (m.hi ? (m.en ? '<br>' : '') + '<span class="disc-hi">' + esc(m.hi) + '</span>' : '');
+  }
+  function discImgUrl(imageId) {
+    return 'https://www.artic.edu/iiif/2/' + encodeURIComponent(String(imageId || '')) + '/full/400,/0/default.jpg';
+  }
+  function discCardHtml(card) {
+    var fp = esc(card.fp);
+    var btns = '<div class="disc-actions"><button class="btn primary sm" data-disc-add="' + fp + '">❤️ Add</button>' +
+      '<button class="btn ghost sm" data-disc-no="' + fp + '">👎 Not for me</button></div>';
+    if (card.k === 'wat') {
+      return '<div class="card disc-card" data-fp="' + fp + '"><div class="disc-word">' + esc(capWord(card.text)) + '</div>' +
+        '<div class="small disc-mean" data-w="' + esc(card.text) + '">' + discMeanHtml(card.text) + '</div>' +
+        '<div class="small muted disc-from">found with ' + esc(discQLabel('wat', card.q)) + '</div>' + btns + '</div>';
+    }
+    if (card.k === 'srt') {
+      return '<div class="card disc-card" data-fp="' + fp + '"><p class="disc-sit">' + esc(card.text) + '</p>' +
+        '<div class="small muted disc-from"><span class="chip">' + esc(SRT_CATS[card.cat] || card.cat) + '</span></div>' + btns + '</div>';
+    }
+    var th = DISC.thumbs[card.id];
+    var box = DISC.thumbFail[card.id]
+      ? '<div class="disc-img off"></div>'
+      : '<div class="disc-img' + (th ? '' : ' wait') + '"><img data-thumb="' + esc(card.id) + '"' + (th ? ' src="' + esc(th) + '"' : '') +
+        ' alt="' + esc(card.title) + '" decoding="async" /></div>';
+    return '<div class="card disc-card disc-piccard" data-fp="' + fp + '">' + box +
+      '<div class="disc-title">' + esc(card.title) + '</div>' +
+      (card.artist ? '<div class="small muted">' + esc(card.artist) + '</div>' : '') +
+      '<div class="small muted disc-from">Art Institute of Chicago · public domain</div>' + btns + '</div>';
+  }
+  function discEngineHtml(kind) {
+    var d = discState();
+    var Q = d.queries[kind];
+    var keys = Object.keys(Q);
+    var rows = keys.filter(function (k) { return Q[k].runs; })
+      .sort(function (a, b) { return discScore(kind, b) - discScore(kind, a); }).slice(0, 8);
+    var strat = d.strat[kind];
+    var changes = Object.keys(strat).map(function (h) {
+      return esc(h) + ' ' + Math.round(strat[h].y * 100) + '% new (' + strat[h].n + ')';
+    });
+    var topical = kind === 'srt' && d.topical && d.topical.cats ? Object.keys(d.topical.cats).sort(function (a, b) { return d.topical.cats[b] - d.topical.cats[a]; }).slice(0, 4) : [];
+    return '<details class="disc-engine"><summary>How the finder is learning</summary>' +
+      '<p class="small muted">' + keys.length + ' searches tried or waiting · ' + d.seen[kind].length + ' things remembered so they do not repeat · ' +
+      Object.keys(d.tokens).length + ' liked or disliked words weighing in.</p>' +
+      (rows.length
+        ? '<ul class="disc-qlist">' + rows.map(function (k) {
+          var r = Q[k];
+          return '<li><b>' + esc(discQLabel(kind, k)) + '</b> · ' + r.runs + ' run' + (r.runs === 1 ? '' : 's') + ' · ' + r.fresh + ' new of ' + r.results +
+            ' · ❤️ ' + r.likes + ' · 👎 ' + r.dislikes + ' · score ' + discScore(kind, k).toFixed(2) +
+            (r.from ? ' <span class="muted">(changed from ' + esc(discQLabel(kind, r.from)) + ')</span>' : '') + '</li>';
+        }).join('') + '</ul>'
+        : '<p class="small muted">Nothing searched yet.</p>') +
+      (changes.length ? '<p class="small muted">Changes tried so far: ' + changes.join(' · ') + '</p>' : '') +
+      (topical.length ? '<p class="small muted">In the news now: ' + topical.map(function (c) { return esc(SRT_CATS[c] || c); }).join(', ') + '</p>' : '') +
+      (kind === 'srt' ? '<p class="small muted">Situations are written on this ' + (onPhone() ? 'phone' : 'computer') + ' from ' + SRT_SETUPS.length +
+        ' openings and ' + SRT_EVENTS.length + ' events made for this app; nothing is copied from coaching books or sites. Headlines only decide which kinds are topical.</p>' : '') +
+      (kind === 'wat' ? '<p class="small muted">Words come from Datamuse (free, no account), each with its English and Hindi meaning.</p>' : '') +
+      (kind === 'pic' ? '<p class="small muted">Pictures are public-domain works from the Art Institute of Chicago (CC0).</p>' : '') +
+      '</details>';
+  }
+
+  function renderDiscover(keepScroll) {
+    var d = discState();
+    var kind = DISC_TABS[DISC.tab] ? DISC.tab : 'wat';
+    DISC.tab = kind;
+    DISC.sheetOpen = false;
+    var sc = appEl.querySelector('.scroll');
+    var top = keepScroll && sc ? sc.scrollTop : 0;
+    var online = !!(S.config && S.config.onlineEnabled);
+    var busy = !!DISC.busy[kind];
+    var cards = d.cards[kind];
+    var empty = {
+      wat: 'No new words here yet. Press Find more.',
+      srt: 'No new situations here yet. Press Find more — they are written on this ' + (onPhone() ? 'phone' : 'computer') + ', even offline.',
+      pic: 'No new pictures here yet. Press Find more.'
+    };
+    body(
+      '<h1>Discover</h1>' +
+      '<p class="lead">New WAT words, SRT situations and pictures, found for you. <b>❤️ Add</b> puts one into your set (or a new set you name) and tells the finder you liked it; ' +
+      '<b>👎 Not for me</b> hides it and steers the finder away. It learns which searches bring new things and changes the ones that keep bringing the same.</p>' +
+      (online ? '' : '<div class="note">Online lookup is off, so this shows what was found before' +
+        (kind === 'srt' ? '; new situations are still written here.' : '.') + ' Turn it on in Settings to find new words and pictures.</div>') +
+      '<div class="tabs disc-tabs" id="discTabs">' + DISC_KINDS.map(function (k) {
+        return '<button class="navlink' + (k === kind ? ' active' : '') + '" data-disctab="' + k + '">' + esc(DISC_TABS[k]) +
+          ' <span class="chip">' + d.cards[k].length + '</span></button>';
+      }).join('') + '</div>' +
+      '<div class="row disc-bar"><button class="btn primary" id="discFind"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Finding…' : 'Find more') + '</button>' +
+      '<span class="small disc-status" id="discStatus" role="status" aria-live="polite">' +
+      esc(busy ? DISC.note[kind] || 'Looking…' : d.status[kind] || 'Press Find more to start.') + '</span></div>' +
+      '<div class="small muted disc-dest" id="discDest">' + discDestHtml(kind) + '</div>' +
+      (cards.length
+        ? '<div class="disc-grid disc-' + kind + '" id="discCards">' + cards.map(discCardHtml).join('') + '</div>'
+        : '<div class="note disc-empty" id="discCards">' + esc(empty[kind]) + '</div>') +
+      discEngineHtml(kind)
+    );
+    var sc2 = appEl.querySelector('.scroll');
+    if (sc2 && top) sc2.scrollTop = top;
+    wireDiscover(kind);
+    // An empty tab looks once by itself (never in the test run, never in a loop).
+    var testRun = window.__noStateGate || /[?&]smoke=1/.test(location.search);
+    if (!cards.length && !busy && !testRun && !DISC.autoTried[kind] && (kind === 'srt' || online)) {
+      DISC.autoTried[kind] = true;
+      setTimeout(function () { if (S.view === 'discover' && DISC.tab === kind) discRun(kind); }, 50);
+    }
+  }
+
+  function wireDiscover(kind) {
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-disctab]'), function (b) {
+      b.addEventListener('click', function () {
+        DISC.tab = b.getAttribute('data-disctab');
+        renderDiscover(false);
+      });
+    });
+    var find = document.getElementById('discFind');
+    if (find) find.addEventListener('click', function () { discRun(kind); });
+    discPaintDest();
+    var box = document.getElementById('discCards');
+    if (box) box.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-disc-add], [data-disc-no]') : null;
+      if (!b || b.disabled) return;
+      var fp = b.getAttribute('data-disc-add') || b.getAttribute('data-disc-no');
+      var card = discState().cards[kind].filter(function (c) { return c.fp === fp; })[0];
+      if (!card) return;
+      if (b.hasAttribute('data-disc-add')) discHeart(card, b);
+      else discNope(card, b);
+    });
+    // A picture that cannot load says so instead of showing a broken frame.
+    Array.prototype.forEach.call(appEl.querySelectorAll('.disc-img img'), function (img) {
+      img.addEventListener('error', function () {
+        DISC.thumbFail[img.getAttribute('data-thumb')] = 1;
+        discThumbOff(img);
+      });
+    });
+    if (kind === 'pic') discLoadThumbs();
+    if (kind === 'wat') discMeaningTick();
+  }
+
+  function discThumbOff(img) {
+    var box = img && img.parentNode;
+    if (!box) return;
+    box.classList.remove('wait');
+    box.classList.add('off');
+    box.removeChild(img);
+  }
+  // Card pictures come through window.api.discoverThumb (the main process on
+  // the PC, the native layer on the phone), one at a time to keep the museum's
+  // pace, and are remembered for this launch. The PC keeps the files, so the
+  // last cards still show their pictures offline.
+  function discLoadThumbs() {
+    if (DISC.thumbBusy || S.view !== 'discover' || DISC.tab !== 'pic') return;
+    var img = Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img[data-thumb]'), function (i) { return !i.getAttribute('src'); })[0];
+    if (!img) return;
+    var id = img.getAttribute('data-thumb');
+    var card = discState().cards.pic.filter(function (c) { return String(c.id) === id; })[0];
+    var done = function (url) {
+      DISC.thumbBusy = false;
+      if (url) DISC.thumbs[id] = url;
+      else DISC.thumbFail[id] = 1;
+      // The page may have been redrawn meanwhile: use whatever shows this card now.
+      var live = appEl.querySelector('.disc-img img[data-thumb="' + id + '"]');
+      if (live && url) {
+        live.setAttribute('src', url);
+        if (live.parentNode) live.parentNode.classList.remove('wait');
+      } else if (live) discThumbOff(live);
+      setTimeout(discLoadThumbs, 0);
+    };
+    if (!card || !window.api.discoverThumb) return done(card && onPhone() ? discImgUrl(card.imageId) : '');
+    DISC.thumbBusy = true;
+    Promise.resolve(window.api.discoverThumb({ id: card.id, imageId: card.imageId })).then(function (res) {
+      // On the phone the WebView may load the museum's picture itself (its CSP allows it).
+      done(res && res.ok ? fileUrl(res.file || res.url) : onPhone() ? discImgUrl(card.imageId) : '');
+    }, function () { done(onPhone() ? discImgUrl(card.imageId) : ''); });
+  }
+
+  // Meanings arrive in the background (the meaning engine); fill them in as
+  // they come, without redrawing the page.
+  function discMeaningTick() {
+    if (DISC.meanTimer) return;
+    DISC.meanTimer = setInterval(function () {
+      if (S.view !== 'discover' || DISC.tab !== 'wat') {
+        clearInterval(DISC.meanTimer);
+        DISC.meanTimer = null;
+        return;
+      }
+      Array.prototype.forEach.call(appEl.querySelectorAll('.disc-mean[data-w]'), function (el) {
+        if (el.getAttribute('data-done')) return;
+        var w = el.getAttribute('data-w');
+        var m = meaningOf(w);
+        if (m.en || m.hi) {
+          el.innerHTML = discMeanHtml(w);
+          if (m.en && m.hi) el.setAttribute('data-done', '1');
+        }
+      });
+    }, 2500);
+  }
+
   /* ---------------------------------------------------------------- boot */
 
   window.__smoke = {
@@ -9178,6 +10615,262 @@
         columns: dashColumns()
       };
     },
+    // Discover: the Home tile opens it, with its three tabs, Find more, the
+    // status line and the cards box. No network: the test run never looks by itself.
+    discoverInfo: function () {
+      DISC.tab = 'wat';
+      S.view = 'home';
+      render();
+      var tileEl = document.querySelector('[data-tile="discover"]');
+      var out = { tile: !!tileEl, icon: !!(tileEl && tileEl.querySelector('.ico svg')) };
+      if (tileEl) tileEl.click();
+      out.view = S.view;
+      out.h1 = (appEl.querySelector('h1') || {}).textContent || '';
+      out.tabs = Array.prototype.map.call(document.querySelectorAll('[data-disctab]'), function (b) { return b.getAttribute('data-disctab'); });
+      out.find = !!document.getElementById('discFind');
+      out.status = !!document.getElementById('discStatus');
+      out.cards = !!document.getElementById('discCards');
+      out.dest = !!document.getElementById('discDest');
+      out.tabOpens = out.tabs.map(function (k) {
+        var b = document.querySelector('[data-disctab="' + k + '"]');
+        if (b) b.click();
+        var act = document.querySelector('[data-disctab].active');
+        return !!act && act.getAttribute('data-disctab') === k && !!document.getElementById('discFind') && !!document.getElementById('discCards');
+      });
+      DISC.tab = 'wat';
+      render();
+      return out;
+    },
+    // The engine fed made-up runs (no network): a run of nothing but repeats
+    // changes its query and records the new one; a run of new items does not.
+    discoverMutation: function () {
+      var keep = JSON.stringify(S.config.discover || {});
+      S.config.discover = null;
+      DISC.seenMap = null;
+      var d = discState();
+      var words = ['bravery', 'valour', 'nerve', 'mettle', 'spirit', 'grit', 'daring', 'boldness', 'fortitude', 'heroism'];
+      discMarkSeen('wat', words.map(function (w) { return 'w:' + w; }));
+      var run = discRecordRun('wat', 'courage', words.map(function (w) { return { fp: 'w:' + w, text: w, q: 'courage' }; }), { inApp: {} });
+      var to = run.mutated && run.mutated.to;
+      var made = to ? d.queries.wat[to] : null;
+      var run2 = discRecordRun('wat', 'duty', ['obligation', 'loyalty', 'service'].map(function (w) { return { fp: 'w:' + w, text: w, q: 'duty' }; }), { inApp: {} });
+      // SRT: every situation of one kind already seen; pictures: a page all seen.
+      var fire = srtCombos('fire', '').map(function (c) {
+        return { fp: 's:' + discHash(SRT_SETUPS[c[0]][1] + '|' + SRT_EVENTS[c[1]][1]), text: srtText(c[0], c[1]), q: 'fire' };
+      });
+      discMarkSeen('srt', fire.map(function (c) { return c.fp; }));
+      var run3 = discRecordRun('srt', 'fire', fire.slice(0, 12), { inApp: {} });
+      var pics = [11, 12, 13, 14].map(function (n) { return { fp: 'p:' + n, id: n, q: 'villagers' }; });
+      discMarkSeen('pic', pics.map(function (c) { return c.fp; }));
+      var run4 = discRecordRun('pic', 'villagers', pics, { inApp: {}, totalPages: 5 });
+      var out = {
+        results: run.results, repeats: run.repeats, rate: run.rate, mutated: run.mutated,
+        recorded: !!made, madeFrom: made ? made.from : '', how: made ? made.how : '',
+        runs: d.queries.wat.courage.runs, fresh: d.queries.wat.courage.fresh,
+        keptWhenNew: !run2.mutated && run2.fresh.length === 3,
+        note: to ? discMutNote('wat', to) : '',
+        srt: run3.mutated, pic: run4.mutated,
+        srtBank: { setups: SRT_SETUPS.length, events: SRT_EVENTS.length, sample: srtText(0, 0) },
+        seeds: { wat: DISC_SEEDS.wat.length, pic: DISC_SEEDS.pic.length, srt: Object.keys(SRT_CATS).length }
+      };
+      S.config.discover = JSON.parse(keep);
+      DISC.seenMap = null;
+      return out;
+    },
+    // ❤️ Add through the screen: the first tap asks (a new set named in the
+    // sheet), the next tap goes straight to that set.
+    discoverAdd: function () {
+      var keepD = JSON.stringify(S.config.discover || {});
+      var keepC = JSON.stringify(S.config.custom || { tat: [], wat: [], srt: [] });
+      S.config.discover = null;
+      DISC.seenMap = null;
+      var d = discState();
+      var name = 'Smoke playlist ' + Date.now().toString(36);
+      var c1 = { k: 'wat', fp: 'w:steadfast', q: 'courage', text: 'steadfast' };
+      var c2 = { k: 'wat', fp: 'w:unflinching', q: 'courage', text: 'unflinching' };
+      discQ('wat', 'courage');
+      d.cards.wat = [c1, c2];
+      DISC.tab = 'wat';
+      S.view = 'discover';
+      render();
+      var wait = function (test) {
+        var t0 = Date.now();
+        return new Promise(function (resolve) {
+          (function poll() {
+            if (test() || Date.now() - t0 > 4000) return resolve(test());
+            setTimeout(poll, 50);
+          })();
+        });
+      };
+      var setNamed = function () { return ((S.config.custom && S.config.custom.wat) || []).filter(function (s) { return s.name === name; })[0]; };
+      var out = {};
+      var b1 = document.querySelector('[data-disc-add="w:steadfast"]');
+      if (b1) b1.click();
+      out.sheet = !!document.getElementById('discSheet');
+      var input = document.getElementById('discNewName');
+      if (input) input.value = name;
+      var add = document.getElementById('discSheetAdd');
+      if (add) add.click();
+      return wait(function () { var s = setNamed(); return !!s && s.items.indexOf('Steadfast') >= 0; }).then(function (ok1) {
+        out.inNewSet = ok1;
+        out.cardGone = !document.querySelector('[data-fp="w:steadfast"]');
+        var b2 = document.querySelector('[data-disc-add="w:unflinching"]');
+        if (b2) b2.click();
+        out.sheetSecond = !!document.getElementById('discSheet');
+        return wait(function () { var s = setNamed(); return !!s && s.items.indexOf('Unflinching') >= 0; });
+      }).then(function (ok2) {
+        var s = setNamed();
+        out.oneTap = ok2 && !out.sheetSecond;
+        out.items = s ? s.items.slice() : [];
+        out.remembered = !!s && d.last.wat === s.id;
+        out.likes = d.queries.wat.courage.likes;
+        out.seen = !!discSeenMap('wat')['w:steadfast'];
+        out.dest = (document.getElementById('discDest') || {}).textContent || '';
+        out.savedShape = !!s && typeof s.id === 'string' && Array.isArray(s.items);
+        S.config.custom = JSON.parse(keepC);
+        S.config.discover = JSON.parse(keepD);
+        DISC.seenMap = null;
+        return Promise.resolve(window.api.setConfig({ custom: S.config.custom, discover: S.config.discover })).then(function () {
+          S.view = 'home';
+          render();
+          return out;
+        });
+      });
+    },
+    // 👎 through the screen: the card goes, the query gets a dislike and the
+    // card's words are weighted down.
+    discoverDislike: function () {
+      var keep = JSON.stringify(S.config.discover || {});
+      S.config.discover = null;
+      DISC.seenMap = null;
+      var d = discState();
+      var card = { k: 'srt', fp: 's:smoke', q: 'snake', text: 'He was camping with his scout troop near a forest when a big snake was lying across the narrow path ahead of the group. He…', cat: 'snake', grp: 'outdoor' };
+      discQ('srt', 'snake');
+      d.cards.srt = [card];
+      var before = discScore('srt', 'snake');
+      DISC.tab = 'srt';
+      S.view = 'discover';
+      render();
+      var shown = !!document.querySelector('[data-fp="s:smoke"]');
+      var b = document.querySelector('[data-disc-no="s:smoke"]');
+      if (b) b.click();
+      var out = {
+        shown: shown,
+        cardGone: !document.querySelector('[data-fp="s:smoke"]') && !d.cards.srt.length,
+        dislikes: d.queries.srt.snake.dislikes,
+        seen: !!discSeenMap('srt')['s:smoke'],
+        weight: d.tokens.snake || 0,
+        steered: discScore('srt', 'snake') < before
+      };
+      S.config.discover = JSON.parse(keep);
+      DISC.seenMap = null;
+      DISC.tab = 'wat';
+      S.view = 'home';
+      render();
+      return out;
+    },
+    // Find more for real: SRT is written on the device (no network, asserted);
+    // words and pictures go to their sources when online (reported only, as
+    // the network decides). The state is left for the screenshot.
+    discoverLive: function () {
+      S.config.discover = null;
+      DISC.seenMap = null;
+      DISC.busy = {};
+      DISC.tab = 'srt';
+      S.view = 'discover';
+      render();
+      var out = { online: !!(S.config && S.config.onlineEnabled) };
+      return discRun('srt').then(function (r) {
+        var d = discState();
+        out.srt = { found: r ? r.found : 0, cards: d.cards.srt.length, shown: appEl.querySelectorAll('.disc-card').length, status: d.status.srt, sample: (d.cards.srt[0] || {}).text || '' };
+        if (!out.online) return null;
+        DISC.tab = 'wat';
+        render();
+        return discRun('wat').then(function (r2) {
+          out.wat = { found: r2 ? r2.found : 0, status: discState().status.wat, words: discState().cards.wat.slice(0, 6).map(function (c) { return c.text; }) };
+          DISC.tab = 'pic';
+          render();
+          return discRun('pic');
+        }).then(function (r3) {
+          var c = discState().cards.pic[0];
+          out.pic = { found: r3 ? r3.found : 0, status: discState().status.pic, first: c ? { id: c.id, title: c.title, q: c.q } : null };
+          // The pictures arrive one a second or so; wait for them (15 s at most).
+          var t0 = Date.now();
+          var loaded = function () {
+            return Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img'), function (i) { return i.complete && i.naturalWidth > 0; }).length;
+          };
+          return new Promise(function (resolve) {
+            (function poll() {
+              if (loaded() >= out.pic.found || appEl.querySelectorAll('.disc-img.off').length || Date.now() - t0 > 15000) return resolve();
+              setTimeout(poll, 250);
+            })();
+          });
+        }).then(function () {
+          out.pic.imagesLoaded = Array.prototype.filter.call(appEl.querySelectorAll('.disc-img img'), function (i) { return i.complete && i.naturalWidth > 0; }).length;
+          out.pic.failed = appEl.querySelectorAll('.disc-img.off').length;
+          out.pic.from = (appEl.querySelector('.disc-img img[src]') || { getAttribute: function () { return ''; } }).getAttribute('src').split('/').slice(-2).join('/');
+        });
+      }).then(function () { return out; });
+    },
+    // ❤️ Add on a found picture (online only): it must join your own pictures,
+    // tagged for PPDT, so the PPDT pool can use it.
+    discoverLiveSave: function () {
+      var c = discState().cards.pic[0];
+      if (!c) return Promise.resolve({ skipped: 'no picture card' });
+      var before = (S.tatImages || []).length;
+      return discAddPicture(c, 'ppdt', null).then(function (res) {
+        var file = res && (res.file || res.url);
+        return {
+          ok: !!(res && res.ok),
+          error: res && res.error,
+          added: (S.tatImages || []).length - before,
+          tagged: !!file && picFor(file) === 'ppdt',
+          inPpdtPool: !!file && myPictures('ppdt').some(function (p) { return p.file === file; }),
+          notInTatPool: !!file && !myPictures('tat').some(function (p) { return p.file === file; }),
+          file: file ? String(file).split(/[\\/]/).pop() : ''
+        };
+      });
+    },
+    // What's new on the Home board: shown (first, own tag) while fresh even
+    // with no headlines, apart from a headline's tag, and gone after 4 hours.
+    whatsNewInfo: function () {
+      var keep = { v: S.config.whatsNewVersion, since: S.config.whatsNewSince, nb: S.config.newsBoard };
+      var look = function () {
+        S.view = 'home';
+        render();
+        var rows = Array.prototype.slice.call(document.querySelectorAll('#bulletin li.nb-new'));
+        var texts = {};
+        rows.forEach(function (r) { texts[r.querySelector('.nb-text').textContent] = 1; });
+        var first = document.querySelector('#bulletin li');
+        var tag = rows[0] ? rows[0].querySelector('.nb-tag') : null;
+        var news = document.querySelector('#bulletin li.nb-news .nb-tag');
+        var cs = function (el) { var s = el ? getComputedStyle(el) : null; return s ? s.backgroundColor + '|' + s.color + '|' + s.borderTopColor : ''; };
+        return {
+          board: !!document.getElementById('bulletin'),
+          rows: Object.keys(texts).length,
+          first: !!first && first.classList.contains('nb-new'),
+          tag: tag ? tag.textContent : '',
+          newStyle: cs(tag),
+          newsStyle: cs(news),
+          discoverGo: !!document.querySelector('#bulletin li.nb-new[data-new-go="discover"]')
+        };
+      };
+      S.config.whatsNewVersion = WHATS_NEW.version;
+      S.config.whatsNewSince = Date.now();
+      S.config.newsBoard = null;
+      var on = look();
+      S.config.newsBoard = { at: Date.now(), items: [{ section: 'defence', label: 'Defence', title: 'Smoke headline for the board', source: 'Test', link: 'https://example.com/x' }] };
+      var mixed = look();
+      mixed.distinct = !!mixed.newStyle && !!mixed.newsStyle && mixed.newStyle !== mixed.newsStyle;
+      S.config.whatsNewSince = Date.now() - 5 * 3600 * 1000;
+      var off = look();
+      S.config.whatsNewVersion = keep.v;
+      S.config.whatsNewSince = keep.since;
+      S.config.newsBoard = keep.nb;
+      S.view = 'home';
+      render();
+      return { version: WHATS_NEW.version, items: WHATS_NEW.items.length, on: on, mixed: mixed, off: off };
+    },
     dashKey: function (key) {
       var ev = new KeyboardEvent('keydown', { key: key, bubbles: true, cancelable: true });
       document.dispatchEvent(ev);
@@ -9901,6 +11594,7 @@
         S.tatGoneItems = res.gone || [];
         S.tatGone = S.tatGoneItems.length;
         S.isMaster = res.master === true;
+        noteWhatsNew();
         bootProgress(96, 'Drawing Home');
         render();
         bootDone();
@@ -9910,6 +11604,16 @@
         setTimeout(scanMeanings, 4000);
         // New notices and the donation QR from the owner, at most every six hours.
         setTimeout(autoRefreshContent, 2500);
+        // Headlines for the news board, at most every 4-5 hours.
+        setTimeout(function () { refreshNewsBoard(false); }, 3500);
+        // First start: the profile builder, once (not in the test run).
+        var testRunBoot = window.__noStateGate || /[?&]smoke=1/.test(location.search);
+        // First start: the support message (Skip leads on), then the profile builder.
+        if (!profile().done && !testRunBoot) {
+          S.donateIntro = !S.config.donateIntroSeen;
+          S.view = S.donateIntro ? 'donate' : 'profile';
+          render();
+        }
         // Honest online/offline indicator. Non-blocking and cached; a failed
         // probe just shows "offline" and never stops anything working.
         refreshNet(true);
