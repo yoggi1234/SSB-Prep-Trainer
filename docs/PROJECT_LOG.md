@@ -5,7 +5,7 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
-## 2026-12-02 - WAT shuffle, first real patch test on a phone (patch 1.0.29.1 NOT published)
+## 2026-12-02 - WAT shuffle, first real patch test on a phone (patch 1.0.29.1 published)
 
 - WAT shuffle is on by default, and turned on once in copies that saved the old default, off
   (`watShuffleOnce`); the switch stays. Set 1 always opened with "Gun" (seen on the phone before).
@@ -21,7 +21,8 @@ merely attempted. Keep this file current when you ship a change.
 - NOT run: the desktop smoke. Smart App Control blocked electron.exe 44.11.6 (14:24) and then its
   ffmpeg.dll (14:25), so no window opened. The master shortcut uses the same Electron; the released
   1.0.29 Windows files use that version too and were not re-checked under Smart App Control.
-- Real patch built and signed, not uploaded: `D:\Claude\work\patches\1.0.29.1`. It is the tested code
+- Patch 1.0.29.1 PUBLISHED 2026-12-02 (owner's yes): pre-release `patch-1.0.29.1` (served zip checked against
+  the signed SHA-256), then `patch.json` on `content` (4c28e44). The owner updates his phone himself. It is the tested code
   except one number in a test hook; its own zip has not run on a phone.
 - Corrected: the OIR checker solves 400 of 430; the 30 analogies are unchecked (`docs/OIR-1.0.30.md`).
 - Left on GitHub: pre-releases `patch-test`, `patch-test-b` and `patch-test.json` (content branch).
