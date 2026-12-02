@@ -1,12 +1,12 @@
 {
-  "version": "1.0.29.1",
+  "version": "1.0.29.2",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-b/ssb-patch-testb-1.0.29.1.zip",
-  "sha256": "3ff908c4043ae1744b2c043b6b92b9a503685ab0419fe5ab112d24de40ecea96",
-  "size": 31495718,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-b/ssb-patch-testb-1.0.29.2.zip",
+  "sha256": "d9adf85c3a48590f12451b38f2a3857b3236871dc0a323fd6e676ab50f108c0e",
+  "size": 31495752,
   "notes": [
-    "WAT words come in a new order every time (test)"
+    "Broken on purpose (test)"
   ],
-  "published": "2026-12-02T09:05:31.810Z",
-  "signature": "rPYBJFUHf1/la1vg0ZKONp/TeivNJ9un77lS8H6H6kdmeDuRIW5prk2NlY/hVgSUqbVDObYpHO4mcFHwprgLwA=="
+  "published": "2026-12-02T09:05:37.061Z",
+  "signature": "BYkG0MK6SL/cOfNC23DI1mYmAHQAAllLZYEiRGd1Q4+JqEr653tKZmvfw0U69PrRN2J8Wsvt5m4NKdbFIyuGOA=="
 }
