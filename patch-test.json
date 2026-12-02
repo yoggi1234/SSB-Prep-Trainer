@@ -2,11 +2,11 @@
   "version": "1.0.29.1",
   "minApk": "1.0.29",
   "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test/ssb-patch-test-1.0.29.1.zip",
-  "sha256": "1e5d41d1b093fb63a55585ca30f2056c05e8ad3a234ac02e3e9a74815651458f",
-  "size": 31522954,
+  "sha256": "5a1ab19febaaed8339e912039f9a2588340bbef5ce859938c44a4f5b270c4e4c",
+  "size": 31495718,
   "notes": [
     "WAT words come in a new order every time (test)"
   ],
-  "published": "2026-12-02T08:58:25.675Z",
-  "signature": "xADyvQaTi0B6Vvl3Pw2WV66ATdL5+pmZaY5f4QY+Q+g8ngIhTaYra4V63IsL/eLGt+dHNc1hZmSDWIxkrbkBiw=="
+  "published": "2026-12-02T09:02:51.280Z",
+  "signature": "8bdK1yrHA/eBShc62uml4j5L9O8/IKQ3XhrcyLuQcZn3CYC+ZKT5bM5EMFuTkHIWNngLVY7A7gxewaeQEFdMiw=="
 }
