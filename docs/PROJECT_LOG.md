@@ -22,7 +22,9 @@ merely attempted. Keep this file current when you ship a change.
   ffmpeg.dll (14:25), so no window opened. The master shortcut uses the same Electron; the released
   1.0.29 Windows files use that version too and were not re-checked under Smart App Control.
 - Patch 1.0.29.1 PUBLISHED 2026-12-02 (owner's yes): pre-release `patch-1.0.29.1` (served zip checked against
-  the signed SHA-256), then `patch.json` on `content` (4c28e44). The owner updates his phone himself. It is the tested code
+  the signed SHA-256), then `patch.json` on `content` (4c28e44). The owner updates his phone himself.
+- Owner's report (2026-12-02): "working good" on this phone after Restart, and the patch works on another
+  phone. The wait to see a patch is up to 4 h (`PATCH_EVERY`); Check for updates skips it. It is the tested code
   except one number in a test hook; its own zip has not run on a phone.
 - Corrected: the OIR checker solves 400 of 430; the 30 analogies are unchecked (`docs/OIR-1.0.30.md`).
 - Left on GitHub: pre-releases `patch-test`, `patch-test-b` and `patch-test.json` (content branch).
