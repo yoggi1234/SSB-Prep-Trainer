@@ -1,7 +1,10 @@
 /*
- * Checks data/oir.json on its own: every question is solved again from its
- * text alone (not from the generator's working), and must have four different
- * options with exactly one right answer at the marked place.
+ * Checks data/oir.json on its own: every question except the analogies is
+ * solved again from its text alone (not from the generator's working), and must
+ * have four different options with the solved answer at the marked place.
+ * Analogies are written by hand and NOT checked here: a person must read them.
+ * It knows a few rules per type, so a question may still have a second answer
+ * by a rule that is not in this file.
  *
  *   node tools/check-oir.js        exit 1 on any problem
  */
@@ -143,4 +146,5 @@ if (problems.length) {
   problems.slice(0, 40).forEach((p) => console.log('  ' + p));
   process.exit(1);
 }
-console.log('all answers verified');
+const unread = byType.analogy || 0;
+console.log((bank.items.length - unread) + ' answers solved again and matched; ' + unread + ' analogies not checked (a person must read them)');

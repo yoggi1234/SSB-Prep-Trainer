@@ -16,7 +16,7 @@
     srtTotalMin: 30,
     tatViewSec: 30,
     tatWriteSec: 240,
-    shuffleWAT: false,
+    shuffleWAT: true,
     shuffleSRT: true,
     tatSource: 'both',
     ppdtViewSec: 30,

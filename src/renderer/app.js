@@ -2950,6 +2950,16 @@
 
   /* ------------------------------------------------------------ run start */
 
+  // WAT words come in a new order every time (owner's decision, 2026-12-02: set 1
+  // always opened with the same word). Copies from before saved the old default,
+  // off, so it is turned on once; a person who turns it off later keeps it off.
+  function watShuffleOnce() {
+    if (!S.config || S.config.watShuffleOn) return;
+    S.config.watShuffleOn = true;
+    S.config.shuffleWAT = true;
+    window.api.setConfig({ watShuffleOn: true, shuffleWAT: true });
+  }
+
   function start(test, setIndex) {
     var sets = allSets(test);
     var set = sets[setIndex];
@@ -12762,6 +12772,47 @@
       start(test, idx);
       return !!S.session;
     },
+    // Every WAT set opened five times: same words, not the same order each time.
+    // Then the one-time switch: an older copy (off, no mark) is turned on, and
+    // an off chosen after that stays off.
+    shuffleEverySet: function () {
+      var keep = { on: S.config.shuffleWAT, mark: S.config.watShuffleOn, done: S.config.watDone, view: S.view };
+      var out = { freshDefault: keep.mark === true, sets: 0, bad: [] };
+      S.config.watDone = {};
+      S.config.shuffleWAT = true;
+      allSets('wat').forEach(function (set, i) {
+        if (!set || !set.items || set.items.length < 8) return;
+        out.sets++;
+        var orders = {};
+        var words = {};
+        for (var n = 0; n < 5; n++) {
+          start('wat', i);
+          var list = S.session ? S.session.items.map(function (it) { return it.prompt; }) : [];
+          S.session = null;
+          S.refs = null;
+          stopTick();
+          window.api.keepAwake(false);
+          orders[list.join('|')] = 1;
+          words[list.slice().sort().join('|')] = 1;
+        }
+        var want = set.items.slice().sort().join('|');
+        if (Object.keys(orders).length < 5 || Object.keys(words).length !== 1 || !words[want]) out.bad.push(set.name);
+      });
+      S.config.shuffleWAT = false;
+      S.config.watShuffleOn = undefined;
+      watShuffleOnce();
+      out.turnedOn = S.config.shuffleWAT === true && S.config.watShuffleOn === true;
+      S.config.shuffleWAT = false;
+      watShuffleOnce();
+      out.offKept = S.config.shuffleWAT === false;
+      S.config.watDone = keep.done;
+      S.config.shuffleWAT = keep.on;
+      S.config.watShuffleOn = keep.mark;
+      window.api.setConfig({ shuffleWAT: keep.on, watShuffleOn: keep.mark });
+      S.view = keep.view;
+      render();
+      return out;
+    },
     shuffleProbe: function (i) {
       var original = !!S.config.shuffleWAT;
       var prevView = S.view;
@@ -13027,6 +13078,7 @@
       .then(function (res) {
         S.data = res.data || S.data;
         S.config = res.config || {};
+        watShuffleOnce();
         applyTheme();
         S.attempts = res.attempts || [];
         S.tatImages = res.images || [];

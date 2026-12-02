@@ -9,9 +9,12 @@ Prepared 2026-12-01. Nothing here is in the app yet.
   alphabet positions, clock angles, changed symbols (BODMAS), blood relations, word analogy.
 - Made by `tools/make-oir.js` from rules (fixed seed, so the same command writes the same bank).
   Nothing is copied from books, coaching sites or past papers, so the app can be sold with it.
-- `tools/check-oir.js` solves every question again **from its text alone** and checks that it has
-  4 different options, exactly one right answer at the marked place, and an explanation. Result:
-  **430 of 430 verified**. It found and removed two kinds of bad question while being built:
+- `tools/check-oir.js` solves **400 of the 430** questions again from their text alone and checks that
+  the answer is at the marked place among 4 different options. Result: 400 of 400 matched.
+  **The 30 analogies are not checked**: they are hand-written, and their wrong options are random words,
+  so some may be weak or have two possible answers. A person must read them before they ship.
+  The checker knows only a few rules per type, so other questions may also have a second valid answer.
+  Two kinds of bad question were found and removed while building (the second by reading samples):
   - an odd-one-out with two possible answers ("88, 42, 66, 33": 42 is the only non-multiple of 11,
     and 33 is the only odd number);
   - symbol questions where the signs kept their own meaning.
@@ -48,7 +51,8 @@ To show under "Practice from the web" (Owner desk → links, kind "Other" or a n
 | Video: solved OIR practice set | https://www.youtube.com/watch?v=iRfeMude3fw |
 | Video: chapter-wise OIR solutions | https://www.youtube.com/watch?v=bsZ88UXb8k8 |
 
-Checked 2026-12-01 (they loaded without login). Left out:
+Checked 2026-12-01: the articles and quizzes opened without login; for the videos only the title and
+channel were checked, and the IndiaBix answers (shown on click) were not opened. Left out:
 - Testbook: free mock needs sign-up.
 - ssbinterviewtips.in: did not load.
 - ICAR: academic use only.

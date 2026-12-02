@@ -91,7 +91,7 @@ function defaults() {
       srtTotalMin: 30,
       tatViewSec: 30,
       tatWriteSec: 240,
-      shuffleWAT: false,
+      shuffleWAT: true,
       shuffleSRT: true,
       tatSource: 'both',
       ppdtViewSec: 30,
@@ -4405,6 +4405,12 @@ async function runSmoke() {
       result: !!shuffled && shuffled.sameSize === true && shuffled.sameWords === true
     });
     results.push({ step: 'turning shuffle on really changes the order', result: !!shuffled && shuffled.differentOrder === true });
+    const everySet = await js('window.__smoke.shuffleEverySet()', 'open every WAT set five times with shuffle on');
+    results.push({
+      step: 'every WAT set opens in a new order each time, with the same words; an older copy has shuffle turned on once, and a later off is kept',
+      result: !!everySet && everySet.sets >= 22 && everySet.bad.length === 0 && everySet.turnedOn === true && everySet.offKept === true && everySet.freshDefault === true,
+      got: everySet
+    });
 
     /* ---- lecturette and the bundled picture library ---- */
     const lectInfo = await js('window.__smoke.lectureInfo()', 'lecturette topics');

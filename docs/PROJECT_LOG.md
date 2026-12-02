@@ -5,6 +5,29 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-02 - WAT shuffle, first real patch test on a phone (patch 1.0.29.1 NOT published)
+
+- WAT shuffle is on by default, and turned on once in copies that saved the old default, off
+  (`watShuffleOnce`); the switch stays. Set 1 always opened with "Gun" (seen on the phone before).
+- Tested on the owner's phone (Motorola Edge 50 Fusion) with a test copy: web files of the released
+  1.0.29 APK, a throwaway key and `patch-test.json`, so no real app could read it. GOOD patch: download,
+  checksum, unpack, restart, data kept, notes shown, survives close and reopen. BROKEN patch (throws at
+  start): hung on the start sheet, back on the previous patch within 35 s, refused afterwards
+  (`failed-before`). On the phone 21 WAT sets of 10+ words: 5 opens, 5 orders, same words.
+- Found: the plugin rejects a zip with a "./" entry (make-patch makes none). GitHub serves a replaced
+  asset's OLD bytes for minutes: never re-upload a patch zip under the same name, use a new version.
+  After a rollback What's new shows the APK's rows, not the running patch's (notes of the failed one
+  overwrote them). A checksum refusal is reported as "download".
+- NOT run: the desktop smoke. Smart App Control blocked electron.exe 44.11.6 (14:24) and then its
+  ffmpeg.dll (14:25), so no window opened. The master shortcut uses the same Electron; the released
+  1.0.29 Windows files use that version too and were not re-checked under Smart App Control.
+- Real patch built and signed, not uploaded: `D:\Claude\work\patches\1.0.29.1`. It is the tested code
+  except one number in a test hook; its own zip has not run on a phone.
+- Corrected: the OIR checker solves 400 of 430; the 30 analogies are unchecked (`docs/OIR-1.0.30.md`).
+- Left on GitHub: pre-releases `patch-test`, `patch-test-b` and `patch-test.json` (content branch).
+
+---
+
 ## 2026-12-01 (late) — 1.0.29 released
 
 - GitHub release v1.0.29 (Latest): APK 36,780,649 bytes (SHA-256 e281ccd9…0409351, same signer as

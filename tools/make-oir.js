@@ -380,7 +380,7 @@ for (const make of MAKERS) {
 }
 const bank = {
   format: 1,
-  made: 'tools/make-oir.js (original, rule-made; answers computed and re-checked by tools/check-oir.js)',
+  made: 'tools/make-oir.js (original, rule-made; all but the hand-written analogies solved again by tools/check-oir.js)',
   test: { questions: 40, minutes: 30, note: 'A real OIR paper is two tests of verbal and non-verbal questions; practise at about 40 questions in 30 minutes.' },
   items
 };
