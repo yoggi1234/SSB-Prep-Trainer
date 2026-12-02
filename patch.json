@@ -1,0 +1,12 @@
+{
+  "version": "1.0.29.1",
+  "minApk": "1.0.29",
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.1/ssb-patch-1.0.29.1.zip",
+  "sha256": "87e870c65acd39169effccaa45694107ba4eda0cdb71c61e27846dbd6edbe77d",
+  "size": 31495710,
+  "notes": [
+    "WAT: the words of every set come in a new order each time you open it (switch it off in Settings > WAT timings)"
+  ],
+  "published": "2026-12-02T09:14:29.927Z",
+  "signature": "1KnharXccTQPAe0FvGz7LHpUORuNBXBrDllvmzMJXlQI0oklsEqYDsEWpua4sRt84kiQ64q9U7WvJ3vZSCcEpA=="
+}
