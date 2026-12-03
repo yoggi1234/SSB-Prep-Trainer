@@ -14,8 +14,10 @@ merely attempted. Keep this file current when you ship a change.
 - Master copy installed: release\win-unpacked -> D:\Programs\SSB Prep Trainer, with a MASTER file beside the exe.
   Desktop shortcut now starts it with --user-data-dir="D:\Claude\app-data\SSB Prep Trainer" (old dev shortcut kept
   in D:\Claude\work). Opened from the shortcut: window shown with the owner's data, no block.
-- NOT fixed: the published 1.0.29 Windows zip and portable exe still carry 44.11.6, so PCs with Smart App Control
-  may not open them.
+- Fixed the same day (owner's yes): the 1.0.29 Windows zip and portable exe were rebuilt on 44.8.0 from c6eb528
+  (so they also carry the WAT shuffle), verify-package clean, both opened here with no block, replaced on the
+  v1.0.29 release (GitHub serves the new bytes), notes updated with new SHA-256. The master share folder and the
+  Maps user copy hold the new zip. The APK is unchanged.
 
 ---
 
