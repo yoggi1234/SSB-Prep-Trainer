@@ -5,6 +5,20 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-03 - Back to Electron 44.8.0: Smart App Control blocked 44.11.6
+
+- Smart App Control (on, enforced) blocked the unsigned ffmpeg.dll of Electron 44.11.6 (12-02 and 12-03), so the
+  app started with no window. Tested on this PC: the 1.0.28 build (44.8.0) opened, the 1.0.29 build (44.11.6) was
+  blocked. Electron pinned back to 44.8.0; the GHSA-jr5w-w6x2-84p9 advisory is open again until the app is
+  code-signed. Full smoke on 44.8.0: 555 checks, 0 failures, 0 console errors, no block (also covers the WAT shuffle).
+- Master copy installed: release\win-unpacked -> D:\Programs\SSB Prep Trainer, with a MASTER file beside the exe.
+  Desktop shortcut now starts it with --user-data-dir="D:\Claude\app-data\SSB Prep Trainer" (old dev shortcut kept
+  in D:\Claude\work). Opened from the shortcut: window shown with the owner's data, no block.
+- NOT fixed: the published 1.0.29 Windows zip and portable exe still carry 44.11.6, so PCs with Smart App Control
+  may not open them.
+
+---
+
 ## 2026-12-02 - WAT shuffle, first real patch test on a phone (patch 1.0.29.1 published)
 
 - WAT shuffle is on by default, and turned on once in copies that saved the old default, off
