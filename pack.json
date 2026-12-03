@@ -1,7 +1,18 @@
 {
  "format": 1,
- "version": 7,
- "wat": [],
+ "version": 8,
+ "wat": [
+  {
+   "id": "excel-wat-mx7rtwgg-1",
+   "name": "WAT new words",
+   "items": [
+    "Fallow",
+    "Propagate",
+    "Desperate",
+    "Esprit"
+   ]
+  }
+ ],
  "srt": [
   {
    "id": "excel-srt-1",
@@ -18,9 +29,300 @@
     "He was offered a well-paid private job and an SSB call letter in the same week. He...",
     "A landslide blocked the only road to his village while his mother needed to reach a hospital. He..."
    ]
+  },
+  {
+   "id": "excel-srt-mx7ru2wu-1",
+   "name": "SRT new situations · part 1",
+   "items": [
+    "His elder brother wants to marry a girl whom the family thinks badly of. He...",
+    "His father's eye surgery is fixed for the very week he has to report for a training course. He...",
+    "A gang with weapons stops the bus he is taking home and starts robbing the passengers. He...",
+    "Walking back from school, he sees a few boys harassing his sister by the road. He...",
+    "He did not follow a lecture on the dowry system, and now he has been told to speak on the same subject in front of his class. He...",
+    "An influential neighbour comes home drunk every night and his noise keeps the whole family awake. He...",
+    "Home on leave, he learns that a minister's son keeps teasing his younger sister at college. He...",
+    "At noon a house close to his catches fire and the flames spread fast. He...",
+    "At dusk a stranger knocks at his door and asks to stay the night. He...",
+    "He has reliable information about terrorists nearby, but his commander will not act on it. He...",
+    "A bright classmate who cannot pay his fees asks him for money. He...",
+    "As commanding officer he learns that one of his soldiers tried to shoot himself and has just recovered. He...",
+    "His wife wants them to live apart from his parents, but he wishes to stay with them. He...",
+    "The traffic police stop him for riding without a licence while he is rushing to an urgent appointment. He...",
+    "On the way to a film with his wife, his wallet is stolen and they have no money for tickets or the ride home. He...",
+    "Going home on leave by train, he sees smoke and flames in his compartment. He...",
+    "Cycling to his final exam, he finds an injured young man lying by the road needing a doctor. He...",
+    "After a fitness run he discovers that the magazine of his rifle is missing. He...",
+    "The day before an inter-company football final, several of his best players fall ill with fever. He...",
+    "On a lonely path he sees a man tying a rope to a tree branch to hang himself. He...",
+    "Returning home, he finds his small child playing in the room with a cobra right in front of him. He...",
+    "On a train he sees a group of passengers beating up a soldier. He...",
+    "Two soldiers start a fist fight and one of them gets hurt. He...",
+    "At the factory he finds that the storekeeper his boss fully trusts is selling goods on the side. He...",
+    "He has plans for the evening show with a friend when his father asks him to do an urgent job at the same time. He...",
+    "Travelling home with friends, he alone sees one of them steal at night. He...",
+    "At his friend's sister's wedding, the groom's parents demand a large dowry the bride's father cannot pay. He...",
+    "In the queue at the booking counter two men push in ahead of him and start fighting each other. He...",
+    "Home on three days' urgent leave, he realises he has left his identity card back in the unit. He...",
+    "On the last day of his leave his son is hurt in a road accident, and he cannot reach his unit by phone to extend it. He...",
+    "He needs to draw money for his sister's wedding before leaving, but the bank is shut by a strike for two days. He...",
+    "The cook in the mess serves poor food and the company in-charge does nothing about it. He...",
+    "During a major deployment he hears that his father is seriously ill, but his officer refuses leave. He...",
+    "His family is unwell and needs to live with him, but every married quarter is already taken. He...",
+    "With the inter-company basketball tournament a month away, his star player asks for leave to handle a family problem. As company commander he...",
+    "As company commander he notices that some soldiers are buying liquor from outside the camp. He...",
+    "As quartermaster he finds that the fresh milk supplied to the unit is of poor quality. He...",
+    "Leading a night patrol to a village, he finds on arrival that one man of his party is missing. He...",
+    "His clerk tells him that wrong details of a candidate were sent to the records office and the deadline to correct them has passed. He...",
+    "He wakes up ill on the morning of his class 12 physics exam. He...",
+    "On night guard duty he spots some men trying to sneak into the unit lines. He...",
+    "Home on leave, he finds that a neighbour has taken over his land and refuses to give it back. He...",
+    "Two equally qualified soldiers, aged 21 and 23, both want the single seat on an officer-entry course. He...",
+    "Five years into his only sister's marriage, she and her husband have decided to divorce. He...",
+    "After his first class 12 paper he feels he has done so badly that he may not pass. He...",
+    "His commanding officer is about to inspect his office, which is not ready at all. He...",
+    "He captains the college swimming team, and a key swimmer drops out just before the tournament. He...",
+    "On a train he notices two women quarrelling on one side and an unclaimed briefcase lying on the other. He...",
+    "His father suddenly falls seriously ill when nobody else is at home. He...",
+    "Coming home late in a power cut, he smells strong gas as he enters the kitchen. He...",
+    "On his way to the exam hall, a group of policemen surround and stop him. He...",
+    "He sees a helicopter crash near his school. He...",
+    "The train compartment is full of one family's luggage, and they abuse him when he asks for a seat. He...",
+    "Swimming across a canal, he gets a cramp in his leg; there is nobody around, only a buffalo coming towards him. He...",
+    "His classmates want to bunk a class and turn on him when he refuses to join them. He...",
+    "He is the college's best debater, and the evening before the contest he hears that his much-loved grandmother is seriously ill. He...",
+    "On a trip to the snow with five friends, one of them comes down with a high fever. He...",
+    "He must speak at a college seminar, but every library book on the subject has been taken out. He...",
+    "On the day of his final interview the whole city shuts down and all transport stops after a leader's death. He...",
+    "He needs a migration certificate from the university but is refused leave to go and collect it. He..."
+   ]
+  },
+  {
+   "id": "excel-srt-mx7ru2wu-2",
+   "name": "SRT new situations · part 2",
+   "items": [
+    "He has promised to take a friend to the evening show when his father hands him an important job for that evening. He...",
+    "Crossing a forest, he realises one of his friends has lost the way. He...",
+    "He urgently needs to meet the district collector, who is too busy to see anyone today. He...",
+    "On a cycling trip with friends, he sees an armed mob coming towards them. He...",
+    "Some college boys threaten him because he reported them for trying to beat up his friend. He...",
+    "He teaches in a village hit by cholera, and the villagers refuse to leave when the authorities ask them to. He...",
+    "He gets off at a station to buy fruit, and when he turns round his train has left. He...",
+    "On sentry duty at a jungle camp where firing is not allowed, he sees a leopard close to the tents. He...",
+    "He is carrying his unit's pay before festival leave, but riots have closed the road and the short cuts are risky for the cash. He...",
+    "He has a confirmed ticket, but the attendant will not let him board, and the train is about to leave. He...",
+    "On his way to the selection board in a city where he does not speak the language well, his purse is stolen on the train. He...",
+    "Halfway up a mountain trek, the group realises the food packets were left behind at the hotel. He...",
+    "It starts pouring as he walks home from the cinema. He...",
+    "His younger brother has taken to drinking cheap illegal liquor. He...",
+    "He reaches his promotion course and finds he has left his study material at home. He...",
+    "The staff in his office are not working well. He...",
+    "Rumours say the enemy may attack the country soon. As a serving soldier he...",
+    "A strong thug snatches a soldier's wife's chain as he passes by, unarmed, alone and without a phone. He...",
+    "In his second year of engineering he is finding it hard to keep up with the course. He...",
+    "Driving fast on the highway, he finds his brakes have failed. He...",
+    "Walking by the railway line he sees that fishplates have been removed; a train is due in 15 minutes and the station is 1.5 km away. He...",
+    "He notices the hostel washing machine socket gives an electric shock just as he finishes his laundry. He...",
+    "On a trek, his group loses the way after dark and everyone is exhausted. He...",
+    "He spoke against a college strike and some striking classmates beat him up. He...",
+    "Three days before the project deadline, the teammate who knows most of the work quits and stops answering calls. He...",
+    "The bus he is in overturns; he has only scratches but many passengers are badly hurt. He...",
+    "Walking through a jungle with five friends, he sees a tiger about ten metres ahead. He...",
+    "A fellow passenger wakes him to borrow money: his pocket was picked, ticket and all, and the ticket checker is coming. He...",
+    "Coming back from a picnic, the rope bridge breaks when only half the group has crossed the river. He...",
+    "Waiting at the station for his father's return from war, he hears an explosion and sees an ammunition wagon on fire behind him. He...",
+    "Near the top of a small rock climb, the ground under his feet starts sliding and there is nothing to hold. He...",
+    "On leave, he finds that powerful village neighbours have occupied his farmland and threaten to kill him if he presses. He...",
+    "He has an interview for a job he badly needs on the same day his exams begin. He...",
+    "Known as a troublemaker, he is about to be expelled for three years over a misunderstanding. He...",
+    "After a quarrel with him, his uncle decides to leave the house while his father is away. He...",
+    "He has to talk to his brother, who has lost all heart. He...",
+    "Coming from a poor family, he must choose between a full-time job to support them and a part-time job with a management course. He...",
+    "His girlfriend wants their relationship to go further than he is ready for. He...",
+    "At the station, the auto driver demands much more than the meter shows. He...",
+    "Naxalites stop his train at a lonely spot with no police anywhere near. He...",
+    "In a friendly debate his best friend opposes him harshly and mocks his points. He...",
+    "During a night curfew over communal tension, he hears cries next door: an elderly neighbour has had a heart attack. He...",
+    "His trusted friend has been detained on suspicion, and the station officer refuses to hear him out. He...",
+    "His team wins the college parliament election and he is chosen president. He...",
+    "He is going with his parents on a short holiday to see snowfall in the hills. He...",
+    "On a very hot night the power has been out for half an hour with no sign of coming back. He...",
+    "Out with friends, he and his group are confronted by some local goons. He...",
+    "While boating with friends, one of them falls into deep water. He...",
+    "His father wants him in the family business, but he wants to study for an MBA at a top institute. He...",
+    "His commander orders him to lead his company in an attack on the infiltrators' hideouts. He...",
+    "During a briefing he sees serious flaws in the plan his seniors have laid out. He...",
+    "Posted to a new unit, he finds his seniors' soft approach is making the troops undisciplined. He...",
+    "A colleague's mother is seriously ill and he must get home as fast as possible. He...",
+    "A municipal demolition drive has badly hit his family business. He...",
+    "His new export business did well at first, but now his buyers refuse to pay what they owe. He...",
+    "Fresh out of college, he has to run the family business with no experience. He...",
+    "Jogging by the river one morning, he hears girls bathing there screaming for help. He...",
+    "A neighbour's house is on fire and a mother screams that her small child is trapped inside. He...",
+    "His mother hits the maid hard for breaking an expensive ornament. He...",
+    "The household help listens to his younger brother but often ignores him. He..."
+   ]
+  },
+  {
+   "id": "excel-srt-mx7ru2wu-3",
+   "name": "SRT new situations · part 3",
+   "items": [
+    "His own leave is approved when a junior asks for urgent leave to look after his sick old mother. He...",
+    "The train he and his family are travelling in crashes in the middle of the night. He...",
+    "He discovers that his father, a successful businessman, is a smuggler. He...",
+    "His senior asks him to send meals from the trainees' mess he runs to the senior's home. He...",
+    "During a school test he sees the invigilator, one of his own teachers, helping a student. He...",
+    "He stopped a man from troubling a woman; later he sees the same man hit by a car and bleeding badly. He...",
+    "He sees his closest friend cheating in the exam. He...",
+    "His father, a tax officer, lives far beyond his salary through corrupt practices. He...",
+    "His father always taught him honesty, but he finds his father is not paying his taxes properly. He...",
+    "He learns that a married friend he trusted is having an affair with his sister. He...",
+    "He is made leader of the college hiking trip. He...",
+    "Leading an operation against Naxalites, his men walk into an ambush. He...",
+    "As a police officer raiding a gang, the criminals take two children hostage. He...",
+    "As head of a key office, he finds a trusted employee spying for others. He...",
+    "In charge of a recruits' mess, he hears complaints that the staff do not give the recruits enough food. He...",
+    "He is asked to look after the welfare of the senior citizens in his colony. He...",
+    "Crime in his area has risen sharply and he is given one month to bring it under control. He...",
+    "A string of thefts has hit his well-off colony. As a resident he...",
+    "Near the end of a train journey, he finds a bag among his luggage that is not his. He...",
+    "At the small restaurant he runs, the staff tell him a mouse fell into the dal being cooked. He...",
+    "The crowded lift he is in stops with a jolt and people start to panic. He...",
+    "A fire breaks out in his office and many staff members are frightened. He...",
+    "A colleague asks him to help mend things between the colleague and his wife. He...",
+    "While preparing for his final exam, a friend asks to borrow the one book he needs most. He...",
+    "His elder brother neglects the family and drinks heavily. He...",
+    "He comes home late and finds his parents quarrelling. He...",
+    "His teammates turn against his captaincy because he picked a talented but arrogant player. He...",
+    "His boss scolds him for staying away without telling anyone. He...",
+    "Late at night the duty officer tells him the commanding officer wants him in the office at once. He...",
+    "He stood guarantee for a friend's loan; after two instalments the friend stopped paying and the bank now wants the money from him. He...",
+    "His mother wants him at a close relative's funeral, but his wife has already booked cinema tickets. He...",
+    "He realises his parents keep pressing his wife to bring money from her family. He...",
+    "His younger brother wants to marry a girl of his own choice, but he had promised a friend that his brother would marry the friend's sister. He...",
+    "On the eve of a festival his mother asks him to take her to his sister's house, but he has other plans. He...",
+    "Rushing his sick brother to hospital, he is stopped by the police for speeding. He...",
+    "At NCC camp he is made section commander, with an inter-section drill competition coming up. He...",
+    "On his way to work, the police investigating a bike-and-scooter crash ask him to give a witness statement. He...",
+    "Barely eighteen and the eldest child, his father suffers a severe heart attack. He...",
+    "His father, a well-known doctor, will not let him change subjects although he has failed the medical entrance three times and has no interest in medicine. He...",
+    "On a picnic, one boy steals mangoes from an orchard and the gardener comes running with a stick. He...",
+    "Held up by events beyond his control, he reaches the exam half an hour late and the invigilator will not let him sit. He...",
+    "His classmates stop talking to him because he would not join their complaint against a teacher. He...",
+    "Five minutes before the exam begins he finds he has left his admit card at home. He...",
+    "On a picnic, while the other boys are away swimming, a wild animal comes towards him and five frightened girls. He...",
+    "A neighbour tells him his friend's house is on fire while the family is still asleep inside. He...",
+    "On his way home from work he sees a truck knock down a cyclist. He...",
+    "With their parents away for a week, his brother suddenly decides on a court marriage against their wishes. He...",
+    "He has to carry cash to another town along a road known for robberies. He...",
+    "He loves basketball but his school has no court, and the nearby school's court is kept for its own students. He...",
+    "His classmates are collecting money for a farewell for a maths teacher he never liked. He...",
+    "He must organise a debate, but students do not want any event with exams two weeks away. He...",
+    "He captains the college cricket team on match day, but his mother is seriously ill and his father is away. He...",
+    "His superior hands him a task he was never briefed on, with no time to find out more. He...",
+    "His boss wants a job done in a way he thinks is wrong. He...",
+    "Seeing off a friend at the station, he hears a woman shouting 'Thief!'. He...",
+    "Two classmates ask for his help while he is busy preparing for his own exams. He...",
+    "On a picnic, his friends refuse to take part in the music competition. He...",
+    "His best friend has joined his rivals, and they are putting the friend up against him in the election. He...",
+    "His friend is on a hunger strike, but his father warns him not to join it. He...",
+    "The day before a big picnic, he loses all the money his friends gave him for the shopping. He..."
+   ]
+  },
+  {
+   "id": "excel-srt-mx7ru2wu-4",
+   "name": "SRT new situations · part 4",
+   "items": [
+    "He believes Monday is his lucky day, but his job interview is on Saturday. He...",
+    "His father scolds him for poor results. He...",
+    "Some college representatives are elected and some nominated, and he thinks his chances in an election are weak. He...",
+    "He is asked to organise a charity show. He...",
+    "He feels the workers in his organisation are careless about their work. He...",
+    "His group is on the spot when a car hits a cyclist. The group...",
+    "He wants to join the Army but his father is against it. He...",
+    "He is standing in an election. To win it he...",
+    "He is secretary of the college union, and the president is a girl from the opposite group. He...",
+    "He sees that the group leader is not doing the job well. He...",
+    "Some members of his group disagree with the plan he proposes. He...",
+    "He is struggling to get admission to the course he wants. He...",
+    "He strongly believes a person can achieve a great deal if he...",
+    "He sees a crowd standing around a man lying flat on the ground. He...",
+    "The leader of his trekking group has lost the way. He...",
+    "His new roommate is not friendly towards him. He...",
+    "Rioters set his house on fire, and when the family gets out his little sister is missing. He...",
+    "His brother has failed his final degree exams. He...",
+    "He sees his neighbour pouring kerosene over his wife. He...",
+    "From the first-floor corridor he sees a child falling from a neighbouring balcony. He...",
+    "In a forest with his brother, he realises they are lost and night has fallen. He...",
+    "Crossing a jungle alone, he sees a tiger standing about ten yards away. He...",
+    "He has failed twice for the civil services and four times for an army commission, and still has chances left for both. He...",
+    "Serving as the ship's telegraphist, he finds the communication system has suddenly failed. He...",
+    "A compartment of his train catches fire and people start jumping from the doors and windows. He...",
+    "Newly made basketball captain, his task is to turn the team into state champions. He...",
+    "Just ahead of him a tractor collides with a speeding truck and both drivers are thrown into the ditch. He...",
+    "Two of his friends have fallen out because someone spread a misunderstanding between them. He...",
+    "He serves under two officers who dislike each other and keep giving him conflicting orders. He...",
+    "On leave in his village, he is woken at night by gunfire and cries: dacoits are raiding the village. He...",
+    "After a long argument with a friend, he realises the friend was right. He...",
+    "Walking home late after a film, he sees five men harassing a girl. He..."
+   ]
   }
  ],
  "lect": [
+  {
+   "id": "own-agritech",
+   "topic": "Agritech",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-brain-drain-vs-brain-gain",
+   "topic": "Brain Drain vs. Brain Gain",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-critical-minerals",
+   "topic": "Critical Minerals",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-cybersecurity",
+   "topic": "Cybersecurity",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-deepfakes-misinformation-democratic-stability",
+   "topic": "Deepfakes, Misinformation & Democratic Stability",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-glacial-lake-outburst-floods-glof",
+   "topic": "Glacial Lake Outburst Floods (GLOF)",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-isro",
+   "topic": "ISRO",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-role-of-freebies-in-indian-politics-economic-impact",
+   "topic": "Role of Freebies in Indian Politics & Economic Impact",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-role-of-ncc-youth-organisations-in-nation-building",
+   "topic": "Role of NCC & Youth Organisations in Nation Building",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-theaterisation-of-the-indian-armed-forces",
+   "topic": "Theaterisation of the Indian Armed Forces",
+   "category": "Current affairs"
+  },
+  {
+   "id": "own-unified-payments-interface-upi",
+   "topic": "Unified Payments Interface (UPI)",
+   "category": "Current affairs"
+  },
   {
    "id": "own-smart-fencing-on-the-borders",
    "topic": "Smart Fencing on the Borders",
@@ -67,9 +369,104 @@
    "category": "Environment & Geography"
   },
   {
+   "id": "own-g-20-summit-2023",
+   "topic": "G-20 Summit 2023",
+   "category": "Group discussion"
+  },
+  {
+   "id": "own-illegal-migration",
+   "topic": "Illegal Migration",
+   "category": "Group discussion"
+  },
+  {
+   "id": "own-india-pak-conflict",
+   "topic": "India-Pak Conflict",
+   "category": "Group discussion"
+  },
+  {
    "id": "own-indian-diaspora-in-the-gulf",
    "topic": "Indian Diaspora in the Gulf",
    "category": "International Relations"
+  },
+  {
+   "id": "own-agnipath-agniveer",
+   "topic": "Agnipath / Agniveer",
+   "category": "National and security"
+  },
+  {
+   "id": "own-girls-in-nda",
+   "topic": "Girls in NDA",
+   "category": "National and security"
+  },
+  {
+   "id": "own-global-crisis",
+   "topic": "Global Crisis",
+   "category": "National and security"
+  },
+  {
+   "id": "own-gst",
+   "topic": "GST",
+   "category": "National and security"
+  },
+  {
+   "id": "own-infrastructure-development-impact-on-economy",
+   "topic": "Infrastructure Development & Impact on Economy",
+   "category": "National and security"
+  },
+  {
+   "id": "own-israel-palestine-lebanon-iran-conflict",
+   "topic": "Israel-Palestine-Lebanon-Iran Conflict",
+   "category": "National and security"
+  },
+  {
+   "id": "own-pandemics",
+   "topic": "Pandemics",
+   "category": "National and security"
+  },
+  {
+   "id": "own-refugee-crisis",
+   "topic": "Refugee Crisis",
+   "category": "National and security"
+  },
+  {
+   "id": "own-regional-conflicts",
+   "topic": "Regional Conflicts",
+   "category": "National and security"
+  },
+  {
+   "id": "own-religious-fundamentalism",
+   "topic": "Religious Fundamentalism",
+   "category": "National and security"
+  },
+  {
+   "id": "own-terrorism",
+   "topic": "Terrorism",
+   "category": "National and security"
+  },
+  {
+   "id": "own-chatgpt-boon-or-bane",
+   "topic": "ChatGPT: Boon or Bane",
+   "category": "National issues"
+  },
+  {
+   "id": "own-j-k-delimitation-statehood",
+   "topic": "J&K-Delimitation & Statehood",
+   "category": "National issues"
+  },
+  {
+   "id": "own-one-nation-one-poll",
+   "topic": "One Nation One Poll",
+   "category": "National issues"
+  },
+  {
+   "id": "own-spiritual-gurus",
+   "topic": "Spiritual Gurus",
+   "category": "National issues"
+  },
+  {
+   "id": "own-swachh-bharat-abhiyan",
+   "topic": "SWACHH BHARAT Abhiyan",
+   "category": "National issues"
   },
   {
    "id": "own-panchayati-raj-and-village-development",
@@ -107,6 +504,51 @@
    "category": "Science & Technology"
   },
   {
+   "id": "own-apathy-towards-victims",
+   "topic": "Apathy Towards Victims",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-breakdown-of-joint-family-system-its-impact",
+   "topic": "Breakdown OF JOINT FAMILY SYSTEM & ITS IMPACT",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-declining-morals-values",
+   "topic": "Declining Morals & Values",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-effects-of-social-media",
+   "topic": "Effects of Social Media",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-effects-of-working-parents",
+   "topic": "Effects of Working Parents",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-lifestyle-diseases",
+   "topic": "Lifestyle Diseases",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-mob-lynching-violence",
+   "topic": "Mob Lynching / Violence",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-obesity-on-rise",
+   "topic": "Obesity on Rise",
+   "category": "Social issues"
+  },
+  {
+   "id": "own-women-seeking-independence",
+   "topic": "WOMEN SEEKING Independence",
+   "category": "Social issues"
+  },
+  {
    "id": "own-coaching-centre-culture",
    "topic": "Coaching Centre Culture",
    "category": "Society & Culture"
@@ -122,5 +564,13 @@
    "category": "Society & Culture"
   }
  ],
- "published": "2026-11-25T19:00:54.500Z"
+ "bulletin": [],
+ "donate": {
+  "qr": "",
+  "upi": "",
+  "note": ""
+ },
+ "inboxRepo": "yoggi1234/SSB-Prep-Trainer",
+ "links": [],
+ "published": "2026-12-03T16:31:01.086Z"
 }
