@@ -6981,7 +6981,8 @@
       rows += '<div class="card lectcard"><div class="lechead"><div><div class="lectitle">' + esc(t.topic) + '</div>' +
         (saved ? '<div class="small muted">' + saved + ' news item' + (saved > 1 ? 's' : '') + ' saved</div>' : '') +
         '</div><div class="row" style="margin:0">' +
-        (t.written ? '<button class="btn primary sm" data-lectstart="' + idx + '">Open lecture</button>' : '') +
+        // Topics with notes (lecture-notes.json, lectures.json) open straight away.
+        (t.written || (t.intro && t.body && t.conclusion) ? '<button class="btn primary sm" data-lectstart="' + idx + '">Open lecture</button>' : '') +
         (t.written && !lectSaved()[t.id] ? '<button class="btn sm" data-lectsave="' + idx + '">Save offline</button>' : '') +
         (lectSaved()[t.id] ? '<span class="chip ok">Saved offline</span>' : '') +
         '<button class="btn' + (t.written ? ' ghost' : ' primary') + ' sm" data-lectwrite="' + idx + '"' + (L.writing ? ' disabled' : '') + '>' +
@@ -6989,7 +6990,7 @@
     });
     body(
       '<h1>Lecturette</h1>' +
-      '<p class="lead">Press <b>Generate lecture</b> for a full three-minute speech. It stays saved here, with the latest news on that topic below it.</p>' +
+      '<p class="lead"><b>Open lecture</b> shows the notes a topic already has; press <b>Generate lecture</b> for a full three-minute speech. It stays saved here, with the latest news on that topic below it.</p>' +
       '<div class="card lectform"><div class="field"><label for="lectCat">Category</label><div class="ctl"><select id="lectCat"><option value="all">All ' + topics.length + ' topics</option>' +
       '<option value="__saved"' + (L.cat === '__saved' ? ' selected' : '') + '>Saved offline (' + Object.keys(lectSaved()).length + ')</option>' +
       lectCats().map(function (c) { return '<option' + (L.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select></div></div>' +

@@ -195,7 +195,8 @@
             var hit = byId[n.id] || byTopic[String(n.topic || '').toLowerCase()];
             var add = { intro: n.intro, body: n.body, conclusion: n.conclusion, fact: n.fact, statistic: n.statistic, facts: n.facts, questions: n.questions, quote: n.quote };
             if (hit) Object.assign(hit, add);
-            else out.push(Object.assign({ id: n.id, topic: n.topic, category: n.theme || 'Topics', theme: n.theme || '', about: (n.intro && n.intro.meaning) || '', boards: n.boards || [], source: 'topic', query: n.topic }, add));
+            var CAT = { 'Defence and Security': 'Military-Related Topics', 'Polity and Governance': 'National Issues', 'Economy': 'Economic Issues', 'Environment': 'Environment-Related Topics', 'Science and Technology': 'Science And Technology', 'Ethics': 'Social Issues' };
+            if (!hit) out.push(Object.assign({ id: n.id, topic: n.topic, category: CAT[n.theme] || n.theme || 'More Topics', theme: n.theme || '', about: (n.intro && n.intro.meaning) || '', boards: n.boards || [], source: 'topic', query: n.topic }, add));
           });
           return out;
         });
