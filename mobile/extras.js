@@ -423,7 +423,7 @@
         };
         if (!online()) return Promise.resolve({ ok: false, error: 'offline' });
         var sections = (opts && Array.isArray(opts.sections) ? opts.sections : []).slice(0, 14);
-        var per = Math.max(1, Math.min(5, parseInt(opts && opts.per, 10) || 3));
+        var per = Math.max(1, Math.min(10, parseInt(opts && opts.per, 10) || 3));
         var seen = {};
         var items = [];
         var chain = Promise.resolve();

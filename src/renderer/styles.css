@@ -4544,3 +4544,65 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 .cut-text .selectable { white-space: pre-wrap; max-height: 320px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .paper-save { gap: 8px; margin: 4px 0 12px; align-items: center; }
 .saved-story .cut-scroll { margin-bottom: 8px; }
+
+/* WAT of the hour and "Do you know about yourself?" fade between lines
+   (owner, 2026-12-13), and keep two lines of room so the rows below stay put. */
+.nb-pin .nb-text { transition: opacity 0.38s ease; }
+.nb-pin .nb-text.nb-fading { opacity: 0; }
+.nb-wat .nb-text, .nb-self .nb-text { min-height: 2.7em; }
+.nb-self { cursor: pointer; }
+.nb-self:hover { background: var(--tint); }
+.nb-self .nb-tag { background: transparent; color: var(--neon-yellow); border: 1px solid var(--neon-yellow); }
+@media (prefers-reduced-motion: reduce) {
+  .nb-pin .nb-text { transition: none; }
+}
+
+/* Phone Home: the news board fills the screen; the bottom bar holds Settings,
+   the other menu items and Exercises, which slides the sections up. */
+.home-phone { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.hp-main { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
+.hp-board { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 10px 10px 8px; }
+.hp-board .bulletin.newsboard { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+.hp-board .nb-win { flex: 1 1 auto; height: auto; min-height: 0; }
+.ex-sheet {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  background: var(--bg);
+  border-top: 1px solid var(--line);
+  border-radius: 18px 18px 0 0;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.25);
+  transform: translateY(100%); opacity: 0.4; pointer-events: none;
+  transition: transform 0.36s ease, opacity 0.36s ease;
+}
+.home-phone.ex-open .ex-sheet { transform: none; opacity: 1; pointer-events: auto; }
+.ex-sheet .scroll { padding: 16px 14px 40px; }
+.dock {
+  flex: 0 0 auto; display: flex; align-items: stretch; gap: 4px;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+  border-top: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--topbar-1), var(--topbar-2));
+  position: relative; z-index: 3;
+}
+.dock-item {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 5px 2px; border: 0; border-radius: 12px; background: transparent; color: var(--text);
+  font: inherit; font-size: calc(11px * var(--scale)); line-height: 1.2; cursor: pointer;
+}
+.dock-item:active { background: var(--tint); }
+.dock-item .ico svg { width: 22px; height: 22px; display: block; }
+.dock-item .ico-txt { font-size: 10px; font-weight: 700; }
+.dock-ex { flex: 1.9 1 0; background: var(--accent); color: var(--on-accent); font-weight: 700; font-size: calc(12.5px * var(--scale)); }
+.dock-ex:active { background: var(--accent); filter: brightness(1.1); }
+@media (prefers-reduced-motion: reduce) {
+  .ex-sheet { transition: none; }
+}
+.nb-wat, .nb-self { align-items: flex-start; }
+.nb-wat .nb-tag, .nb-self .nb-tag { margin-top: 0.2em; }
+
+/* Exercises open = the old dashboard (owner, 2026-12-13): the board shrinks
+   to the top half and the sections fill the bottom half, both in view. */
+.hp-board { transition: bottom 0.36s ease; }
+.home-phone.ex-open .hp-board { bottom: 52%; }
+.ex-sheet { top: 48%; }
+@media (prefers-reduced-motion: reduce) {
+  .hp-board { transition: none; }
+}

@@ -1780,7 +1780,7 @@ function paperRank(source) {
 ipcMain.handle('news:board', async (_e, opts) => {
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
   const sections = (opts && Array.isArray(opts.sections) ? opts.sections : []).slice(0, 14);
-  const per = Math.max(1, Math.min(5, parseInt(opts && opts.per, 10) || 3));
+  const per = Math.max(1, Math.min(10, parseInt(opts && opts.per, 10) || 3));
   const seen = new Set();
   const items = [];
   for (const s of sections) {

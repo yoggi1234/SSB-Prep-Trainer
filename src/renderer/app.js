@@ -1396,8 +1396,7 @@
       '</div>';
 
     var tiles = homeTiles();
-    body(
-      bulletinHtml() +
+    var main =
       '<div class="dashhead">' +
       '<div>' +
       '<h1>Home</h1>' +
@@ -1418,12 +1417,65 @@
       '<b>WAT</b> 60 words, one every ' + S.config.watPerWordSec + ' seconds; ' +
       '<b>SRT</b> 60 situations in ' + S.config.srtTotalMin + ' minutes. Change any of these in <b>Settings</b>.</div>' +
       '<p class="small muted" style="margin-top:14px">Practice material is compiled from publicly published SSB preparation material and rewritten for this app. ' +
-      'See the material notes at the bottom of <b>Settings</b>.</p>'
-    );
+      'See the material notes at the bottom of <b>Settings</b>.</p>';
+
+    if (onPhone()) {
+      renderHomePhone(main);
+    } else {
+      body(bulletinHtml() + main);
+    }
 
     wireDash();
     wireTourInvite();
     wireBulletin();
+  }
+
+  // Phone Home (owner, 2026-12-13): the news board fills the screen. A bar at
+  // the bottom holds Settings (far left), the other ☰ items and Exercises;
+  // Exercises slides the sections (the old Home) up over the board, and the
+  // same button or Back slides them down again. The tour opens it, since its
+  // steps point at the tiles.
+  function homeSheetOpen() {
+    return !!S.exOpen || !!(window.SSBTour && window.SSBTour.active && window.SSBTour.active());
+  }
+  function renderHomePhone(main) {
+    var item = function (id) {
+      var t = TILES.filter(function (x) { return x.id === id; })[0];
+      var short = { settings: 'Settings', add: 'Add', bin: 'Bin', suggest: 'Ideas', donate: 'Donate' }[id];
+      return t ? '<button class="dock-item" data-menu="' + id + '" title="' + esc(t.label) + '">' +
+        (icon(id) || '<span class="ico ico-txt">' + esc(t.code.slice(0, 2)) + '</span>') + '<span>' + short + '</span></button>' : '';
+    };
+    var open = homeSheetOpen();
+    // Exercises sits in the middle of the bar, Settings at the far left.
+    var dock = item('settings') + item('add') + item('bin') +
+      '<button class="dock-item dock-ex" id="dockEx" aria-expanded="' + open + '">' + (icon('wat') || '') +
+      '<span>' + (open ? '▼ News board' : '▲ Exercises') + '</span></button>' +
+      item('suggest') + item('donate');
+    shell(
+      '<div class="home-phone' + (open ? ' ex-open' : '') + '" id="homePhone">' +
+      '<div class="hp-main">' +
+      '<div class="hp-board">' + bulletinHtml() + '</div>' +
+      '<div class="ex-sheet" id="exSheet"><div class="scroll"><div class="wrap">' + main + suggestBoxHtml() + '</div></div></div>' +
+      '</div>' +
+      '<nav class="dock" aria-label="Menu">' + dock + '</nav>' +
+      '</div>'
+    );
+    Array.prototype.forEach.call(appEl.querySelectorAll('.dock [data-menu]'), function (b) {
+      b.addEventListener('click', function () { goto(b.getAttribute('data-menu')); });
+    });
+    document.getElementById('dockEx').addEventListener('click', function () { setHomeSheet(!S.exOpen); });
+  }
+  function setHomeSheet(on) {
+    var hp = document.getElementById('homePhone');
+    if (!hp) return false;
+    S.exOpen = !!on;
+    hp.classList.toggle('ex-open', S.exOpen);
+    var b = document.getElementById('dockEx');
+    if (b) {
+      b.setAttribute('aria-expanded', String(S.exOpen));
+      b.lastChild.textContent = S.exOpen ? '▼ News board' : '▲ Exercises';
+    }
+    return true;
   }
 
   /* ------------------------------------------------ bulletin (Home, top) */
@@ -1438,8 +1490,8 @@
   /* ------------------------------------ profile and the Home news board */
   // The profile (asked once, on first start; changed in Settings) picks the
   // person's state and the News Digest sections they want. The news board on
-  // Home shows the top 5 headlines of each (big newspapers first), fetched in the background at most
-  // every 4-5 hours, with the owner's notices in neon yellow between them.
+  // Home shows the top 8 headlines of each (big newspapers first), fetched in the background
+  // every 15 minutes, with the owner's notices in neon yellow between them.
   var NEWS_SECTIONS = [
     { key: 'national', label: 'National', q: 'India government OR Union Cabinet OR Supreme Court India' },
     { key: 'defence', label: 'Defence', q: 'Indian Army OR Indian Navy OR Indian Air Force OR DRDO' },
@@ -1452,7 +1504,8 @@
     { key: 'science', label: 'Science and space', q: 'ISRO OR India science research' },
     { key: 'sports', label: 'Sports', q: 'India sports' }
   ];
-  var NB_EVERY = 4.5 * 3600 * 1000;
+  // Fresh headlines every 15 minutes while the app is open (owner, 2026-12-13).
+  var NB_EVERY = 15 * 60 * 1000;
   function profile() {
     return (S.config && S.config.profile) || {};
   }
@@ -1479,13 +1532,13 @@
     var onBoard = {};
     shown.forEach(function (s) { onBoard[s.key] = 1; });
     var prev = nb.items || [];
-    window.api.newsBoard({ sections: shown.concat(notifyOnlySections(onBoard)), per: 5 }).then(function (r) {
+    window.api.newsBoard({ sections: shown.concat(notifyOnlySections(onBoard)), per: 8 }).then(function (r) {
       NB_BUSY = false;
       if (r && r.ok) {
         var items = (r.items || []).map(function (h) { return onBoard[h.section] ? h : Object.assign({}, h, { nf: 1 }); });
         S.config.newsBoard = { at: r.at, items: items };
         window.api.setConfig({ newsBoard: S.config.newsBoard });
-        if (S.view === 'home') render();
+        if (S.view === 'home') redrawBoard();
         // New headlines: one News notification now (active hours, at most
         // every 30 minutes), and the schedule ahead rebuilt with them.
         notifyNewsNow(prev);
@@ -1579,8 +1632,13 @@
           '<span class="nb-text">' + esc(it.title) + '</span>' + (it.source ? '<span class="nb-src">' + esc(it.source) + '</span>' : '') + '</li>';
     }).join('');
     var roll = items.length > 4;
+    // The roll moves one copy up and starts again, so one copy must be taller
+    // than the window: a short list is repeated (the tall phone board showed
+    // a blank gap at the end otherwise).
+    var reps = roll ? Math.max(1, Math.ceil(24 / items.length)) : 1;
+    var copy = new Array(reps + 1).join(rows);
     return '<div class="bulletin newsboard" id="bulletin" aria-label="News board: headlines and notices">' + head +
-      '<div class="nb-win"><ul class="nb-roll' + (roll ? ' rolling' : '') + '" style="--n:' + items.length + '">' + rows + (roll ? rows : '') + '</ul></div></div>';
+      '<div class="nb-win"><ul class="nb-roll' + (roll ? ' rolling' : '') + '" style="--n:' + (items.length * reps) + '">' + copy + (roll ? copy : '') + '</ul></div></div>';
   }
 
   // First start: a short profile, then Home. Saved on the device only.
@@ -1655,6 +1713,16 @@
     if (preview) window.SSB_NOTICES.preview(list, opts);
     else window.SSB_NOTICES.open(list, opts);
   }
+  // New headlines redraw only the board, so the Exercises sheet (phone) and
+  // the tiles below (PC) stay where they are.
+  function redrawBoard() {
+    var old = document.getElementById('bulletin');
+    if (!old) { render(); return; }
+    var tmp = document.createElement('div');
+    tmp.innerHTML = bulletinHtml();
+    old.parentNode.replaceChild(tmp.firstChild, old);
+    wireBulletin();
+  }
   function wireBulletin() {
     var b = document.getElementById('bulletin');
     if (!b) return;
@@ -1668,6 +1736,7 @@
       var pin = e.target.closest && e.target.closest('.nb-pin');
       if (pin) {
         if (pin.classList.contains('nb-wat')) openTile('wat');
+        else if (pin.classList.contains('nb-self')) selfNext();
         return;
       }
       var li = e.target.closest && e.target.closest('li');
@@ -1826,13 +1895,169 @@
       c.i = 0;
     }
   }
+  // A changing line fades out, swaps, and fades back in (owner, 2026-12-13:
+  // the instant swap looked like a glitch).
+  function fadeSwap(el, html) {
+    if (!el) return;
+    el.classList.add('nb-fading');
+    setTimeout(function () { el.innerHTML = html; el.classList.remove('nb-fading'); }, 380);
+  }
   function watCycleTick() {
+    selfTick();
     var el = document.querySelector('#nbPinned .nb-wat .nb-text');
     var c = S.watCycle;
     if (!el || !c || document.hidden) return;
     if (Date.now() - c.at < watCycleSec() * 1000) return;
     watCycleStep();
-    if (c.lines[c.i]) el.innerHTML = watLineHtml(c.lines[c.i], c.word);
+    if (c.lines[c.i]) fadeSwap(el, watLineHtml(c.lines[c.i], c.word));
+  }
+
+  // "Do you know about yourself?" on Home (owner, 2026-12-13): interview
+  // (PIQ/CIQ) questions to think over, one at a time, cycling like the WAT
+  // line. Written for this app; grouped by what the interviewer is checking.
+  var SELF_QUESTIONS = [
+    ['Yourself', 'Describe yourself in three sentences.'],
+    ['Yourself', 'Name five of your strengths and give an example of each.'],
+    ['Yourself', 'Name three weaknesses and what you are doing about each one.'],
+    ['Yourself', 'What makes you happy, and what makes you sad?'],
+    ['Yourself', 'What was the best moment of your life so far, and the worst?'],
+    ['Yourself', 'What are you afraid of, and how do you deal with it?'],
+    ['Yourself', 'How do you keep yourself fit? What did you do this week?'],
+    ['Yourself', 'Why do you think you are fit to be an officer?'],
+    ['Yourself', 'How would your parents describe you in three words?'],
+    ['Yourself', 'How would your best friend describe you?'],
+    ['Yourself', 'What do you regret most, and what did it teach you?'],
+    ['Yourself', 'Who is your role model, and what have you copied from them?'],
+    ['Yourself', 'Tell me about a time you failed. What did you do next?'],
+    ['Yourself', 'Tell me about a time you were embarrassed and how you handled it.'],
+    ['Yourself', 'What bad habit have you dropped, and how did you do it?'],
+    ['Yourself', 'When did you last argue with someone? Who was right?'],
+    ['Name', 'What does your name mean, and who chose it?'],
+    ['Name', 'Do you live up to your name? Give an example.'],
+    ['Name', 'Name a well-known person who shares your name.'],
+    ['Family', 'Who is in your family, and what does each person do?'],
+    ['Family', 'Are you closer to your mother or your father? Why?'],
+    ['Family', 'What have you learnt from your father? From your mother?'],
+    ['Family', 'Whom do you go to first when you have a problem?'],
+    ['Family', 'How do you help at home on a normal day?'],
+    ['Family', 'How do you spend your pocket money, and how much do you save?'],
+    ['Family', 'When did your parents last scold you, and why?'],
+    ['Family', 'Compare yourself with your brother or sister: one way you are alike, one way you differ.'],
+    ['Family', 'Whom do you admire most in your family, and why?'],
+    ['Family', 'What do your parents think of your hobbies?'],
+    ['Family', 'How do you get on with your neighbours?'],
+    ['Friends', 'Who is your best friend? Describe them.'],
+    ['Friends', 'Give one good and one bad quality of each of your close friends.'],
+    ['Friends', 'Which quality of a friend would you like to learn?'],
+    ['Friends', 'How do you make new friends? How many have you made here?'],
+    ['Friends', 'Tell me about a time you helped a friend, and a time a friend helped you.'],
+    ['Friends', 'What kind of people do you avoid, and why?'],
+    ['Friends', 'How do you spend time with your friends?'],
+    ['Friends', 'Three differences between you and your best friend?'],
+    ['School', 'Walk me through your marks from class 10 to now. Why did they rise or fall?'],
+    ['School', 'Which subject did you like most and least? Why?'],
+    ['School', 'Which subject were you weak in, and how did you improve?'],
+    ['School', 'Name a teacher you liked and one you did not. Why?'],
+    ['School', 'Which responsibilities did you hold in school or college?'],
+    ['School', 'How did you balance studies, sports and other activities?'],
+    ['School', 'Tell me one school memory you will never forget.'],
+    ['School', 'Are you satisfied with your marks? Are your parents?'],
+    ['School', 'Describe your school: size, students, playground, activities.'],
+    ['Routine', 'What is your routine on a weekday? On a weekend?'],
+    ['Routine', 'How do you spend your free time?'],
+    ['Routine', 'If you had two more free hours a day, what would you do?'],
+    ['Hobbies', 'What is your hobby, and since when have you followed it?'],
+    ['Hobbies', 'What have you learnt from your hobby?'],
+    ['Hobbies', 'Have you achieved anything through your hobby?'],
+    ['Hobbies', 'Why did you not make your hobby your career?'],
+    ['Hobbies', 'Which newspapers, channels or magazines do you follow, and why?'],
+    ['Hobbies', 'Make five questions about your own hobby and answer them.'],
+    ['Activities', 'Were you in NCC, NSS or scouts? What did you do there?'],
+    ['Activities', 'Which activity gave you your best experience, and which your worst?'],
+    ['Activities', 'Who encouraged you to join your activities?'],
+    ['Activities', 'Did activities ever hurt your studies? How did you manage?'],
+    ['Sports', 'Which sport do you play, and at what level?'],
+    ['Sports', 'State three rules of your sport and the size of its field or court.'],
+    ['Sports', 'Who captains India in your sport, and what was the last big result?'],
+    ['Sports', 'What has sport taught you?'],
+    ['Sports', 'Do you prefer indoor or outdoor games? Why?'],
+    ['Sports', 'Are you a team member or a captain? What would you change in your team?'],
+    ['Hometown', 'Tell me about your hometown: what is it known for?'],
+    ['Hometown', 'Who are your MLA, MP, Chief Minister and Governor?'],
+    ['Hometown', 'How many districts does your state have? Name its neighbours.'],
+    ['Hometown', 'What are the biggest problems of your district? How would you fix one?'],
+    ['Hometown', 'If you were made head of your district for a year, what would you change?'],
+    ['Hometown', 'Which places should a visitor see in your town and state?'],
+    ['Hometown', 'Why was your state in the news recently?'],
+    ['Hometown', 'How far is your town from the district headquarters and the state capital?'],
+    ['Hometown', 'Name five things from your region: food, festival, place, person, product.'],
+    ['Journey', 'How did you reach the SSB centre? How did you plan the journey?'],
+    ['Journey', 'What did you notice on the way here?'],
+    ['Armed forces', 'Why do you want to join the armed forces? Answer, then ask yourself "why" twice more.'],
+    ['Armed forces', 'Who or what inspired you to join?'],
+    ['Armed forces', 'A private job pays more and is safer. Why still choose the forces?'],
+    ['Armed forces', 'Which arm or branch do you want, and why that one?'],
+    ['Armed forces', 'Where and how long is the training for your entry?'],
+    ['Armed forces', 'Name the three service chiefs and the Chief of Defence Staff.'],
+    ['Armed forces', 'Why are Army Day, Navy Day and Air Force Day celebrated on their dates?'],
+    ['Armed forces', 'Name three recent defence deals or joint exercises.'],
+    ['Armed forces', 'What change would you like to see in the armed forces?'],
+    ['Armed forces', 'What if your parents did not want you to join?'],
+    ['Armed forces', 'Where do you see yourself ten years after commissioning?'],
+    ['Armed forces', 'What qualities must an officer have? Which do you already show?'],
+    ['SSB', 'Which psychology test did you like most, and why?'],
+    ['SSB', 'Which GTO task did you like most, and why?'],
+    ['SSB', 'Rate yourself out of 10 in psychology and in GTO. Why those numbers?'],
+    ['SSB', 'How did you prepare for SSB? What did you learn from it?'],
+    ['SSB', 'If you have been before: what was missing then, and what is different now?'],
+    ['SSB', 'What will you do if you are not recommended this time?'],
+    ['Future', 'What are your plans for the next five years?'],
+    ['Future', 'What is your other career option, and how are you preparing for it?'],
+    ['Current affairs', 'Tell me five national news items of this month.'],
+    ['Current affairs', 'Tell me five international news items that involve India.'],
+    ['Current affairs', 'What are today\'s three main headlines?'],
+    ['Current affairs', 'How are India\'s relations with its neighbours right now?'],
+    ['Organising', 'Your teacher falls ill on the day of a class trip. How do you still run it?'],
+    ['Organising', 'How would you organise a cycle race in your town?'],
+    ['Quick sums', 'How many centimetres in a foot, and how many feet in a metre?'],
+    ['Quick sums', 'Your 100 m time in seconds: what is that speed in km/h?'],
+    ['Quick sums', 'Estimate the length and height of the wall in front of you.'],
+    ['Quick sums', 'Give five uses of a pencil other than writing.'],
+    ['Studies', 'Explain your favourite subject\'s main idea to an eight-year-old.'],
+    ['Studies', 'Where do you see your subject used in daily life?'],
+    ['General', 'Name the north-eastern states and their capitals.'],
+    ['General', 'Name the leaders of India\'s neighbouring countries.'],
+    ['General', 'At the end of the interview: what would you like to ask me?']
+  ];
+  function selfState() {
+    var s = S.selfQ;
+    if (!s) {
+      var order = SELF_QUESTIONS.map(function (_, i) { return i; });
+      for (var i = order.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+      // Half a step behind the WAT line, so the two rows never change together.
+      s = S.selfQ = { order: order, i: 0, at: Date.now() + watCycleSec() * 500 };
+    }
+    return s;
+  }
+  function selfLineHtml() {
+    var s = selfState();
+    var q = SELF_QUESTIONS[s.order[s.i % s.order.length]];
+    return esc(q[1]) + ' <span class="nb-src">' + esc(q[0]) + '</span>';
+  }
+  function selfNext() {
+    var s = selfState();
+    s.i = (s.i + 1) % s.order.length;
+    s.at = Date.now();
+    fadeSwap(document.querySelector('#nbPinned .nb-self .nb-text'), selfLineHtml());
+  }
+  function selfTick() {
+    var s = S.selfQ;
+    if (!s || document.hidden || !document.querySelector('#nbPinned .nb-self')) return;
+    if (Date.now() - s.at < watCycleSec() * 1000) return;
+    selfNext();
   }
 
   function buildNotifyPlan(now) {
@@ -2204,7 +2429,10 @@
     var wat = line
       ? '<div class="nb-pin nb-wat" role="button" tabindex="0" title="Open WAT"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(line, c.word) + '</span></div>'
       : '';
-    return patchRowHtml() + wat;
+    var self = '<div class="nb-pin nb-self" role="button" tabindex="0" title="Next question"><span class="nb-tag">Do you know about yourself?</span>' +
+      '<span class="nb-text">' + selfLineHtml() + '</span></div>';
+    if (!WAT_CYCLE) WAT_CYCLE = setInterval(watCycleTick, 1000);
+    return patchRowHtml() + wat + self;
   }
 
   // Progress and state changes redraw only the pinned rows, so the rolling
@@ -13395,8 +13623,12 @@
         setTimeout(scanMeanings, 4000);
         // New notices and the donation QR from the owner, at most every six hours.
         setTimeout(autoRefreshContent, 2500);
-        // Headlines for the news board, at most every 4-5 hours.
+        // Headlines for the news board, at most every 15 minutes.
         setTimeout(function () { refreshNewsBoard(false); }, 3500);
+        // Then every minute check whether 15 minutes have passed, and again
+        // whenever the app comes back to the front.
+        setInterval(function () { if (!document.hidden) refreshNewsBoard(false); }, 60 * 1000);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) refreshNewsBoard(false); });
         // First start: the profile builder, once (not in the test run).
         var testRunBoot = window.__noStateGate || /[?&]smoke=1/.test(location.search);
         // First start: the support message (Skip leads on), then the profile builder.
@@ -13455,6 +13687,8 @@
       window.SSBTour.skip();
       return true;
     }
+    // Phone Home: Back slides the Exercises sheet down to the news board first.
+    if (S.view === 'home' && S.exOpen && document.getElementById('homePhone')) return setHomeSheet(false);
     if (S.view === 'home') return false;
     var running = !!S.session;
     var lect = S.view === 'lecturette' && lectState().run;
