@@ -1438,7 +1438,7 @@
   /* ------------------------------------ profile and the Home news board */
   // The profile (asked once, on first start; changed in Settings) picks the
   // person's state and the News Digest sections they want. The news board on
-  // Home shows the top 3 headlines of each, fetched in the background at most
+  // Home shows the top 5 headlines of each (big newspapers first), fetched in the background at most
   // every 4-5 hours, with the owner's notices in neon yellow between them.
   var NEWS_SECTIONS = [
     { key: 'national', label: 'National', q: 'India government OR Union Cabinet OR Supreme Court India' },
@@ -1479,7 +1479,7 @@
     var onBoard = {};
     shown.forEach(function (s) { onBoard[s.key] = 1; });
     var prev = nb.items || [];
-    window.api.newsBoard({ sections: shown.concat(notifyOnlySections(onBoard)), per: 3 }).then(function (r) {
+    window.api.newsBoard({ sections: shown.concat(notifyOnlySections(onBoard)), per: 5 }).then(function (r) {
       NB_BUSY = false;
       if (r && r.ok) {
         var items = (r.items || []).map(function (h) { return onBoard[h.section] ? h : Object.assign({}, h, { nf: 1 }); });
@@ -1601,7 +1601,7 @@
       '<h3>News you want on your board</h3><div class="pf-grid">' + NEWS_SECTIONS.map(function (s) {
         return '<label class="pf-opt"><input type="checkbox" data-pfsec="' + s.key + '"' + (chosen.indexOf(s.key) >= 0 ? ' checked' : '') + ' /> ' + esc(s.label) + '</label>';
       }).join('') + '</div>' +
-      '<p class="small muted">The top 3 headlines of each, refreshed every 4–5 hours when you are online. Tap a headline to read it.</p>' +
+      '<p class="small muted">The top 5 headlines of each, big newspapers first, refreshed every 4–5 hours when you are online. Tap a headline to read it.</p>' +
       '<div class="row"><button class="btn primary" id="pfSave">' + (first ? 'Save and start' : 'Save') + '</button>' +
       '<button class="btn ghost" id="pfSkip">' + (first ? 'Skip for now' : 'Cancel') + '</button></div></div>'
     );
@@ -1777,6 +1777,64 @@
     }).join(' ');
   }
 
+  // WAT of the hour on Home cycles (owner, 2026-12-12): the hour's line, then
+  // every model sentence of that word with the word in CAPITALS, one every
+  // watCycleSec seconds (5 by default), then the next word in the pool.
+  function watCycleSec() {
+    var v = parseInt(S.config && S.config.watCycleSec, 10);
+    return v >= 2 && v <= 60 ? v : 5;
+  }
+  function capsWord(sentence, word) {
+    var parts = String(word || '').split(/\s+/);
+    return String(sentence || '').split(' ').map(function (tok) {
+      var core = tok.replace(/[^A-Za-z'-]/g, '');
+      return core && parts.some(function (p) { return NC && NC.inflects(core, p); }) ? tok.toUpperCase() : tok;
+    }).join(' ');
+  }
+  function watCycleLines(word, first) {
+    var h = hintFor(word) || {};
+    var out = first ? [first] : [];
+    SENTENCE_STYLES.forEach(function (st) {
+      var s = h[st.key];
+      if (s) out.push(capsWord(String(s).replace(/\.$/, ''), word));
+    });
+    return out.filter(function (x, i) { return out.indexOf(x) === i; });
+  }
+  var WAT_CYCLE = null;
+  function watCycleNow() {
+    var w = watOfHour(Date.now());
+    if (!w || !w.word) return null;
+    var c = S.watCycle;
+    // A new hour starts again from that hour's word.
+    // So does a new word for this hour (attempting words changes the pool).
+    if (!c || c.slot !== w.slot || c.base !== w.word || c.baseLine !== w.line) {
+      c = S.watCycle = { slot: w.slot, base: w.word, baseLine: w.line, word: w.word, lines: watCycleLines(w.word, w.line), i: 0, at: Date.now() };
+    }
+    return c;
+  }
+  function watCycleStep() {
+    var c = S.watCycle;
+    if (!c) return;
+    c.i++;
+    c.at = Date.now();
+    if (c.i >= c.lines.length) {
+      var pool = notifyWatPool();
+      var at = pool.indexOf(c.word);
+      var next = pool[(at + 1) % pool.length] || c.word;
+      c.word = next;
+      c.lines = watCycleLines(next, watLines()[next]);
+      c.i = 0;
+    }
+  }
+  function watCycleTick() {
+    var el = document.querySelector('#nbPinned .nb-wat .nb-text');
+    var c = S.watCycle;
+    if (!el || !c || document.hidden) return;
+    if (Date.now() - c.at < watCycleSec() * 1000) return;
+    watCycleStep();
+    if (c.lines[c.i]) el.innerHTML = watLineHtml(c.lines[c.i], c.word);
+  }
+
   function buildNotifyPlan(now) {
     var nb = (S.config && S.config.newsBoard) || {};
     return NC.plan({
@@ -1829,7 +1887,7 @@
       if (!got) continue;
       S.config.notifyNewsAt = now;
       window.api.setConfig({ notifyNewsAt: now });
-      var item = { id: 79001, title: 'News', body: got.text, extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: fresh[i].link || '' } };
+      var item = { id: 79001, title: 'News', body: got.text, largeBody: NC.newsLong(got.text, got.title, fresh[i]), extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: fresh[i].link || '' } };
       b.notifyNow([item]);
       return item;
     }
@@ -1852,9 +1910,9 @@
       var got = null;
       for (var i = 0; i < heads.length && !got; i++) {
         got = NC.newsLine(heads[i].title, words);
-        if (got) got.link = heads[i].link || '';
+        if (got) { got.link = heads[i].link || ''; got.long = NC.newsLong(got.text, got.title, heads[i]); }
       }
-      if (got) list.push({ id: 79003, title: 'News', body: got.text, extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: got.link } });
+      if (got) list.push({ id: 79003, title: 'News', body: got.text, largeBody: got.long, extra: { kind: 'news', word: got.word, line: got.text, title: got.title, link: got.link } });
       else noNews = true;
     }
     if (!list.length) return Promise.resolve({ ok: false, error: noNews ? 'no-news' : 'all-off', sent: [] });
@@ -2140,9 +2198,11 @@
   }
 
   function boardPinnedHtml() {
-    var w = watOfHour(Date.now());
-    var wat = w && w.line
-      ? '<div class="nb-pin nb-wat" role="button" tabindex="0" title="Open WAT"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(w.line, w.word) + '</span></div>'
+    var c = watCycleNow();
+    var line = c && c.lines[c.i];
+    if (c && !WAT_CYCLE) WAT_CYCLE = setInterval(watCycleTick, 1000);
+    var wat = line
+      ? '<div class="nb-pin nb-wat" role="button" tabindex="0" title="Open WAT"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(line, c.word) + '</span></div>'
       : '';
     return patchRowHtml() + wat;
   }
@@ -3810,12 +3870,16 @@
   function modelSentencesHtml(word) {
     var h = hintFor(word);
     if (!h) return '';
+    // Numbered, not labelled by style (owner, 2026-12-12): since then all five
+    // follow the same rules (an action, present tense, no pronouns, no modals).
+    var n = 0;
     var lines = SENTENCE_STYLES.map(function (st) {
       var text = h[st.key];
       if (!text) return '';
+      n++;
       return (
         '<div class="model-row">' +
-        '<span class="model-tag ' + st.key + '">' + st.label + '</span>' +
+        '<span class="model-tag num">' + n + '</span>' +
         '<span class="model-text">' + esc(text) + '</span>' +
         '</div>'
       );
@@ -4037,7 +4101,7 @@
         var h = hintFor(it.prompt);
         if (h && h.simple) lines.push('   Meaning: ' + h.simple);
         SENTENCE_STYLES.forEach(function (st) {
-          if (h && h[st.key]) lines.push('   ' + st.label + ': ' + h[st.key]);
+          if (h && h[st.key]) lines.push('   - ' + h[st.key]);
         });
       } else if (r.test === 'tat') {
         lines.push('   (written in your practice copy)');
@@ -4986,6 +5050,12 @@
       '<div class="small muted">' + meta.join(' · ') + '</div></summary>' +
       '<div class="paper-body">' +
       (a.cut ? '<h4>From the page</h4><div class="paper-cut" data-cut="' + i + '"><span class="small muted">Loading the cut-out…</span></div>' : '') +
+      // The cut-out is a picture; its words are here as text you can select and copy.
+      '<details class="cut-text"><summary class="small">Text of this story (select or copy)</summary>' +
+      '<p class="small selectable">' + esc(a.text) + '</p><button class="btn ghost sm" data-copytext>Copy text</button></details>' +
+      '<div class="row paper-save" data-save="' + i + '">' +
+      '<button class="btn sm" data-svlike>♡ Like</button><button class="btn sm" data-svsave>🔖 Save</button>' +
+      '<button class="btn sm" data-svnote>📝 Note</button><span class="small muted" data-svout></span></div>' +
       '<h4>Key points</h4><ul>' + a.points.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
       '<h4>Micro-notes</h4><ul class="small">' +
       (a.facts.length ? a.facts.map(function (sv) { return '<li>' + paperFactHtml(sv) + '</li>'; }).join('') : '') +
@@ -5190,8 +5260,179 @@
     });
   }
 
+  /* ---- Saved NEWS: liked, saved and noted cut-outs, kept apart from the papers ---- */
+  // Its own IndexedDB store, so a saved story (with its cut-out picture and
+  // note) stays after its newspaper is deleted or loses its pictures (owner,
+  // 2026-12-12: "like Instagram's save").
+  var SAVED = (function () {
+    var dbp = null;
+    function open() {
+      if (dbp) return dbp;
+      dbp = new Promise(function (res, rej) {
+        if (!window.indexedDB) return rej(new Error('no IndexedDB'));
+        var r = indexedDB.open('ssb-saved-news', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('items', { keyPath: 'id' }); };
+        r.onsuccess = function () { res(r.result); };
+        r.onerror = function () { rej(r.error); };
+      });
+      return dbp;
+    }
+    function run(mode, fn) {
+      return open().then(function (db) {
+        return new Promise(function (res, rej) {
+          var t = db.transaction('items', mode);
+          var out = fn(t.objectStore('items'));
+          t.oncomplete = function () { res(out && 'result' in out ? out.result : out); };
+          t.onerror = function () { rej(t.error); };
+        });
+      });
+    }
+    return {
+      get: function (id) { return run('readonly', function (s) { return s.get(id); }); },
+      put: function (it) { return run('readwrite', function (s) { s.put(it); }); },
+      all: function () { return run('readonly', function (s) { return s.getAll(); }); },
+      remove: function (id) { return run('readwrite', function (s) { s.delete(id); }); }
+    };
+  })();
+
+  function savedIdOf(a) { return 'sv-' + String(a.id || a.headline || '').slice(0, 120); }
+
+  // Like, Save or Note on a story: one record per story, holding a copy of its
+  // cut-out picture (if any), its text and key points, and the paper's date.
+  function saveStory(a, change) {
+    var P = paperState();
+    var id = savedIdOf(a);
+    return SAVED.get(id).catch(function () { return null; }).then(function (old) {
+      var it = old || {
+        id: id, savedAt: Date.now(), day: new Date().toISOString().slice(0, 10),
+        paper: P.cur ? String(P.cur.name || '').replace(/\.pdf$/i, '') : '', paperDay: P.cur ? new Date(P.cur.addedAt).toISOString().slice(0, 10) : '',
+        headline: a.headline, deck: a.deck || '', sectionLabel: a.sectionLabel || '', page: a.page || 0,
+        text: a.text || '', points: (a.points || []).slice(0, 8), liked: false, saved: false, note: ''
+      };
+      Object.assign(it, change);
+      if (it.blob || !a.id || !window.SSBPaper) return it;
+      return window.SSBPaper.db.cut(a.id).then(function (c) {
+        if (c && c.blob) { it.blob = c.blob; it.w = c.w || 0; }
+        return it;
+      }, function () { return it; });
+    }).then(function (it) {
+      // Nothing left to keep: unliked, unsaved and no note.
+      if (!it.liked && !it.saved && !it.note) return SAVED.remove(id).then(function () { return null; });
+      return SAVED.put(it).then(function () { return it; });
+    });
+  }
+
+  function wireSaveRow(row, a) {
+    if (!row) return;
+    var out = row.querySelector('[data-svout]');
+    var paint = function (it) {
+      row.querySelector('[data-svlike]').textContent = it && it.liked ? '♥ Liked' : '♡ Like';
+      row.querySelector('[data-svsave]').textContent = it && it.saved ? '🔖 Saved' : '🔖 Save';
+      row.querySelector('[data-svnote]').textContent = it && it.note ? '📝 Edit note' : '📝 Note';
+      out.textContent = it ? 'In Saved NEWS' : '';
+    };
+    SAVED.get(savedIdOf(a)).then(paint, function () {});
+    row.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      SAVED.get(savedIdOf(a)).catch(function () { return null; }).then(function (it) {
+        if (b.hasAttribute('data-svlike')) return saveStory(a, { liked: !(it && it.liked) });
+        if (b.hasAttribute('data-svsave')) return saveStory(a, { saved: !(it && it.saved) });
+        var n = window.prompt('Your note on this story:', (it && it.note) || '');
+        if (n === null) return it;
+        return saveStory(a, { note: String(n).trim().slice(0, 2000) });
+      }).then(paint, function () { out.textContent = 'Could not save on this device.'; });
+    });
+  }
+
+  function wireCopyText(d) {
+    var b = d.querySelector('[data-copytext]');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var t = (d.querySelector('.cut-text .selectable') || {}).textContent || '';
+      var done = function () { toast('Text copied.'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { toast('Select the text and copy it.'); });
+      else toast('Select the text and copy it.');
+    });
+  }
+
+  // The Saved NEWS section: newest day first; each story with its cut-out,
+  // note and selectable text, and its timeline (earlier and later stories on
+  // the same subject from your papers and the News Timeline).
+  function renderSavedNews() {
+    var P = paperState();
+    body('<h1>Saved NEWS</h1><div class="empty">Opening your saved stories…</div>');
+    SAVED.all().catch(function () { return []; }).then(function (items) {
+      if (S.view !== 'paper' || !P.savedOpen) return;
+      (P.savedUrls || []).forEach(function (u) { URL.revokeObjectURL(u); });
+      P.savedUrls = [];
+      items.sort(function (a, b) { return b.savedAt - a.savedAt; });
+      var days = {};
+      items.forEach(function (it) { (days[it.day] = days[it.day] || []).push(it); });
+      body(
+        '<h1>Saved NEWS</h1>' +
+        '<p class="lead">Stories you liked, saved or wrote a note on, by the day you saved them. They stay here even after the newspaper is deleted.</p>' +
+        '<div class="row"><button class="btn" id="svBack">← Newspapers</button></div>' +
+        (items.length ? Object.keys(days).sort().reverse().map(function (day) {
+          return '<h2>' + esc(new Date(day + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })) + '</h2>' +
+            days[day].map(function (it) {
+              var url = '';
+              if (it.blob) { url = URL.createObjectURL(it.blob); P.savedUrls.push(url); }
+              return '<details class="card paper-story saved-story" data-svid="' + esc(it.id) + '"><summary><b>' + esc(it.headline) + '</b>' +
+                '<div class="small muted">' + [it.liked ? '♥' : '', it.saved ? '🔖' : '', it.note ? '📝' : ''].filter(Boolean).join(' ') + ' ' +
+                esc([it.paper, it.paperDay, it.sectionLabel, it.page ? 'page ' + it.page : ''].filter(Boolean).join(' · ')) + '</div></summary>' +
+                '<div class="paper-body">' +
+                (url ? '<div class="cut-scroll"><div class="cut-wrap" style="--cw:' + (it.w ? Math.round(it.w) + 'px' : '100%') + '"><img src="' + url + '" alt="The saved story as printed" /></div></div>' : '') +
+                (it.note ? '<h4>My note</h4><p class="selectable">' + esc(it.note) + '</p>' : '') +
+                ((it.points || []).length ? '<h4>Key points</h4><ul class="selectable">' + it.points.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul>' : '') +
+                '<details class="cut-text"><summary class="small">Text of this story (select or copy)</summary><p class="small selectable">' + esc(it.text) + '</p>' +
+                '<button class="btn ghost sm" data-copytext>Copy text</button></details>' +
+                '<h4>Timeline</h4><div class="small paper-line" data-svline>Looking for the story\'s history…</div>' +
+                '<div class="row"><button class="btn sm" data-svnote2>📝 ' + (it.note ? 'Edit note' : 'Add a note') + '</button>' +
+                '<button class="btn ghost sm" data-svdel>Remove from Saved NEWS</button></div>' +
+                '</div></details>';
+            }).join('');
+        }).join('') : '<div class="empty">Nothing saved yet. Open a story in a newspaper and press ♡ Like, 🔖 Save or 📝 Note.</div>')
+      );
+      document.getElementById('svBack').addEventListener('click', function () { P.savedOpen = false; renderPaper(); });
+      var byId = {};
+      items.forEach(function (it) { byId[it.id] = it; });
+      Array.prototype.forEach.call(appEl.querySelectorAll('[data-svid]'), function (d) {
+        var it = byId[d.getAttribute('data-svid')];
+        wireCopyText(d);
+        d.addEventListener('toggle', function () {
+          if (!d.open) return;
+          var box = d.querySelector('[data-svline]');
+          if (box.getAttribute('data-done')) return;
+          P.hist = null;
+          paperHistory().then(function (hist) {
+            var rel = window.SSBPaper ? window.SSBPaper.related({ headline: it.headline, points: it.points || [], text: it.text || '' }, hist) : [];
+            rel = rel.filter(function (h) { return h.headline !== it.headline; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+            box.setAttribute('data-done', '1');
+            box.innerHTML = rel.length
+              ? '<ul>' + rel.map(function (h) { return '<li><b>' + esc(h.date) + '</b> · ' + esc(h.headline) + ' <span class="muted">(' + esc(h.paper) + ')</span></li>'; }).join('') + '</ul>'
+              : '<span class="muted">No other story on this yet in your papers or the News Timeline.</span>';
+          }, function () { box.textContent = 'The timeline could not be read.'; });
+        });
+        d.querySelector('[data-svnote2]').addEventListener('click', function () {
+          var n = window.prompt('Your note on this story:', it.note || '');
+          if (n === null) return;
+          it.note = String(n).trim().slice(0, 2000);
+          var keep = it.liked || it.saved || it.note;
+          (keep ? SAVED.put(it) : SAVED.remove(it.id)).then(renderSavedNews);
+        });
+        d.querySelector('[data-svdel]').addEventListener('click', function () {
+          if (!window.confirm('Remove this story from Saved NEWS?')) return;
+          SAVED.remove(it.id).then(renderSavedNews);
+        });
+      });
+    });
+  }
+
   function wirePaperStories(list) {
     Array.prototype.forEach.call(appEl.querySelectorAll('[data-story]'), function (d) {
+      wireSaveRow(d.querySelector('[data-save]'), list[+d.getAttribute('data-story')]);
+      wireCopyText(d);
       var ai = d.querySelector('[data-aibtn]');
       if (ai) ai.addEventListener('click', function () { askPaperAi(ai, list[+d.getAttribute('data-story')]); });
       var lb = d.querySelector('[data-latest]');
@@ -5313,6 +5554,7 @@
       return;
     }
     if (P.cur) return renderPaperView();
+    if (P.savedOpen) return renderSavedNews();
     if (!P.list) {
       body('<h1>Newspaper</h1><div class="empty">Opening your newspapers…</div>');
       SP.db.list().then(function (l) { P.list = l; }, function () { P.list = []; }).then(function () { if (S.view === 'paper') renderPaper(); });
@@ -5325,7 +5567,8 @@
       'Everything happens on this ' + (onPhone() ? 'phone' : 'computer') + ': the PDF is not uploaded or kept, only the text and the cut-outs of the newest ' +
       '5 papers.</p>' +
       '<div class="row" style="margin:12px 0">' +
-      '<label class="btn primary" id="paperLoadBtn">Load a newspaper PDF<input id="paperFile" type="file" accept="application/pdf,.pdf" hidden /></label></div>' +
+      '<label class="btn primary" id="paperLoadBtn">Load a newspaper PDF<input id="paperFile" type="file" accept="application/pdf,.pdf" hidden /></label>' +
+      '<button class="btn" id="paperSaved">🔖 Saved NEWS</button></div>' +
       (P.busy ? '<div class="note" id="paperBusy">' + esc(P.busy) + '</div>' : '') +
       '<h2>Your newspapers</h2>' +
       (P.list.length
@@ -5340,6 +5583,7 @@
     );
     var input = document.getElementById('paperFile');
     input.addEventListener('change', function () { if (input.files && input.files[0]) loadPaperFile(input.files[0]); });
+    document.getElementById('paperSaved').addEventListener('click', function () { P.savedOpen = true; renderPaper(); });
     Array.prototype.forEach.call(appEl.querySelectorAll('[data-popen]'), function (b) {
       b.addEventListener('click', function () {
         SP.db.get(b.getAttribute('data-popen')).then(function (p) {
@@ -8077,6 +8321,8 @@
         '</div>' +
 
         notifyCardHtml() +
+        '<h2>WAT of the hour</h2><div class="card"><div class="field"><label for="watCycle">Seconds per line<br><span class="small muted">The Home row shows every model sentence of the word in turn, then moves on to the next word.</span></label>' +
+        '<div class="ctl"><input type="number" id="watCycle" min="2" max="60" value="' + watCycleSec() + '" /><span class="muted small">sec</span></div></div></div>' +
 
         '<h2>Updates</h2>' +
         '<div class="card"><div class="row"><button class="btn" id="updateNow">Check for updates</button><span class="small muted" id="updateOut"></span></div>' +
@@ -8238,6 +8484,13 @@
       }
     });
     wireNotifyCard();
+    var wc = document.getElementById('watCycle');
+    if (wc) wc.addEventListener('change', function () {
+      var v = Math.max(2, Math.min(60, parseInt(wc.value, 10) || 5));
+      wc.value = v;
+      S.config.watCycleSec = v;
+      window.api.setConfig({ watCycleSec: v });
+    });
     var pfOpen = document.getElementById('pfOpen');
     if (pfOpen) pfOpen.addEventListener('click', function () { goto('profile'); });
     document.getElementById('aiTest').addEventListener('click', function () {
@@ -12101,6 +12354,8 @@
     // yellow notices and the green What's-new tag) in both palettes. A headline
     // fetched only for notifications (`nf`) stays off the board.
     notifyHome: function () {
+      // The row cycles every few seconds; the check reads its first line, the hour's own.
+      S.watCycle = null;
       var keep = { nb: S.config.newsBoard, shared: S.config.sharedContent, master: S.config.masterBulletin, v: S.config.whatsNewVersion, since: S.config.whatsNewSince, view: S.view };
       var notice = [{ text: 'Smoke notice for the colour check', at: '2026-12-01T00:00:00Z' }];
       S.config.sharedContent = Object.assign({}, keep.shared || {}, { bulletin: notice });

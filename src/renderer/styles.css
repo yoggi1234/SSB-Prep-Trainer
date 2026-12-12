@@ -4536,3 +4536,11 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 #ntCard .ctl { flex-wrap: wrap; gap: 6px; align-items: center; }
 .nt-warn { color: var(--danger-text); margin: 4px 0 0; }
 .nt-warn:empty { display: none; }
+
+/* Newspaper: the story's text beside its cut-out picture can be selected;
+   Like / Save / Note, and the Saved NEWS section (2026-12-12). */
+.selectable { -webkit-user-select: text; user-select: text; }
+.cut-text { margin: 6px 0 10px; }
+.cut-text .selectable { white-space: pre-wrap; max-height: 320px; overflow: auto; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.paper-save { gap: 8px; margin: 4px 0 12px; align-items: center; }
+.saved-story .cut-scroll { margin-bottom: 8px; }

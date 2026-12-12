@@ -5,6 +5,35 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-12 - WAT Mastery rules, Saved NEWS, cycling WAT of the hour, richer news (not released)
+
+Owner's five requests, done while he was away (he gave permission to work without asking):
+1. **WAT of the hour cycles** on Home: the hour's line, then every model sentence of that word with
+   the word in CAPITALS, then the next word; one line every `watCycleSec` seconds (default 5, set in
+   Settings -> WAT of the hour, 2-60). Restarts when the hour or the hour's word changes.
+2. **WAT model sentences remade** by the rules of the owner's "WAT Mastery" PDF (an action, present
+   tense, no pronouns, no modals, positive stays positive, negative gets resolved, fits every reader,
+   short). Six helpers wrote 6,695 new sentences for 1,339 words (the book's own lines were not used);
+   `D:\Claude\work\watv2\check.py` checks every rule a script can (0 problems apart from words that are
+   themselves flagged: won, lost, brought, cannot, must, try, will, you). The five style labels are gone
+   from the WAT result (numbered 1-5); the data keeps its keys. **111 new words** from the two PDFs (not
+   already in the app, spelling variants removed) are in 2 new sets with English + Hindi meanings and
+   sentences (`data/wat-hints/set-6.json`). 99% of words still give a notification line.
+3. **News notifications** pulled down show the whole headline and its section and source (`largeBody`).
+4. **Newspaper:** under each cut-out, the story's text can be selected and copied (the cut-out itself is
+   a picture); **Like / Save / Note** buttons; a **Saved NEWS** section beside "Load a newspaper PDF",
+   by day saved, each with its cut-out copy, note, key points, text and its **timeline** (related stories
+   from the papers and the News Timeline). Its own IndexedDB store (`ssb-saved-news`), so it stays when
+   the paper is deleted.
+5. **News board: 5 headlines per section**, the ten best-known newspapers first (PC and phone); the
+   digest (phone `edition.js`, PC `draft.py`) ranks stories carried by those papers higher.
+- Also: `Lecture topics 100-booklet.xlsx` (50 topic titles new to the app) for the master's import.
+- Verified: full desktop smoke 553 checks, 0 failures, 0 console errors (checks updated for the numbered
+  sentences and the cycling row). Not verified: anything on a phone
+  (not connected), Saved NEWS with a real newspaper PDF, the digest ranking on live feeds.
+
+---
+
 ## 2026-12-03 - Back to Electron 44.8.0: Smart App Control blocked 44.11.6
 
 - Smart App Control (on, enforced) blocked the unsigned ffmpeg.dll of Electron 44.11.6 (12-02 and 12-03), so the

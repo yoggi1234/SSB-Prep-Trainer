@@ -415,6 +415,12 @@
 
       // The Home news board, as 'news:board' in src/main.js.
       newsBoard: function (opts) {
+        var TOP = ['hindu', 'indian express', 'times of india', 'hindustan times', 'mint', 'economic times', 'business standard', 'tribune', 'deccan herald', 'telegraph'];
+        var paperRank = function (src) {
+          var s = String(src || '').toLowerCase();
+          for (var i = 0; i < TOP.length; i++) if (s.indexOf(TOP[i]) >= 0 || (TOP[i] === 'mint' && s.indexOf('livemint') >= 0)) return i;
+          return 99;
+        };
         if (!online()) return Promise.resolve({ ok: false, error: 'offline' });
         var sections = (opts && Array.isArray(opts.sections) ? opts.sections : []).slice(0, 14);
         var per = Math.max(1, Math.min(5, parseInt(opts && opts.per, 10) || 3));
@@ -423,8 +429,11 @@
         var chain = Promise.resolve();
         sections.forEach(function (s) {
           chain = chain.then(function () {
-            return net.googleNews(String(s.q || '') + ' when:1d', 10).then(function (rows) {
+            return net.googleNews(String(s.q || '') + ' when:1d', 25).then(function (rows) {
               var n = 0;
+              // The ten best-known newspapers first (owner, 2026-12-12).
+              rows = rows.map(function (r, i) { return { r: r, i: i, k: paperRank(r.source) }; })
+                .sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) { return x.r; });
               rows.forEach(function (r) {
                 if (n >= per) return;
                 var key = String(r.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);

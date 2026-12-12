@@ -1,0 +1,890 @@
+{
+ "abuse": {
+  "simple": "cruel or wrong use; insulting words",
+  "natural": "Wise people respond to verbal abuse with calm words.",
+  "positive": "A fair leader stops abuse within the team immediately.",
+  "leadership": "Families teach children to report any abuse to elders.",
+  "factual": "Strict laws protect children and women from abuse.",
+  "general": "Counselling helps people recover from drug abuse."
+ },
+ "adult": {
+  "simple": "a fully grown person",
+  "natural": "Every adult takes responsibility for personal health.",
+  "positive": "Adult volunteers guide young NCC cadets at camps.",
+  "leadership": "Adult children care for ageing parents at home.",
+  "factual": "Adult literacy classes help villagers read and write.",
+  "general": "Adult voters choose leaders through free elections."
+ },
+ "agreement": {
+  "simple": "a shared decision or understanding",
+  "natural": "Clear written agreements avoid confusion in deals.",
+  "positive": "A team reaches agreement through open discussion.",
+  "leadership": "Family members reach agreement on holiday plans together.",
+  "factual": "Trade agreements between nations create new jobs.",
+  "general": "Honest people honour every agreement fully."
+ },
+ "amuse": {
+  "simple": "to make someone laugh or enjoy",
+  "natural": "Funny stories amuse children before bedtime.",
+  "positive": "A light joke from a leader amuses a tired team.",
+  "leadership": "Friends amuse each other with games on long journeys.",
+  "factual": "Street performers amuse crowds at village fairs.",
+  "general": "Simple hobbies amuse the mind and reduce stress."
+ },
+ "anticipate": {
+  "simple": "to expect and prepare in advance",
+  "natural": "Smart travellers anticipate traffic and start early.",
+  "positive": "A good commander anticipates enemy moves and plans ahead.",
+  "leadership": "Parents anticipate school needs and buy supplies early.",
+  "factual": "Weather offices anticipate cyclones and warn coastal villages.",
+  "general": "Anticipating questions helps candidates prepare for interviews."
+ },
+ "apprise": {
+  "simple": "to inform someone about something",
+  "natural": "Students apprise parents of exam dates in advance.",
+  "positive": "A team leader apprises seniors of progress every week.",
+  "leadership": "Family members apprise each other of travel plans.",
+  "factual": "Officials apprise citizens of new schemes through radio.",
+  "general": "Doctors apprise patients of treatment steps clearly."
+ },
+ "around": {
+  "simple": "on every side; nearby; about",
+  "natural": "Morning joggers run around the park daily.",
+  "positive": "A leader walks around the camp to check on everyone.",
+  "leadership": "Families sit around the fire on winter nights.",
+  "factual": "Volunteers clean the area around village ponds.",
+  "general": "Trees around homes keep the air fresh and cool."
+ },
+ "ballot": {
+  "simple": "a vote or voting paper",
+  "natural": "Voters study candidates before casting a ballot.",
+  "positive": "Clubs choose captains through a secret ballot.",
+  "leadership": "Families encourage first-time voters to cast a ballot.",
+  "factual": "A secret ballot protects the freedom of every citizen.",
+  "general": "Clear ballot instructions reduce errors in voting."
+ },
+ "bath": {
+  "simple": "washing the body in water",
+  "natural": "A daily bath keeps the body clean and fresh.",
+  "positive": "Soldiers take a quick bath even in cold camps.",
+  "leadership": "Mothers give babies a warm bath every morning.",
+  "factual": "Pilgrims take a holy bath in rivers during festivals.",
+  "general": "A warm bath after exercise relaxes tired muscles."
+ },
+ "betray": {
+  "simple": "to break trust; be disloyal",
+  "natural": "Honest people keep secrets and never betray trust.",
+  "positive": "A loyal soldier never betrays the unit under pressure.",
+  "leadership": "Friends rebuild trust through honest talk after feeling betrayed.",
+  "factual": "Strict laws punish those who betray the nation.",
+  "general": "Keeping promises prevents the pain of betrayed trust."
+ },
+ "bilateral": {
+  "simple": "involving two sides",
+  "natural": "Bilateral talks help two neighbours settle disputes peacefully.",
+  "positive": "Two departments hold bilateral meetings to share work.",
+  "leadership": "Elders settle family matters through bilateral talks.",
+  "factual": "Bilateral trade boosts jobs in both nations.",
+  "general": "Bilateral exercises improve coordination between two armies."
+ },
+ "bliss": {
+  "simple": "great happiness",
+  "natural": "A quiet morning walk brings bliss to the mind.",
+  "positive": "Team members share bliss after a well-played match.",
+  "leadership": "Families find bliss in simple meals together.",
+  "factual": "Village festivals fill communities with bliss.",
+  "general": "Daily meditation brings inner bliss and calm."
+ },
+ "boredom": {
+  "simple": "feeling tired from having nothing interesting to do",
+  "natural": "New hobbies remove boredom during holidays.",
+  "positive": "A coach adds fun drills to beat boredom in practice.",
+  "leadership": "Friends plan games to end boredom on long journeys.",
+  "factual": "Community libraries help youth fight boredom with books.",
+  "general": "Reading a good book cures boredom quickly."
+ },
+ "boss": {
+  "simple": "a person in charge at work",
+  "natural": "A good boss listens to every worker.",
+  "positive": "A fair boss shares credit with the team.",
+  "leadership": "Families value a boss who gives time off for festivals.",
+  "factual": "Responsible bosses create safe workplaces for citizens.",
+  "general": "Workers update the boss regularly on progress."
+ },
+ "both": {
+  "simple": "the two together",
+  "natural": "Students balance both studies and sports.",
+  "positive": "A good captain listens to both sides before deciding.",
+  "leadership": "Both parents share household duties equally.",
+  "factual": "Both villages build a shared bridge across the river.",
+  "general": "Regular exercise helps both body and mind."
+ },
+ "brush": {
+  "simple": "a tool with bristles; to clean with one",
+  "natural": "Children brush teeth twice a day.",
+  "positive": "Painters brush village walls with bright murals for festivals.",
+  "leadership": "Families brush dust off old books during cleaning.",
+  "factual": "Folk artists use a fine brush to keep traditions alive.",
+  "general": "Regular brushing prevents tooth decay."
+ },
+ "carry": {
+  "simple": "to hold and take along",
+  "natural": "Students carry water bottles to stay hydrated.",
+  "positive": "Soldiers carry heavy packs on long marches.",
+  "leadership": "Family members carry groceries together from the market.",
+  "factual": "Ambulances carry patients quickly to hospitals.",
+  "general": "Carrying an umbrella saves people from sudden rain."
+ },
+ "casual": {
+  "simple": "relaxed and informal",
+  "natural": "People wear casual clothes on weekends for comfort.",
+  "positive": "A casual chat helps a leader know team members better.",
+  "leadership": "Friends enjoy casual meetings over tea.",
+  "factual": "Casual workers receive fair wages under labour laws.",
+  "general": "A casual evening walk relaxes the mind."
+ },
+ "charge": {
+  "simple": "cost; responsibility; to rush forward",
+  "natural": "People charge phones before stepping out of home.",
+  "positive": "A captain takes charge in tough moments.",
+  "leadership": "Elder siblings take charge of younger ones at home.",
+  "factual": "Soldiers charge forward bravely to capture a post.",
+  "general": "Public charging points help electric vehicles travel far."
+ },
+ "charm": {
+  "simple": "a pleasing quality that attracts",
+  "natural": "Polite manners add charm to daily conversations.",
+  "positive": "A leader with charm and skill inspires the team.",
+  "leadership": "Grandparents charm children with old stories.",
+  "factual": "Hill stations charm tourists with natural beauty.",
+  "general": "A warm smile adds charm to any meeting."
+ },
+ "cheat": {
+  "simple": "to act dishonestly for gain",
+  "natural": "Honest students prepare well and never cheat in exams.",
+  "positive": "A fair captain refuses to cheat even to win.",
+  "leadership": "Friends warn elders about phone scams that cheat people.",
+  "factual": "Citizens report shopkeepers who cheat on weights.",
+  "general": "Clear rules and checks stop people from cheating."
+ },
+ "child": {
+  "simple": "a young boy or girl",
+  "natural": "Every child learns faster with regular reading.",
+  "positive": "A good teacher gives every child equal attention.",
+  "leadership": "Parents give a child love and good values.",
+  "factual": "Free school meals help every child stay healthy.",
+  "general": "A child grows confident with praise for effort."
+ },
+ "choice": {
+  "simple": "the act of choosing; an option",
+  "natural": "Healthy people make smart food choices every day.",
+  "positive": "A leader explains the choices to the team clearly.",
+  "leadership": "Families respect the career choice of children.",
+  "factual": "Citizens make a choice through votes.",
+  "general": "Wise choices today shape a better tomorrow."
+ },
+ "citizen": {
+  "simple": "a member of a nation",
+  "natural": "A responsible citizen follows traffic rules daily.",
+  "positive": "Citizen groups clean beaches every weekend.",
+  "leadership": "Families raise children to be good citizens.",
+  "factual": "Every citizen votes to strengthen democracy.",
+  "general": "Alert citizens help police keep streets safe."
+ },
+ "clue": {
+  "simple": "a hint that helps solve something",
+  "natural": "Careful readers spot clues in difficult passages.",
+  "positive": "Detectives follow every clue to solve a case.",
+  "leadership": "Children enjoy treasure hunts with clues at parties.",
+  "factual": "Police use clues from CCTV to catch criminals.",
+  "general": "A small clue often leads to the right answer."
+ },
+ "coach": {
+  "simple": "a trainer; a railway carriage",
+  "natural": "A coach plans daily drills for players.",
+  "positive": "A good coach builds team spirit before matches.",
+  "leadership": "Parents act as the first coach for children.",
+  "factual": "National coaches prepare athletes for the Olympics.",
+  "general": "Passengers board the right coach by checking numbers."
+ },
+ "commitment": {
+  "simple": "a promise to do something",
+  "natural": "Daily study shows commitment to personal goals.",
+  "positive": "A leader keeps every commitment to the team.",
+  "leadership": "Family members show commitment by caring for elders.",
+  "factual": "Soldiers show lifelong commitment to the nation.",
+  "general": "Steady commitment turns plans into results."
+ },
+ "computer": {
+  "simple": "an electronic machine for work and data",
+  "natural": "Students use a computer for online learning.",
+  "positive": "Teams share files on computers to work faster.",
+  "leadership": "Families use the computer for video calls with relatives.",
+  "factual": "Village computer centres help citizens access government services.",
+  "general": "Basic computer skills improve job chances."
+ },
+ "crisis": {
+  "simple": "a time of great difficulty",
+  "natural": "Calm thinking helps people handle a crisis.",
+  "positive": "A good leader stays steady during a crisis.",
+  "leadership": "Families stand together in a financial crisis.",
+  "factual": "The nation unites to face every crisis.",
+  "general": "Emergency planning reduces damage in a crisis."
+ },
+ "criticize": {
+  "simple": "to point out faults",
+  "natural": "Wise people criticize ideas, not persons.",
+  "positive": "A good leader criticizes privately and praises publicly.",
+  "leadership": "Friends criticize gently to help each other improve.",
+  "factual": "Citizens criticize policies through peaceful debate.",
+  "general": "Accepting criticism calmly helps people grow."
+ },
+ "crude": {
+  "simple": "raw; rough, unrefined",
+  "natural": "Refineries turn crude oil into petrol and diesel.",
+  "positive": "A team polishes a crude idea into a strong plan.",
+  "leadership": "Families avoid crude language at home.",
+  "factual": "India imports crude oil to meet energy needs.",
+  "general": "A crude model helps students test ideas early."
+ },
+ "cunning": {
+  "simple": "clever in a sly way",
+  "natural": "Alert people see through cunning tricks of fraudsters.",
+  "positive": "A smart commander counters cunning enemy moves with planning.",
+  "leadership": "Parents teach children to stay alert to cunning strangers.",
+  "factual": "Cyber police track cunning online scams.",
+  "general": "Honest dealing beats cunning tricks in the long run."
+ },
+ "dare": {
+  "simple": "to have the courage to do something",
+  "natural": "Learners dare to ask questions in class.",
+  "positive": "A brave leader dares to take tough decisions.",
+  "leadership": "Friends dare each other to learn new skills.",
+  "factual": "Young citizens dare to start new businesses.",
+  "general": "Daring to start early brings faster progress."
+ },
+ "debt": {
+  "simple": "money owed to someone",
+  "natural": "Careful budgeting keeps people out of debt.",
+  "positive": "A good manager clears company debt step by step.",
+  "leadership": "Families repay debt through steady savings.",
+  "factual": "Farm loan schemes help farmers come out of debt.",
+  "general": "Paying debt on time builds a good credit record."
+ },
+ "decrease": {
+  "simple": "to make or become less",
+  "natural": "Regular exercise helps decrease extra body weight.",
+  "positive": "A team decreases errors by double-checking work.",
+  "leadership": "Families decrease electricity bills with LED bulbs.",
+  "factual": "Good roads decrease travel time between villages.",
+  "general": "Clean habits decrease the spread of germs."
+ },
+ "depend": {
+  "simple": "to rely on",
+  "natural": "Good students depend on a daily routine more than luck.",
+  "positive": "Team members depend on each other in tough tasks.",
+  "leadership": "Elderly parents depend on children for care.",
+  "factual": "Farmers depend on the monsoon for good crops.",
+  "general": "Good results depend on careful preparation."
+ },
+ "depth": {
+  "simple": "how deep something is; detail",
+  "natural": "Readers study topics in depth for real understanding.",
+  "positive": "Divers check water depth before jumping in.",
+  "leadership": "Long heart-to-heart talks add depth to friendships.",
+  "factual": "Engineers measure river depth before building bridges.",
+  "general": "Depth of knowledge helps candidates in interviews."
+ },
+ "detriment": {
+  "simple": "harm or damage",
+  "natural": "Sensible people avoid junk food to prevent detriment to health.",
+  "positive": "A leader corrects habits that cause detriment to team morale.",
+  "leadership": "Families limit screen time to avoid detriment to sleep.",
+  "factual": "Strict laws stop industries from causing detriment to rivers.",
+  "general": "Regular servicing prevents detriment to machines."
+ },
+ "disease": {
+  "simple": "an illness of the body or mind",
+  "natural": "Clean hands prevent many diseases.",
+  "positive": "Health workers track disease outbreaks in villages.",
+  "leadership": "Regular checkups help families catch disease early.",
+  "factual": "Vaccination drives protect the nation from disease.",
+  "general": "A balanced diet builds resistance against disease."
+ },
+ "divorce": {
+  "simple": "the legal end of a marriage",
+  "natural": "Counselling helps couples settle differences before divorce.",
+  "positive": "Divorced parents cooperate to raise children well.",
+  "leadership": "Relatives support members going through divorce with care.",
+  "factual": "Family courts settle divorce cases fairly.",
+  "general": "Open communication in marriage reduces the chance of divorce."
+ },
+ "due": {
+  "simple": "expected; owed; deadline",
+  "natural": "Students submit assignments before the due date.",
+  "positive": "A leader gives due credit to every member.",
+  "leadership": "Families pay electricity bills before the due date.",
+  "factual": "Citizens pay due taxes on time.",
+  "general": "Due care at work prevents accidents."
+ },
+ "effort": {
+  "simple": "hard work to do something",
+  "natural": "Daily effort builds strong study habits.",
+  "positive": "A team effort completes big projects faster.",
+  "leadership": "Families make an effort to eat dinner together.",
+  "factual": "Citizen efforts keep villages clean and green.",
+  "general": "Steady effort brings steady results."
+ },
+ "embarrass": {
+  "simple": "to make someone feel awkward",
+  "natural": "Kind people avoid jokes that embarrass others.",
+  "positive": "A good leader corrects mistakes privately to avoid embarrassing anyone.",
+  "leadership": "True friends cheer up a person after an embarrassing slip.",
+  "factual": "Respectful citizens never embarrass visitors from other regions.",
+  "general": "Good preparation saves speakers from embarrassing moments."
+ },
+ "emergency": {
+  "simple": "a sudden dangerous situation",
+  "natural": "Families keep emergency numbers near the phone.",
+  "positive": "Trained teams respond quickly in an emergency.",
+  "leadership": "Parents teach children emergency drills at home.",
+  "factual": "Emergency services serve citizens day and night.",
+  "general": "A first aid kit helps in any emergency."
+ },
+ "energy": {
+  "simple": "power to work or be active",
+  "natural": "A healthy breakfast gives energy for the day.",
+  "positive": "An active leader spreads energy across the whole team.",
+  "leadership": "Families save energy by switching off unused fans.",
+  "factual": "Solar energy powers many villages.",
+  "general": "Good sleep restores energy for the next day."
+ },
+ "ensure": {
+  "simple": "to make certain",
+  "natural": "Students ensure enough sleep before exams.",
+  "positive": "A leader ensures every member knows the task.",
+  "leadership": "Parents ensure children reach school safely.",
+  "factual": "Police ensure safety at public events.",
+  "general": "Double checks ensure correct results."
+ },
+ "extraordinary": {
+  "simple": "very unusual or remarkable",
+  "natural": "Ordinary people show extraordinary courage in emergencies.",
+  "positive": "A team achieves extraordinary results through unity.",
+  "leadership": "Families give extraordinary support to sick members.",
+  "factual": "Indian scientists do extraordinary work in space research.",
+  "general": "Daily practice turns ordinary skill into extraordinary talent."
+ },
+ "extreme": {
+  "simple": "very great; at the far end",
+  "natural": "Sensible people avoid extreme diets.",
+  "positive": "Soldiers train to survive extreme cold at high altitudes.",
+  "leadership": "Families prepare homes for extreme heat in summer.",
+  "factual": "Disaster teams help citizens in extreme weather.",
+  "general": "Balance in daily life prevents extreme stress."
+ },
+ "fall": {
+  "simple": "to drop down; a decline",
+  "natural": "Elderly people use handrails to prevent a fall.",
+  "positive": "A good team helps a member rise after a fall.",
+  "leadership": "Parents guide toddlers who fall while learning to walk.",
+  "factual": "Leaves fall in autumn and enrich the soil.",
+  "general": "Strong basics stop marks from falling in exams."
+ },
+ "fame": {
+  "simple": "being widely known",
+  "natural": "Hard work brings lasting fame to athletes.",
+  "positive": "A humble leader shares fame with the team.",
+  "leadership": "Grounded families stay simple even with fame.",
+  "factual": "Indian cuisine enjoys worldwide fame.",
+  "general": "Fame earned through honesty lasts long."
+ },
+ "farmer": {
+  "simple": "a person who grows crops",
+  "natural": "A farmer wakes early to tend crops.",
+  "positive": "Farmer groups share tools and seeds.",
+  "leadership": "Farmer families work together during harvest.",
+  "factual": "Every farmer feeds the nation through hard work.",
+  "general": "Drip irrigation saves water for the farmer."
+ },
+ "fearless": {
+  "simple": "without fear; brave",
+  "natural": "Fearless speakers practise well before speeches.",
+  "positive": "A fearless leader takes tough decisions calmly.",
+  "leadership": "Parents raise fearless children with love and trust.",
+  "factual": "Fearless soldiers protect the nation.",
+  "general": "Fearless honesty earns respect from people of every age."
+ },
+ "find": {
+  "simple": "to discover or get",
+  "natural": "Readers find new ideas in good books.",
+  "positive": "A team finds solutions through brainstorming.",
+  "leadership": "Families find joy in small celebrations.",
+  "factual": "Scientists find cures for diseases through research.",
+  "general": "Regular revision helps students find mistakes early."
+ },
+ "flag": {
+  "simple": "a cloth symbol of a nation or group",
+  "natural": "Students salute the flag at morning assembly.",
+  "positive": "Soldiers guard the regimental flag with honour.",
+  "leadership": "Families hoist the national flag on Independence Day.",
+  "factual": "The national flag unites citizens of every region.",
+  "general": "A green flag signals the start of a race."
+ },
+ "food": {
+  "simple": "what people eat for nourishment",
+  "natural": "Fresh home-cooked food keeps the body healthy.",
+  "positive": "Volunteers distribute food to flood victims.",
+  "leadership": "Families share food with neighbours during festivals.",
+  "factual": "Farmers grow food for the whole nation.",
+  "general": "Avoiding food waste saves money and resources."
+ },
+ "frame": {
+  "simple": "a border or structure; to form",
+  "natural": "Families frame old photos to keep memories alive.",
+  "positive": "A team frames clear rules before a project.",
+  "leadership": "Strong frames keep houses safe in earthquakes.",
+  "factual": "Lawmakers frame policies for public welfare.",
+  "general": "A positive frame of mind helps in exams."
+ },
+ "further": {
+  "simple": "more; at a greater distance",
+  "natural": "Graduates pursue further studies for better careers.",
+  "positive": "A leader plans further steps after each milestone.",
+  "leadership": "Families save money for the further education of children.",
+  "factual": "New railway lines take development further into villages.",
+  "general": "Regular practice takes skills further every day."
+ },
+ "gift": {
+  "simple": "something given freely; a talent",
+  "natural": "Friends exchange handmade gifts on birthdays.",
+  "positive": "A team leader gives a small gift to reward effort.",
+  "leadership": "Children give gifts to parents on anniversaries.",
+  "factual": "Blood donors give the gift of life to patients.",
+  "general": "A gift for music grows stronger with practice."
+ },
+ "grave": {
+  "simple": "serious; a burial place",
+  "natural": "Doctors treat grave injuries quickly in emergencies.",
+  "positive": "A calm leader handles grave situations with care.",
+  "leadership": "Families visit the graves of ancestors to pay respect.",
+  "factual": "The nation honours soldiers at war graves.",
+  "general": "Early action prevents grave health problems."
+ },
+ "guidance": {
+  "simple": "help and advice",
+  "natural": "Students seek guidance from teachers on careers.",
+  "positive": "A mentor gives guidance to new team members.",
+  "leadership": "Elders offer guidance to young family members.",
+  "factual": "Counselling centres give guidance to youth.",
+  "general": "Proper guidance saves time and effort."
+ },
+ "hatred": {
+  "simple": "intense dislike",
+  "natural": "Kind words reduce hatred between people.",
+  "positive": "A wise leader replaces hatred with dialogue.",
+  "leadership": "Families teach children to answer hatred with kindness.",
+  "factual": "Interfaith events remove hatred among communities.",
+  "general": "Forgiveness frees the mind from hatred."
+ },
+ "hospital": {
+  "simple": "a place for treating the sick",
+  "natural": "Patients visit the hospital for regular checkups.",
+  "positive": "Hospital staff work as a team in emergencies.",
+  "leadership": "Families visit sick relatives in the hospital.",
+  "factual": "New hospitals bring healthcare to rural areas.",
+  "general": "Clean and well-run hospitals reduce infections among patients."
+ },
+ "hostile": {
+  "simple": "unfriendly; aggressive",
+  "natural": "Calm replies soften hostile arguments.",
+  "positive": "Soldiers stay alert in hostile terrain.",
+  "leadership": "Friends support a newcomer facing a hostile crowd.",
+  "factual": "Diplomats turn hostile relations into dialogue.",
+  "general": "Good preparation helps people handle hostile questions."
+ },
+ "huge": {
+  "simple": "very big",
+  "natural": "Small daily savings grow into a huge fund.",
+  "positive": "A united team handles huge tasks easily.",
+  "leadership": "Families gather for huge feasts at weddings.",
+  "factual": "India builds huge dams for power and irrigation.",
+  "general": "Regular practice brings huge improvement."
+ },
+ "hurt": {
+  "simple": "to cause pain; injured",
+  "natural": "Kind people apologise quickly after hurting someone.",
+  "positive": "A team helps a hurt player off the field safely.",
+  "leadership": "Friends comfort each other when feelings are hurt.",
+  "factual": "Volunteers carry hurt people to hospitals after accidents.",
+  "general": "Warm-up exercises keep players from getting hurt."
+ },
+ "husband": {
+  "simple": "a married man",
+  "natural": "A caring husband shares household chores.",
+  "positive": "A husband and wife plan family budgets together.",
+  "leadership": "A husband supports the career goals of a working wife.",
+  "factual": "Husbands and wives vote together in village elections.",
+  "general": "A respectful husband listens to the views of the family."
+ },
+ "ideal": {
+  "simple": "perfect; a high standard",
+  "natural": "Early morning is an ideal time to study.",
+  "positive": "A leader sets an ideal example for the team.",
+  "leadership": "Parents act as ideal role models for children.",
+  "factual": "Freedom fighters stand as ideals for citizens.",
+  "general": "Ideal conditions help crops grow well."
+ },
+ "ignore": {
+  "simple": "to pay no attention to",
+  "natural": "Focused students ignore distractions during study.",
+  "positive": "A good leader never ignores complaints from the team.",
+  "leadership": "Mature friends ignore small faults.",
+  "factual": "Responsible citizens never ignore an injured person on roads.",
+  "general": "Ignoring rumours keeps the mind calm."
+ },
+ "injury": {
+  "simple": "harm to the body",
+  "natural": "Proper warm-up prevents injury during exercise.",
+  "positive": "Team doctors treat player injuries quickly.",
+  "leadership": "Families keep first aid kits for minor injuries.",
+  "factual": "Helmet laws reduce head injuries on roads.",
+  "general": "Rest and physiotherapy speed up recovery from injury."
+ },
+ "interview": {
+  "simple": "a formal meeting with questions",
+  "natural": "Candidates prepare well before an interview.",
+  "positive": "A panel conducts interviews to select the best people.",
+  "leadership": "Families encourage children before job interviews.",
+  "factual": "Journalists interview citizens on public issues.",
+  "general": "Mock interviews build confidence in candidates."
+ },
+ "library": {
+  "simple": "a place with books to read or borrow",
+  "natural": "Students visit the library to read daily.",
+  "positive": "Volunteers run free libraries in villages.",
+  "leadership": "Families build a small home library for children.",
+  "factual": "Public libraries spread knowledge among citizens.",
+  "general": "A quiet library improves focus."
+ },
+ "lift": {
+  "simple": "to raise; an elevator",
+  "natural": "Athletes lift weights to build strength.",
+  "positive": "A coach lifts team spirit with encouraging words.",
+  "leadership": "Neighbours lift heavy items for elderly people.",
+  "factual": "Rescue teams lift trapped people from debris.",
+  "general": "A helping hand lifts people out of difficult times."
+ },
+ "like": {
+  "simple": "to enjoy; similar to",
+  "natural": "Children like stories with a moral at bedtime.",
+  "positive": "Team members like a leader who listens.",
+  "leadership": "Friends like sharing meals on weekends.",
+  "factual": "Citizens like clean parks and join cleaning drives.",
+  "general": "Like-minded people form clubs to serve society."
+ },
+ "logical": {
+  "simple": "based on clear reasoning",
+  "natural": "Logical thinking helps solve maths problems.",
+  "positive": "A leader makes logical decisions based on facts.",
+  "leadership": "Families plan monthly expenses in a logical way.",
+  "factual": "Logical policies help the nation use resources well.",
+  "general": "Logical steps make complex tasks simple."
+ },
+ "loss": {
+  "simple": "losing something; damage",
+  "natural": "Athletes study each loss to improve the next game.",
+  "positive": "A good captain lifts team morale after a loss.",
+  "leadership": "Families support each other after the loss of a loved one.",
+  "factual": "Crop insurance protects farmers from heavy loss.",
+  "general": "Regular backups prevent data loss."
+ },
+ "main": {
+  "simple": "most important; chief",
+  "natural": "Students focus on main points while revising.",
+  "positive": "A leader explains the main goal before a task.",
+  "leadership": "Families gather in the main hall for festivals.",
+  "factual": "The main road connects villages to the city.",
+  "general": "Clear thinking separates main issues from minor ones."
+ },
+ "maintain": {
+  "simple": "to keep in good condition",
+  "natural": "People maintain a diary to track daily goals.",
+  "positive": "A team maintains discipline during long drills.",
+  "leadership": "Families maintain good relations with neighbours.",
+  "factual": "Citizens maintain cleanliness in public places.",
+  "general": "Regular servicing maintains vehicles in good condition."
+ },
+ "mark": {
+  "simple": "a sign; a score; to note",
+  "natural": "Students mark key points in textbooks.",
+  "positive": "A team leader marks progress on a chart.",
+  "leadership": "Families mark birthdays with small celebrations.",
+  "factual": "Citizens mark Republic Day with parades.",
+  "general": "Good marks follow steady revision."
+ },
+ "mistake": {
+  "simple": "an error",
+  "natural": "Learners note each mistake and correct the method.",
+  "positive": "A good leader owns team mistakes openly.",
+  "leadership": "Friends forgive each other for small mistakes.",
+  "factual": "Citizens report mistakes in voter lists for correction.",
+  "general": "Rechecking answers reduces careless mistakes."
+ },
+ "mistrust": {
+  "simple": "lack of trust",
+  "natural": "Honest actions remove mistrust between people.",
+  "positive": "A leader clears mistrust through open meetings.",
+  "leadership": "Family members talk openly to end mistrust.",
+  "factual": "Transparent governance reduces public mistrust.",
+  "general": "Keeping promises ends mistrust quickly."
+ },
+ "morning": {
+  "simple": "the early part of the day",
+  "natural": "A morning walk refreshes body and mind.",
+  "positive": "Soldiers start each morning with physical training.",
+  "leadership": "Families share morning tea together.",
+  "factual": "Morning assemblies teach discipline to students.",
+  "general": "Planning in the morning keeps the day organised."
+ },
+ "mystery": {
+  "simple": "something not yet understood",
+  "natural": "Readers enjoy mystery novels in free time.",
+  "positive": "Detectives solve a mystery by following clues.",
+  "leadership": "Friends solve mystery puzzles together for fun.",
+  "factual": "Scientists explore the mystery of space.",
+  "general": "Curiosity turns a mystery into new knowledge."
+ },
+ "numbering": {
+  "simple": "giving numbers in order",
+  "natural": "Clear numbering of pages keeps notes organised.",
+  "positive": "A team uses numbering to track tasks.",
+  "leadership": "Families use numbering on boxes while shifting homes.",
+  "factual": "House numbering helps postmen deliver letters in villages.",
+  "general": "Proper numbering of answers helps examiners."
+ },
+ "pack": {
+  "simple": "to put things in a bag; a group",
+  "natural": "Travellers pack light for long journeys.",
+  "positive": "Soldiers pack gear neatly before a march.",
+  "leadership": "Families pack food for train journeys.",
+  "factual": "Volunteers pack relief kits for flood victims.",
+  "general": "Packing the night before saves morning time."
+ },
+ "part": {
+  "simple": "a piece; a role",
+  "natural": "Students divide the syllabus into small parts.",
+  "positive": "Every member plays a part in team success.",
+  "leadership": "Each family member does a part in household chores.",
+  "factual": "Citizens take part in elections.",
+  "general": "Regular checking of each part keeps machines running."
+ },
+ "passion": {
+  "simple": "strong love for something",
+  "natural": "Passion for reading builds knowledge.",
+  "positive": "A coach with passion inspires players.",
+  "leadership": "Parents support the passion of children for sports.",
+  "factual": "Soldiers serve the nation with passion.",
+  "general": "Passion and practice create excellence."
+ },
+ "police": {
+  "simple": "officials who keep law and order",
+  "natural": "Police patrol streets to keep people safe.",
+  "positive": "Police teams work together during festivals.",
+  "leadership": "Families call the police in emergencies.",
+  "factual": "Community policing builds trust with citizens.",
+  "general": "Police training builds fitness and discipline."
+ },
+ "politics": {
+  "simple": "activities of governing a country",
+  "natural": "Young citizens follow politics through newspapers.",
+  "positive": "Honest leaders bring clean values into politics.",
+  "leadership": "Families discuss politics respectfully at dinner.",
+  "factual": "Healthy politics based on debate strengthens democracy.",
+  "general": "Knowledge of politics helps voters choose wisely."
+ },
+ "population": {
+  "simple": "the number of people in a place",
+  "natural": "City planners study population to plan schools and hospitals.",
+  "positive": "Health teams survey village population for vaccine drives.",
+  "leadership": "Small families help control population growth.",
+  "factual": "A skilled population boosts national growth.",
+  "general": "Public transport serves a growing population efficiently."
+ },
+ "practice": {
+  "simple": "repeated doing to improve",
+  "natural": "Daily practice sharpens skills in sports and studies.",
+  "positive": "A team holds practice sessions before matches.",
+  "leadership": "Families encourage music practice at home.",
+  "factual": "NCC cadets practise drill for Republic Day.",
+  "general": "Regular practice before a stage show builds confidence."
+ },
+ "predict": {
+  "simple": "to say in advance what happens next",
+  "natural": "Weather apps predict rain for daily planning.",
+  "positive": "A coach predicts opponent tactics through match videos.",
+  "leadership": "Farmers predict monsoon timing using traditional signs.",
+  "factual": "Scientists predict cyclones to warn coastal citizens.",
+  "general": "Careful study helps predict exam patterns."
+ },
+ "provide": {
+  "simple": "to give or supply",
+  "natural": "Parents provide healthy meals to children.",
+  "positive": "A leader provides clear guidance to the team.",
+  "leadership": "Neighbours provide help during emergencies.",
+  "factual": "Government schemes provide housing for the poor.",
+  "general": "Trees provide shade and fresh air."
+ },
+ "raise": {
+  "simple": "to lift; to bring up",
+  "natural": "Students raise hands to ask questions.",
+  "positive": "A leader raises team morale before tough tasks.",
+  "leadership": "Parents raise children with good values.",
+  "factual": "Volunteers raise funds for flood relief.",
+  "general": "Regular exercise raises energy levels."
+ },
+ "reach": {
+  "simple": "to arrive at; to get to",
+  "natural": "Punctual people reach work on time.",
+  "positive": "A team reaches goals through planning.",
+  "leadership": "Families reach out to relatives during festivals.",
+  "factual": "Mobile clinics reach remote villages.",
+  "general": "Steady effort helps students reach high scores."
+ },
+ "refrain": {
+  "simple": "to stop oneself from doing",
+  "natural": "Healthy people refrain from junk food.",
+  "positive": "A leader refrains from favouritism in the team.",
+  "leadership": "Friends refrain from gossip about others.",
+  "factual": "Citizens refrain from littering in public places.",
+  "general": "Refraining from anger keeps relations smooth."
+ },
+ "reputation": {
+  "simple": "how others see someone",
+  "natural": "Honest work builds a good reputation.",
+  "positive": "A team earns a reputation through fair play.",
+  "leadership": "Good conduct protects family reputation in society.",
+  "factual": "Indian soldiers hold a strong reputation in UN missions.",
+  "general": "Timely delivery builds the reputation of a business."
+ },
+ "rival": {
+  "simple": "a competitor",
+  "natural": "Athletes respect rivals and learn from rival strengths.",
+  "positive": "A captain shakes hands with rivals after a match.",
+  "leadership": "Friendly rivals push each other to improve.",
+  "factual": "Rival parties debate policies in Parliament.",
+  "general": "A strong rival brings out the best effort."
+ },
+ "river": {
+  "simple": "a large natural stream of water",
+  "natural": "Villagers use river water for farming.",
+  "positive": "Volunteers clean river banks every month.",
+  "leadership": "Families picnic near the river on holidays.",
+  "factual": "Rivers like the Ganga support millions of citizens.",
+  "general": "River dams provide water and electricity."
+ },
+ "school": {
+  "simple": "a place for learning",
+  "natural": "Children walk to school with friends each morning.",
+  "positive": "School teams compete in inter-school games.",
+  "leadership": "Parents attend school meetings regularly.",
+  "factual": "Village schools educate future citizens.",
+  "general": "School libraries build reading habits."
+ },
+ "science": {
+  "simple": "knowledge from study and experiments",
+  "natural": "Students learn science through experiments.",
+  "positive": "Science clubs work on group projects.",
+  "leadership": "Families watch science shows together.",
+  "factual": "Science helps the nation grow in technology.",
+  "general": "Science explains everyday events clearly."
+ },
+ "sea": {
+  "simple": "a large body of salt water",
+  "natural": "Fishermen sail into the sea at dawn.",
+  "positive": "Navy ships guard the sea borders.",
+  "leadership": "Families enjoy sea beaches during holidays.",
+  "factual": "Coastal villages depend on the sea for income.",
+  "general": "Clean sea beaches attract tourists."
+ },
+ "sleepy": {
+  "simple": "feeling tired and wanting sleep",
+  "natural": "Sleepy students take a short walk to stay alert.",
+  "positive": "A team leader rotates duties so sleepy members rest.",
+  "leadership": "Parents settle sleepy children with bedtime stories.",
+  "factual": "Highway rest stops help sleepy drivers avoid accidents.",
+  "general": "An early bedtime prevents sleepy mornings."
+ },
+ "smile": {
+  "simple": "a happy expression of the face",
+  "natural": "A smile starts the day on a positive note.",
+  "positive": "A smiling leader calms a nervous team.",
+  "leadership": "Friends greet each other with a smile.",
+  "factual": "Citizens welcome tourists with a smile.",
+  "general": "A smile reduces stress in tough moments."
+ },
+ "suppose": {
+  "simple": "to assume or think",
+  "natural": "Planners suppose the worst case and prepare backups.",
+  "positive": "A commander supposes various threats and plans responses.",
+  "leadership": "Parents suppose sudden emergencies and keep savings ready.",
+  "factual": "Scientists suppose a theory and test the idea through experiments.",
+  "general": "Students suppose likely exam questions and practise answers."
+ },
+ "training": {
+  "simple": "teaching of skills",
+  "natural": "Daily training on the running track builds stamina.",
+  "positive": "A team goes through tough training before matches.",
+  "leadership": "Families support members during training camps.",
+  "factual": "Military training prepares soldiers to serve the nation.",
+  "general": "Skill training creates job opportunities."
+ },
+ "trap": {
+  "simple": "a device or trick to catch",
+  "natural": "Alert people avoid online fraud traps.",
+  "positive": "Soldiers detect enemy traps during patrols.",
+  "leadership": "Parents warn children about the trap of bad company.",
+  "factual": "Forest teams remove poacher traps to save wildlife.",
+  "general": "Farmers use simple traps to protect crops from pests."
+ },
+ "tree": {
+  "simple": "a tall woody plant",
+  "natural": "A tree near the house gives cool shade.",
+  "positive": "NCC units adopt a tree to water every week.",
+  "leadership": "Children plant a tree on birthdays.",
+  "factual": "Every village tree helps fight climate change.",
+  "general": "A neem tree provides natural medicine."
+ },
+ "unhappy": {
+  "simple": "not happy; sad",
+  "natural": "A walk in nature lifts an unhappy mood.",
+  "positive": "A good leader listens to unhappy team members.",
+  "leadership": "Friends cheer up an unhappy friend with care.",
+  "factual": "Helplines support unhappy citizens through counselling.",
+  "general": "Gratitude habits reduce unhappy feelings."
+ },
+ "waiting": {
+  "simple": "staying until something happens",
+  "natural": "Patient people read books while waiting.",
+  "positive": "A team uses waiting time to plan ahead.",
+  "leadership": "Families keep elders company in hospital waiting rooms.",
+  "factual": "Clean waiting halls at stations serve passengers well.",
+  "general": "Calm waiting prevents rushed decisions."
+ },
+ "worse": {
+  "simple": "more bad",
+  "natural": "Early treatment stops illness from getting worse.",
+  "positive": "A calm leader acts fast before problems get worse.",
+  "leadership": "Friends talk honestly before misunderstandings grow worse.",
+  "factual": "Timely repairs keep village roads from getting worse.",
+  "general": "Regular revision stops weak subjects from becoming worse."
+ },
+ "worship": {
+  "simple": "to show devotion to God",
+  "natural": "Devotees worship at temples every morning.",
+  "positive": "Communities organise worship with discipline and order.",
+  "leadership": "Families worship together during festivals.",
+  "factual": "India respects every place of worship.",
+  "general": "Worship brings peace and calm to the mind."
+ }
+}

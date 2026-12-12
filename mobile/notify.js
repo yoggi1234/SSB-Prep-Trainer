@@ -55,7 +55,9 @@
       id: n.id,
       title: String(n.title || ''),
       body: String(n.body || ''),
-      largeBody: String(n.body || ''),
+      // Pulled down, a News notification shows the whole headline and where it
+      // is from under the short line (owner, 2026-12-12: "3 lines more").
+      largeBody: String(n.largeBody || n.body || ''),
       channelId: CHANNEL,
       smallIcon: 'ic_stat_ssb',
       iconColor: '#64bf71',

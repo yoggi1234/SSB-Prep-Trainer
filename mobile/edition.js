@@ -1301,8 +1301,11 @@
         c.score = b[1];
         buckets[b[0].name].push(c);
       });
+      // Stories carried by a big newspaper come first (owner, 2026-12-12).
+      var PAPERS = /hindu|indian express|times of india|hindustan times|mint|economic times|business standard|tribune|deccan herald|telegraph/i;
       var rank = function (c) {
-        return c.score * 2 + Math.min(c.sources.length, 6) * 2 + (c.kind === 'pdf' ? 4 : 0) + (c.summary ? 1 : 0);
+        var paper = (c.sources || []).some(function (s) { return PAPERS.test(String(s)); }) ? 6 : 0;
+        return c.score * 2 + Math.min(c.sources.length, 6) * 2 + (c.kind === 'pdf' ? 4 : 0) + (c.summary ? 1 : 0) + paper;
       };
       Object.keys(buckets).forEach(function (k) { buckets[k].sort(function (a, b) { return rank(b) - rank(a); }); });
 

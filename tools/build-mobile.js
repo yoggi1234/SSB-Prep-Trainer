@@ -121,6 +121,7 @@ function main() {
     'wat-hints/set-3.json',
     'wat-hints/set-4.json',
     'wat-hints/set-5.json',
+    'wat-hints/set-6.json',
     'wat-meanings.json',
     'tat-stories.json'
   ];

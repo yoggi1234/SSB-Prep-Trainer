@@ -600,7 +600,7 @@
         var got = newsLine(h.title, input.words || []);
         if (!got || seen[got.text]) return;
         seen[got.text] = 1;
-        pairs.push({ text: got.text, word: got.word, title: got.title, link: h.link || '', section: h.section || '', lastAt: -Infinity });
+        pairs.push({ text: got.text, word: got.word, title: got.title, link: h.link || '', section: h.section || '', long: newsLong(got.text, got.title, h), lastAt: -Infinity });
       });
       // A fixed order, whatever order the board fetched them in.
       pairs.sort(function (a, b) { return a.text < b.text ? -1 : a.text > b.text ? 1 : 0; });
@@ -618,7 +618,7 @@
           var p = pairs[(start + k) % pairs.length];
           if (t - p.lastAt < 6 * HOUR) continue;
           p.lastAt = t;
-          out.push({ id: base + i * 2 + 1, at: t + 30 * 1000, kind: 'news', title: 'News', body: p.text, extra: { kind: 'news', word: p.word, line: p.text, title: p.title, link: p.link, slot: t } });
+          out.push({ id: base + i * 2 + 1, at: t + 30 * 1000, kind: 'news', title: 'News', body: p.text, largeBody: p.long, extra: { kind: 'news', word: p.word, line: p.text, title: p.title, link: p.link, slot: t } });
           break;
         }
       }
@@ -626,7 +626,16 @@
     return out;
   }
 
+  // The pulled-down text of a News notification: the short line, then the
+  // whole headline and where it is from, so the reader knows what it is about.
+  function newsLong(line, title, h) {
+    h = h || {};
+    var from = [h.label || '', h.source || ''].filter(Boolean).join(' · ');
+    return String(line || '') + '\n\n' + String(title || h.title || '') + (from ? '\n— ' + from : '');
+  }
+
   var api = {
+    newsLong: newsLong,
     MIN_WORDS: MIN_WORDS,
     MAX_WORDS: MAX_WORDS,
     DEFAULTS: DEFAULTS,

@@ -340,9 +340,13 @@ def collect(cfg, date, pdfs=(), war=None, expect=(), no_web=False, log=print, pr
             continue
         c["score"] = sc
         buckets[best["name"]].append(c)
+    # Stories carried by one of the big newspapers come first (owner, 2026-12-12).
+    papers = re.compile(r"hindu|indian express|times of india|hindustan times|mint|economic times|"
+                        r"business standard|tribune|deccan herald|telegraph", re.I)
     for name, b in buckets.items():
         b.sort(key=lambda c: (c["score"] * 2 + min(len(c["sources"]), 6) * 2 + (4 if c["kind"] == "pdf" else 0)
-                              + (1 if c.get("summary") else 0)), reverse=True)
+                              + (1 if c.get("summary") else 0)
+                              + (6 if any(papers.search(str(s)) for s in c["sources"]) else 0)), reverse=True)
     state_stories.sort(key=lambda c: (len(c["sources"]), bool(c.get("summary"))), reverse=True)
 
     # 6. full text for lead stories (free; skipped if blocked)

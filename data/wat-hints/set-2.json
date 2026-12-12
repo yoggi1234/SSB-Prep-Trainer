@@ -1,482 +1,482 @@
 {
-  "admire": {
-    "simple": "to respect and like someone greatly",
-    "natural": "He admired the officer's calm manner at the gate.",
-    "positive": "We admire people who stay kind when they have power.",
-    "leadership": "A leader earns admiration by doing the hard work himself first.",
-    "factual": "The unit admired the cadet who completed the march with a sprained ankle.",
-    "general": "I admire the way she handles difficult customers."
-  },
-  "concern": {
-    "simple": "worry, or care about something",
-    "natural": "Her concern showed in the questions she asked.",
-    "positive": "Showing concern early prevents small problems from growing.",
-    "leadership": "A leader listens to a junior's concern before giving orders.",
-    "factual": "Safety is the main concern during night training.",
-    "general": "He raised a concern about the seating arrangement."
-  },
-  "decide": {
-    "simple": "to choose after thinking",
-    "natural": "He decided quickly and then stood by it.",
-    "positive": "Deciding on time is better than deciding perfectly late.",
-    "leadership": "A leader decides with the facts he has, then takes responsibility.",
-    "factual": "The committee decided to postpone the event by one week.",
-    "general": "I decided to walk instead of waiting for the bus."
-  },
-  "knowledge": {
-    "simple": "what you know and understand",
-    "natural": "His knowledge of the area saved the team time.",
-    "positive": "Knowledge shared with others multiplies in value.",
-    "leadership": "A leader builds the team's knowledge instead of guarding his own.",
-    "factual": "Knowledge of first aid is compulsory for all instructors.",
-    "general": "Her knowledge of films is amazing."
-  },
-  "group": {
-    "simple": "a number of people together",
-    "natural": "He joined the group and listened before speaking.",
-    "positive": "A group achieves more when every voice is heard.",
-    "leadership": "The leader divided the group into pairs for the search.",
-    "factual": "The group had twelve members and one guide.",
-    "general": "Our study group meets every Thursday."
-  },
-  "confidence": {
-    "simple": "belief in yourself",
-    "natural": "Her confidence grew with every successful attempt.",
-    "positive": "Confidence built on practice never feels false.",
-    "leadership": "A leader builds confidence in others by trusting them with real tasks.",
-    "factual": "The candidate answered with confidence and clear reasoning.",
-    "general": "He spoke with confidence at the meeting."
-  },
-  "value": {
-    "simple": "worth, or to think highly of something",
-    "natural": "He valued the time his parents gave him.",
-    "positive": "Values guide a person when rules are not watching.",
-    "leadership": "A leader values honest feedback more than flattery.",
-    "factual": "The value of the old coin had risen sharply.",
-    "general": "This watch is good value for the price."
-  },
-  "improve": {
-    "simple": "to make or become better",
-    "natural": "He improved a little every day without noticing it.",
-    "positive": "Anyone can improve with honest practice and patience.",
-    "leadership": "The leader improved the routine after hearing the team's complaints.",
-    "factual": "The unit's timing improved by forty seconds in a month.",
-    "general": "My handwriting improved after I slowed down."
-  },
-  "humble": {
-    "simple": "not proud or boastful",
-    "natural": "He stayed humble even after the award.",
-    "positive": "A humble person learns faster than a proud one.",
-    "leadership": "A leader stays humble enough to say he was wrong.",
-    "factual": "The general was known for his humble lifestyle.",
-    "general": "The hut was small and humble but very clean."
-  },
-  "zeal": {
-    "simple": "great energy and enthusiasm",
-    "natural": "He attacked the task with zeal from the first minute.",
-    "positive": "Zeal turns ordinary work into something people notice.",
-    "leadership": "The leader's zeal lifted the whole team on the hardest day.",
-    "factual": "The volunteers worked with zeal throughout the camp.",
-    "general": "She cleaned the kitchen with unexpected zeal."
-  },
-  "sympathy": {
-    "simple": "feeling sorry for someone's trouble",
-    "natural": "He offered sympathy before offering advice.",
-    "positive": "Sympathy with action becomes real help.",
-    "leadership": "A leader shows sympathy without lowering the standard.",
-    "factual": "The letter expressed sympathy for the families of the injured.",
-    "general": "You have my sympathy after such a long week."
-  },
-  "virtue": {
-    "simple": "a good quality of character",
-    "natural": "He trusted her virtue more than her words.",
-    "positive": "Patience is a virtue that wins long battles.",
-    "leadership": "A leader's first virtue is fairness under pressure.",
-    "factual": "Honesty is listed among the core virtues in every culture.",
-    "general": "There is some virtue in waiting a day before replying."
-  },
-  "hesitate": {
-    "simple": "to wait because you are unsure",
-    "natural": "He hesitated for a second, then stepped forward.",
-    "positive": "A short hesitation can prevent a long mistake.",
-    "leadership": "A leader acts when the moment arrives but does not act blindly.",
-    "factual": "The driver hesitated at the crossing and avoided the accident.",
-    "general": "Do not hesitate to call if you need help."
-  },
-  "waste": {
-    "simple": "to use badly or throw away",
-    "natural": "He hated to waste a single moment of the day.",
-    "positive": "Avoiding waste is a habit that builds discipline.",
-    "leadership": "The leader stopped the waste of fuel by planning the route.",
-    "factual": "The unit recycled water to avoid waste during the camp.",
-    "general": "Do not waste the food left on your plate."
-  },
-  "fortune": {
-    "simple": "luck, or a large amount of money",
-    "natural": "He counted his good fortune and thanked his teachers.",
-    "positive": "Fortune favours the person who is ready for it.",
-    "leadership": "A leader does not depend on fortune, but on preparation.",
-    "factual": "The family made a fortune in the textile trade.",
-    "general": "We had the good fortune to find the shop open."
-  },
-  "demand": {
-    "simple": "to ask firmly, or a strong request",
-    "natural": "He demanded a clear answer from the seniors.",
-    "positive": "A fair demand made calmly is easier to meet.",
-    "leadership": "A leader demands effort, not perfection.",
-    "factual": "The union demanded a review of the working hours.",
-    "general": "This job demands a lot of patience."
-  },
-  "neglect": {
-    "simple": "to fail to care for something",
-    "natural": "He noticed the machine was neglected and oiled it.",
-    "positive": "Small attention now prevents great neglect later.",
-    "leadership": "A leader never neglects the quiet member of the team.",
-    "factual": "The report blamed the delay on years of neglect.",
-    "general": "Do not neglect your health for work."
-  },
-  "love": {
-    "simple": "deep affection",
-    "natural": "He loved the sea from the first time he saw it.",
-    "positive": "Love shown through small actions outlasts words.",
-    "leadership": "A leader shows love for the team through fairness and care.",
-    "factual": "He loved teaching and taught for forty years.",
-    "general": "I love the smell of rain on dry earth."
-  },
-  "purpose": {
-    "simple": "the reason something is done",
-    "natural": "He asked the purpose before starting the task.",
-    "positive": "A clear purpose makes hard work feel light.",
-    "leadership": "A leader gives the team a purpose, not just orders.",
-    "factual": "The purpose of the drill was to test reaction time.",
-    "general": "The purpose of this meeting is to plan the trip."
-  },
-  "appreciate": {
-    "simple": "to recognise the value of something",
-    "natural": "He appreciated the help he received at the start.",
-    "positive": "People appreciate sincere thanks more than gifts.",
-    "leadership": "A leader appreciates effort in public and corrects in private.",
-    "factual": "The report appreciated the team's speed in the rescue.",
-    "general": "I appreciate you waiting for me."
-  },
-  "limit": {
-    "simple": "the point beyond which something stops",
-    "natural": "He knew his limit and rested before it.",
-    "positive": "Knowing your limit is strength, not weakness.",
-    "leadership": "A leader respects the team's limits and plans around them.",
-    "factual": "The speed limit on the highway is eighty kilometres an hour.",
-    "general": "There is a limit to how many calls I can take."
-  },
-  "vice": {
-    "simple": "a bad habit or moral fault",
-    "natural": "He corrected the vice before it became a habit.",
-    "positive": "Every vice can be replaced with a better routine.",
-    "leadership": "A leader checks his own vices before pointing at others.",
-    "factual": "Gambling is treated as a vice in most traditions.",
-    "general": "Sleeping late has become a vice for me."
-  },
-  "discover": {
-    "simple": "to find something for the first time",
-    "natural": "He discovered the leak before it damaged the store.",
-    "positive": "Every mistake helps you discover a better method.",
-    "leadership": "A leader discovers the real cause before blaming anyone.",
-    "factual": "The engineer discovered the fault during the routine check.",
-    "general": "I discovered a new tea shop near the office."
-  },
-  "remove": {
-    "simple": "to take something away",
-    "natural": "He removed the obstacle and carried on.",
-    "positive": "Removing excuses is the fastest way to improve.",
-    "leadership": "The leader removed the team's biggest difficulty first.",
-    "factual": "The debris was removed from the road within an hour.",
-    "general": "Please remove your shoes at the door."
-  },
-  "opportunity": {
-    "simple": "a chance to do something",
-    "natural": "He took the opportunity before it passed.",
-    "positive": "An opportunity shared with others often grows bigger.",
-    "leadership": "A leader gives the opportunity to the person who needs it most.",
-    "factual": "The scholarship offers an opportunity to study abroad.",
-    "general": "The holiday is a good opportunity to meet family."
-  },
-  "empty": {
-    "simple": "having nothing inside",
-    "natural": "He found the room empty and waited outside.",
-    "positive": "An empty page is a fresh start, not a failure.",
-    "leadership": "A leader notices the empty seat and asks why it is empty.",
-    "factual": "The tank was empty after the long journey.",
-    "general": "The market was empty in the afternoon heat."
-  },
-  "favour": {
-    "simple": "an act of kindness, or to prefer",
-    "natural": "He did the favour without expecting anything back.",
-    "positive": "A favour given freely returns in unexpected ways.",
-    "leadership": "A leader never shows favour to one person over another.",
-    "factual": "The rules do not allow favour to any candidate.",
-    "general": "Can you do me a favour and hold this bag?"
-  },
-  "zenith": {
-    "simple": "the highest point",
-    "natural": "He reached his zenith after years of steady work.",
-    "positive": "The zenith is reached by many small steps, not one leap.",
-    "leadership": "A leader plans for the day after the team's zenith.",
-    "factual": "The sun is at its zenith at noon.",
-    "general": "Their friendship was at its zenith that summer."
-  },
-  "judge": {
-    "simple": "to form an opinion, or the person who decides in court",
-    "natural": "He judged the situation quickly and acted.",
-    "positive": "Judge yourself by effort and others by intention.",
-    "leadership": "A leader judges people on results and behaviour, not talk.",
-    "factual": "The judge heard both sides before giving the order.",
-    "general": "Do not judge the film before watching it."
-  },
-  "valour": {
-    "simple": "great bravery, especially in battle",
-    "natural": "He acted with valour when others stepped back.",
-    "positive": "Valour is courage used for others, not for show.",
-    "leadership": "A leader's valour is measured by what he does for his team.",
-    "factual": "The officer was decorated for valour during the operation.",
-    "general": "The story of his valour is still told in the village."
-  },
-  "finish": {
-    "simple": "to complete something",
-    "natural": "He finished the work before the deadline.",
-    "positive": "Finish one task fully before starting the next.",
-    "leadership": "A leader stays until the last person has finished.",
-    "factual": "The repairs were finished two days early.",
-    "general": "Finish your food before the bus comes."
-  },
-  "revenge": {
-    "simple": "harm done to someone who hurt you",
-    "natural": "He felt the urge for revenge and let it pass.",
-    "positive": "Replacing revenge with calm solves the problem faster.",
-    "leadership": "A leader refuses revenge and restores fairness instead.",
-    "factual": "The dispute ended after mediation instead of revenge.",
-    "general": "He bought a new cycle out of revenge."
-  },
-  "behave": {
-    "simple": "to act in a certain way",
-    "natural": "He behaved calmly even when provoked.",
-    "positive": "Behaving well when nobody is watching is real character.",
-    "leadership": "A leader behaves the way he expects the team to behave.",
-    "factual": "The children behaved well throughout the function.",
-    "general": "Please behave properly in the temple."
-  },
-  "worry": {
-    "simple": "to feel anxious about something",
-    "natural": "He worried about the result until he made a plan.",
-    "positive": "Worry used as a warning is useful; worry used as a habit is not.",
-    "leadership": "A leader carries worry quietly so the team stays calm.",
-    "factual": "The delay worried the passengers at the station.",
-    "general": "Do not worry about the rain; we have time."
-  },
-  "ambition": {
-    "simple": "a strong wish to achieve something",
-    "natural": "His ambition kept him studying after work.",
-    "positive": "Ambition guided by values builds something lasting.",
-    "leadership": "A leader's ambition includes the growth of others.",
-    "factual": "Her ambition is to join the Air Force as an engineer.",
-    "general": "His ambition is to own a small bakery."
-  },
-  "timid": {
-    "simple": "shy and easily afraid",
-    "natural": "The timid boy answered softly but correctly.",
-    "positive": "A timid person can become bold through small wins.",
-    "leadership": "A leader gives the timid member an easy first task.",
-    "factual": "The timid puppy hid under the chair all evening.",
-    "general": "She was too timid to ask for a second helping."
-  },
-  "failure": {
-    "simple": "not succeeding",
-    "natural": "He treated the failure as information, not identity.",
-    "positive": "Failure shows what to change, not what to give up.",
-    "leadership": "A leader takes the blame for failure and gives the credit away.",
-    "factual": "The first attempt ended in failure; the second succeeded.",
-    "general": "The power failure lasted only ten minutes."
-  },
-  "apply": {
-    "simple": "to put something to use, or to ask formally",
-    "natural": "He applied the lesson the next time the situation came.",
-    "positive": "Knowledge becomes strength only when you apply it.",
-    "leadership": "A leader applies the rule to himself before anyone else.",
-    "factual": "The students applied for the scholarship before the deadline.",
-    "general": "Apply a little oil if the door sticks."
-  },
-  "destroy": {
-    "simple": "to damage so badly that nothing remains",
-    "natural": "He refused to destroy what could still be repaired.",
-    "positive": "Destroying a bad habit is easier than controlling it.",
-    "leadership": "A leader destroys rumours before they spread.",
-    "factual": "The storm destroyed three houses near the river.",
-    "general": "That mistake destroyed his confidence for a while."
-  },
-  "honour": {
-    "simple": "respect, or a mark of respect",
-    "natural": "He felt honoured to carry the flag.",
-    "positive": "Honour is kept by small honest acts, not by titles.",
-    "leadership": "A leader protects the honour of his team before his own.",
-    "factual": "The officer was honoured for saving two lives.",
-    "general": "It is an honour to meet you."
-  },
-  "transfer": {
-    "simple": "to move from one place to another",
-    "natural": "He accepted the transfer and settled in quickly.",
-    "positive": "A transfer brings new lessons along with new duties.",
-    "leadership": "A leader explains the reason for a transfer honestly.",
-    "factual": "The officer was transferred to the mountain post in June.",
-    "general": "I need to transfer the money by evening."
-  },
-  "ugly": {
-    "simple": "unpleasant to look at",
-    "natural": "The building looked ugly but kept out the cold.",
-    "positive": "Ugly situations handled with grace build character.",
-    "leadership": "A leader addresses the ugly facts instead of hiding them.",
-    "factual": "The ugly stain on the wall came from old damp.",
-    "general": "He was in an ugly mood all morning."
-  },
-  "optimist": {
-    "simple": "someone who expects good things",
-    "natural": "The optimist in him kept looking for another way.",
-    "positive": "An optimist works harder because he believes it matters.",
-    "leadership": "A leader values optimists, but checks their plans.",
-    "factual": "The survey found optimists sleep better than pessimists.",
-    "general": "My uncle is a true optimist about the weather."
-  },
-  "follow": {
-    "simple": "to go behind or obey",
-    "natural": "He followed the plan exactly until it stopped working.",
-    "positive": "Good followers make good leaders later.",
-    "leadership": "A leader follows the rules he asks others to follow.",
-    "factual": "The truck followed the ridge road for four hours.",
-    "general": "Follow the lane until you reach the school."
-  },
-  "danger": {
-    "simple": "the chance of harm",
-    "natural": "He sensed the danger and stopped the team.",
-    "positive": "Danger faced with preparation becomes a challenge.",
-    "leadership": "A leader warns the team and never hides the danger.",
-    "factual": "The bridge was marked as a danger to traffic.",
-    "general": "There is danger of slipping on the wet floor."
-  },
-  "secure": {
-    "simple": "safe, or to make safe",
-    "natural": "He secured the door before leaving.",
-    "positive": "Small precautions keep a home secure.",
-    "leadership": "The leader secured the group's position before sending a radio message.",
-    "factual": "The perimeter was secured by midnight.",
-    "general": "Keep your password secure."
-  },
-  "victory": {
-    "simple": "winning or success in a contest",
-    "natural": "He celebrated the victory quietly with the team.",
-    "positive": "A victory shared is remembered longer than one claimed alone.",
-    "leadership": "A leader credits the victory to the whole team.",
-    "factual": "The victory came after two days of play.",
-    "general": "Winning the match was a victory for the whole school."
-  },
-  "language": {
-    "simple": "the words people use to communicate",
-    "natural": "He learned the local language to talk with the villagers.",
-    "positive": "Language builds bridges where differences divide.",
-    "leadership": "A leader speaks in a language the whole team understands.",
-    "factual": "India recognises twenty-two scheduled languages.",
-    "general": "English is my second language."
-  },
-  "stable": {
-    "simple": "steady, not likely to change",
-    "natural": "He kept the boat stable in the crossing.",
-    "positive": "A stable mind handles sudden change well.",
-    "leadership": "A leader provides stability during confusing times.",
-    "factual": "The patient's condition was stable by morning.",
-    "general": "We need a stable internet connection."
-  },
-  "young": {
-    "simple": "having lived a short time",
-    "natural": "The young recruit surprised everyone with his endurance.",
-    "positive": "Young energy with good guidance achieves amazing results.",
-    "leadership": "A leader invests time in young people.",
-    "factual": "The young officer was the youngest in his batch.",
-    "general": "The young trees need water every day."
-  },
-  "command": {
-    "simple": "to order, or the power to order",
-    "natural": "He gave the command clearly and repeated the key part.",
-    "positive": "Command earned by respect works better than command by fear.",
-    "leadership": "A leader commands the situation without raising his voice.",
-    "factual": "The command was issued from the control room.",
-    "general": "He has command over three languages."
-  },
-  "friend": {
-    "simple": "a person you like and trust",
-    "natural": "He called his friend before the long journey.",
-    "positive": "A true friend tells you what you need to hear.",
-    "leadership": "A leader is approachable, not just friendly.",
-    "factual": "The two friends joined the academy together.",
-    "general": "My friend lives next door."
-  },
-  "criticise": {
-    "simple": "to point out faults",
-    "natural": "He criticised the plan, not the person.",
-    "positive": "Honest criticism improves the work if it is specific.",
-    "leadership": "A leader criticises in private and praises in public.",
-    "factual": "The report criticised the delay in repairs.",
-    "general": "Do not criticise the food before tasting it."
-  },
-  "mature": {
-    "simple": "able to act sensibly like an adult",
-    "natural": "He was mature enough to accept the decision.",
-    "positive": "Maturity is choosing what is right over what is easy.",
-    "leadership": "A leader stays mature when others lose their temper.",
-    "factual": "The fruit becomes mature by the end of summer.",
-    "general": "She is very mature for her age."
-  },
-  "pressure": {
-    "simple": "a force pushing, or stress",
-    "natural": "He kept working well under pressure.",
-    "positive": "Pressure handled calmly sharpens decisions.",
-    "leadership": "A leader shields the team from needless pressure.",
-    "factual": "The water pressure dropped after the repair.",
-    "general": "There is too much pressure to finish today."
-  },
-  "uniform": {
-    "simple": "the same clothing worn by a group",
-    "natural": "He kept his uniform neat even after the exercise.",
-    "positive": "A uniform reminds you that the group matters before self.",
-    "leadership": "A leader wears the uniform with the same discipline as the newest cadet.",
-    "factual": "The uniform was issued on the first day of the course.",
-    "general": "She wore her school uniform with pride."
-  },
-  "invite": {
-    "simple": "to ask someone to come",
-    "natural": "He invited the whole street to the wedding.",
-    "positive": "Inviting others in turns a house into a home.",
-    "leadership": "A leader invites ideas from the quietest member.",
-    "factual": "The chief guest invited questions from the audience.",
-    "general": "Let us invite them for tea."
-  },
-  "develop": {
-    "simple": "to grow or make better",
-    "natural": "He developed a habit of reading every night.",
-    "positive": "Skills develop quietly over months of practice.",
-    "leadership": "The leader develops the team's strengths and covers its gaps.",
-    "factual": "The area developed quickly after the new road arrived.",
-    "general": "The photo is still developing."
-  },
-  "accident": {
-    "simple": "an unexpected event causing damage",
-    "natural": "He reached the accident site before the police.",
-    "positive": "An accident prevented by care is the best kind.",
-    "leadership": "The leader kept order at the accident until help came.",
-    "factual": "The accident was caused by a burst tyre.",
-    "general": "I met your brother by accident at the market."
-  },
-  "nature": {
-    "simple": "the natural world or someone's character",
-    "natural": "He spent the evening quietly with nature.",
-    "positive": "Nature rewards patience with beauty.",
-    "leadership": "A leader understands the nature of the problem before acting.",
-    "factual": "Nature conservation protects both forests and wildlife.",
-    "general": "It is in his nature to help."
-  }
+ "admire": {
+  "simple": "to respect and like someone greatly",
+  "natural": "Children admire soldiers who protect the nation.",
+  "positive": "People admire leaders who keep promises.",
+  "leadership": "Friends admire each other's hard work.",
+  "factual": "Tourists admire the carvings of ancient temples.",
+  "general": "Young players admire senior athletes and copy good habits."
+ },
+ "concern": {
+  "simple": "worry, or care about something",
+  "natural": "Neighbours show concern by checking on sick elders.",
+  "positive": "A leader acts quickly on the team's concerns.",
+  "leadership": "Friends share concerns openly and find solutions.",
+  "factual": "Clean air is a growing concern in big cities.",
+  "general": "Doctors address every concern of a patient patiently."
+ },
+ "decide": {
+  "simple": "to choose after thinking",
+  "natural": "Students decide a study plan at the start of the term.",
+  "positive": "A leader decides quickly after hearing every view.",
+  "leadership": "Families decide holiday plans together at dinner.",
+  "factual": "Voters decide the future of the nation through elections.",
+  "general": "Listing pros and cons helps people decide wisely."
+ },
+ "knowledge": {
+  "simple": "what you know and understand",
+  "natural": "Reading books daily increases general knowledge.",
+  "positive": "A leader shares knowledge with the team.",
+  "leadership": "Families pass on traditional knowledge to children.",
+  "factual": "Knowledge of first aid saves lives.",
+  "general": "Farmers use modern knowledge to improve crops."
+ },
+ "group": {
+  "simple": "a number of people together",
+  "natural": "A study group helps students revise faster.",
+  "positive": "A group works better with a clear leader.",
+  "leadership": "Friends form a group to clean the local lake.",
+  "factual": "Self-help groups give rural women steady income.",
+  "general": "Group discussions build confidence and listening skills."
+ },
+ "confidence": {
+  "simple": "belief in yourself",
+  "natural": "Regular practice builds confidence before a speech.",
+  "positive": "A leader inspires confidence by staying calm.",
+  "leadership": "Friends boost confidence with honest encouragement.",
+  "factual": "Citizens show confidence in democracy by voting.",
+  "general": "Good preparation gives confidence in interviews."
+ },
+ "value": {
+  "simple": "worth, or to think highly of something",
+  "natural": "People value time by planning each day.",
+  "positive": "A team values the opinion of every member.",
+  "leadership": "Families value elders and seek guidance.",
+  "factual": "Citizens value public property and protect public property.",
+  "general": "Good habits add value to life."
+ },
+ "improve": {
+  "simple": "to make or become better",
+  "natural": "Daily reading improves vocabulary and expression.",
+  "positive": "A team improves through honest feedback.",
+  "leadership": "Families improve health by eating home-cooked food.",
+  "factual": "Villages improve sanitation by building toilets.",
+  "general": "Practice improves speed and accuracy in any task."
+ },
+ "humble": {
+  "simple": "not proud or boastful",
+  "natural": "Humble leaders listen to every team member.",
+  "positive": "Humble winners thank rivals after a match.",
+  "leadership": "Humble friends celebrate others' success with joy.",
+  "factual": "Humble public servants stay close to citizens.",
+  "general": "Humble learners ask questions without hesitation."
+ },
+ "zeal": {
+  "simple": "great energy and enthusiasm",
+  "natural": "Volunteers work with zeal during relief operations.",
+  "positive": "A team with zeal finishes tasks ahead of time.",
+  "leadership": "Friends join sports practice with zeal every morning.",
+  "factual": "Citizens celebrate national festivals with zeal.",
+  "general": "Zeal for learning keeps students curious."
+ },
+ "sympathy": {
+  "simple": "feeling sorry for someone's trouble",
+  "natural": "Neighbours show sympathy by helping grieving families.",
+  "positive": "A leader with sympathy understands team problems.",
+  "leadership": "Friends offer sympathy and practical help during illness.",
+  "factual": "Society shows sympathy for flood victims through donations.",
+  "general": "Sympathy for animals inspires people to feed strays."
+ },
+ "virtue": {
+  "simple": "a good quality of character",
+  "natural": "People practise the virtue of honesty in daily dealings.",
+  "positive": "A leader's virtue inspires respect.",
+  "leadership": "Families pass on virtue through stories.",
+  "factual": "Waiting calmly in queues shows the virtue of patience.",
+  "general": "Society honours people of virtue."
+ },
+ "hesitate": {
+  "simple": "to wait because you are unsure",
+  "natural": "Brave people do not hesitate to help in emergencies.",
+  "positive": "A good leader does not hesitate to admit mistakes.",
+  "leadership": "Friends never hesitate to share honest advice.",
+  "factual": "Citizens do not hesitate to report crime.",
+  "general": "Students who hesitate less ask more questions and learn faster."
+ },
+ "waste": {
+  "simple": "to use badly or throw away",
+  "natural": "Families sort kitchen waste for composting.",
+  "positive": "A good leader plans tasks to avoid waste of time.",
+  "leadership": "Friends carry back waste from picnic spots.",
+  "factual": "Towns turn plastic waste into road material.",
+  "general": "Switching off fans in empty rooms prevents power waste."
+ },
+ "fortune": {
+  "simple": "luck, or a large amount of money",
+  "natural": "Hard work brings good fortune over time.",
+  "positive": "A team shares good fortune with the support staff.",
+  "leadership": "Families share good fortune with the needy.",
+  "factual": "Smart investments help businesses build a fortune.",
+  "general": "Good fortune favours people who prepare well."
+ },
+ "demand": {
+  "simple": "to ask firmly, or a strong request",
+  "natural": "High demand for skilled workers encourages youth to learn trades.",
+  "positive": "A team meets project demands through careful planning.",
+  "leadership": "Families manage demands of work and home with balance.",
+  "factual": "Citizens demand clean air through peaceful campaigns.",
+  "general": "Farmers grow crops in demand to earn more."
+ },
+ "neglect": {
+  "simple": "to fail to care for something",
+  "natural": "Regular servicing prevents neglect of vehicles.",
+  "positive": "A leader acts quickly to fix neglect of duties.",
+  "leadership": "Families visit elders to avoid neglect.",
+  "factual": "Volunteers restore parks damaged by neglect.",
+  "general": "Daily brushing prevents neglect of teeth."
+ },
+ "love": {
+  "simple": "deep affection",
+  "natural": "Parents show love through time and care.",
+  "positive": "A leader's love for the team builds loyalty.",
+  "leadership": "Friends express love through small acts of help.",
+  "factual": "Love for the country inspires young people to serve.",
+  "general": "Love for reading grows with daily practice."
+ },
+ "purpose": {
+  "simple": "the reason something is done",
+  "natural": "A clear purpose keeps students focused.",
+  "positive": "A leader explains the purpose of every mission.",
+  "leadership": "Families find purpose in helping others.",
+  "factual": "Soldiers serve with a sense of purpose.",
+  "general": "Setting a purpose for each day improves productivity."
+ },
+ "appreciate": {
+  "simple": "to recognise the value of something",
+  "natural": "Leaders appreciate good work in front of the team.",
+  "positive": "Children appreciate parents by helping with chores.",
+  "leadership": "Friends appreciate honest feedback from each other.",
+  "factual": "Citizens appreciate soldiers by honouring families of martyrs.",
+  "general": "People appreciate clean water more during summer."
+ },
+ "limit": {
+  "simple": "the point beyond which something stops",
+  "natural": "Speed limits keep roads safe for everyone.",
+  "positive": "A team pushes limits through hard training.",
+  "leadership": "Families set limits on screen time for children.",
+  "factual": "Strict laws limit pollution from factories near rivers.",
+  "general": "Knowing personal limits prevents injuries in sports."
+ },
+ "vice": {
+  "simple": "a bad habit or moral fault",
+  "natural": "People overcome a vice by building a healthy habit.",
+  "positive": "A good leader corrects a vice in the team with patience.",
+  "leadership": "Families guide youngsters away from vice through open talk.",
+  "factual": "Awareness campaigns help society fight vices like gambling.",
+  "general": "Sports and hobbies keep youth away from vice."
+ },
+ "discover": {
+  "simple": "to find something for the first time",
+  "natural": "Students discover new interests through clubs and hobbies.",
+  "positive": "A team discovers better methods through experiments.",
+  "leadership": "Families discover new places on holiday trips.",
+  "factual": "Scientists discover cures for diseases through research.",
+  "general": "Reading helps people discover new ideas."
+ },
+ "remove": {
+  "simple": "to take something away",
+  "natural": "Volunteers remove plastic from beaches.",
+  "positive": "A leader removes obstacles from the team's path.",
+  "leadership": "Parents remove clutter to make homes safe for toddlers.",
+  "factual": "Doctors remove infections through timely treatment.",
+  "general": "Honest feedback helps remove weaknesses."
+ },
+ "opportunity": {
+  "simple": "a chance to do something",
+  "natural": "Every new task offers an opportunity to learn.",
+  "positive": "A good leader gives each member an opportunity to lead.",
+  "leadership": "Friends share news of job opportunities with each other.",
+  "factual": "Free schools give village children an opportunity to rise.",
+  "general": "Using every opportunity well builds a strong career."
+ },
+ "empty": {
+  "simple": "having nothing inside",
+  "natural": "An empty notebook invites fresh plans for the week.",
+  "positive": "Volunteers turn empty plots into community gardens.",
+  "leadership": "Friends fill empty evenings with games and conversation.",
+  "factual": "Villages fill empty ponds by harvesting monsoon rain.",
+  "general": "An empty desk helps the mind focus on work."
+ },
+ "favour": {
+  "simple": "an act of kindness, or to prefer",
+  "natural": "Neighbours do small favours for one another every day.",
+  "positive": "A fair leader shows no favour to anyone in the team.",
+  "leadership": "Friends return favours with warmth and gratitude.",
+  "factual": "Honest officers refuse favours and treat all citizens equally.",
+  "general": "Good weather favours farmers when the monsoon arrives on time."
+ },
+ "zenith": {
+  "simple": "the highest point",
+  "natural": "Athletes reach the zenith of form through years of training.",
+  "positive": "A team reaches the zenith of performance through unity.",
+  "leadership": "Families celebrate when a child reaches the zenith of a career.",
+  "factual": "The sun reaches the zenith at noon in summer.",
+  "general": "Steady effort carries a business to the zenith of success."
+ },
+ "judge": {
+  "simple": "to form an opinion, or the person who decides in court",
+  "natural": "Wise people judge others by actions.",
+  "positive": "A judge hears both sides before deciding.",
+  "leadership": "Friends judge situations calmly before reacting.",
+  "factual": "Judges protect the rights of citizens.",
+  "general": "Batsmen judge the speed of the ball carefully."
+ },
+ "valour": {
+  "simple": "great bravery, especially in battle",
+  "natural": "Soldiers show valour while guarding the border in harsh weather.",
+  "positive": "Gallantry awards honour acts of valour every year.",
+  "leadership": "Schools teach students stories of valour from history.",
+  "factual": "Firefighters show valour while rescuing trapped families.",
+  "general": "Valour in small daily tasks builds strong character."
+ },
+ "finish": {
+  "simple": "to complete something",
+  "natural": "Students finish homework before going out to play.",
+  "positive": "A team finishes every task before the deadline.",
+  "leadership": "Friends help each other finish projects on time.",
+  "factual": "Workers finish village roads before the monsoon.",
+  "general": "Finishing small tasks builds momentum for big goals."
+ },
+ "revenge": {
+  "simple": "harm done to someone who hurt you",
+  "natural": "Forgiving small wrongs stops the cycle of revenge.",
+  "positive": "A wise leader chooses justice over revenge.",
+  "leadership": "Friends talk out problems instead of seeking revenge.",
+  "factual": "Courts replace revenge with fair justice.",
+  "general": "Channelling the urge for revenge into hard work brings success."
+ },
+ "behave": {
+  "simple": "to act in a certain way",
+  "natural": "Children behave politely with elders and guests.",
+  "positive": "Players behave with discipline on and off the field.",
+  "leadership": "Friends behave honestly even when nobody watches.",
+  "factual": "Citizens behave responsibly in public places.",
+  "general": "People who behave calmly in a crisis inspire confidence."
+ },
+ "worry": {
+  "simple": "to feel anxious about something",
+  "natural": "Talking to a friend eases worry quickly.",
+  "positive": "A calm leader turns team worry into a clear plan.",
+  "leadership": "Families share worries openly at the dinner table.",
+  "factual": "Good preparation reduces worry before exams.",
+  "general": "Writing a to-do list replaces worry with action."
+ },
+ "ambition": {
+  "simple": "a strong wish to achieve something",
+  "natural": "Ambition drives students to study with purpose.",
+  "positive": "A leader channels team ambition towards a shared goal.",
+  "leadership": "Parents encourage children's ambition with steady support.",
+  "factual": "National ambition in space science inspires young minds.",
+  "general": "Clear ambition plus daily effort produces real results."
+ },
+ "timid": {
+  "simple": "shy and easily afraid",
+  "natural": "Group games help timid children open up.",
+  "positive": "A kind coach gives timid players small roles first.",
+  "leadership": "Friends encourage timid members to speak in meetings.",
+  "factual": "Debate clubs turn timid students into confident speakers.",
+  "general": "Small daily challenges help timid people grow bold."
+ },
+ "failure": {
+  "simple": "not succeeding",
+  "natural": "Students study each failure and improve the next attempt.",
+  "positive": "A leader treats failure as feedback for the team.",
+  "leadership": "Families support children after an exam failure.",
+  "factual": "Scientists learn from rocket failures and launch again.",
+  "general": "Facing failure calmly builds patience and resilience."
+ },
+ "apply": {
+  "simple": "to put something to use, or to ask formally",
+  "natural": "Students apply lessons from books to real-life problems.",
+  "positive": "Engineers apply science to build safer bridges.",
+  "leadership": "Young people apply for the NCC to gain discipline.",
+  "factual": "Doctors apply first aid quickly at a roadside injury.",
+  "general": "Teams apply feedback to improve the next performance."
+ },
+ "destroy": {
+  "simple": "to damage so badly that nothing remains",
+  "natural": "Firefighters stop flames before the fire destroys homes.",
+  "positive": "Termite control prevents pests from destroying wooden furniture.",
+  "leadership": "Volunteers rebuild houses that floods destroy.",
+  "factual": "Strong laws stop poachers who destroy forests.",
+  "general": "Regular backups keep a virus from destroying important files."
+ },
+ "honour": {
+  "simple": "respect, or a mark of respect",
+  "natural": "Citizens honour soldiers on national days.",
+  "positive": "A team honours the best player with an award.",
+  "leadership": "Families honour elders with respect and care.",
+  "factual": "The nation honours heroes with gallantry medals.",
+  "general": "Honour comes from honest work and service."
+ },
+ "transfer": {
+  "simple": "to move from one place to another",
+  "natural": "Families settle quickly after a job transfer to a new city.",
+  "positive": "A good officer ensures a smooth transfer of charge.",
+  "leadership": "Friends stay in touch after a transfer through regular calls.",
+  "factual": "Online bank transfer saves time for citizens.",
+  "general": "Teachers transfer knowledge through simple examples."
+ },
+ "ugly": {
+  "simple": "unpleasant to look at",
+  "natural": "Volunteers clean ugly garbage heaps in towns.",
+  "positive": "A leader resolves ugly fights within the team calmly.",
+  "leadership": "Friends end ugly arguments with a handshake.",
+  "factual": "Murals turn ugly walls into beautiful art.",
+  "general": "Painting old benches removes ugly rust in parks."
+ },
+ "optimist": {
+  "simple": "someone who expects good things",
+  "natural": "An optimist sees a chance in every problem.",
+  "positive": "An optimistic captain keeps morale high after setbacks.",
+  "leadership": "Optimistic friends spread hope during exam season.",
+  "factual": "Optimistic farmers prepare fields early for the monsoon.",
+  "general": "An optimist learns from failure and starts again."
+ },
+ "follow": {
+  "simple": "to go behind or obey",
+  "natural": "Drivers follow traffic rules to keep roads safe.",
+  "positive": "A good team follows the plan and adapts when needed.",
+  "leadership": "Children follow the good habits of parents.",
+  "factual": "Citizens follow the news to stay informed.",
+  "general": "Patients follow the doctor's advice for quick recovery."
+ },
+ "danger": {
+  "simple": "the chance of harm",
+  "natural": "Lifeguards warn swimmers of danger in the sea.",
+  "positive": "A leader stays calm in the face of danger.",
+  "leadership": "Families teach children about danger on roads.",
+  "factual": "Soldiers face danger to protect citizens.",
+  "general": "Warning signs keep people away from danger."
+ },
+ "secure": {
+  "simple": "safe, or to make safe",
+  "natural": "Families secure homes with strong locks.",
+  "positive": "A team secures equipment before a storm.",
+  "leadership": "Parents secure the future of children with savings.",
+  "factual": "Soldiers secure borders day and night.",
+  "general": "Strong passwords keep online accounts secure."
+ },
+ "victory": {
+  "simple": "winning or success in a contest",
+  "natural": "Regular practice brings victory in sports.",
+  "positive": "A captain shares victory with the support staff.",
+  "leadership": "Families celebrate victory with sweets and smiles.",
+  "factual": "Kargil Vijay Diwas honours victory and sacrifice.",
+  "general": "Victory with fair play earns real respect."
+ },
+ "language": {
+  "simple": "the words people use to communicate",
+  "natural": "Learning a new language opens many opportunities.",
+  "positive": "A team uses simple language for clear communication.",
+  "leadership": "Families keep the mother language alive by speaking at home.",
+  "factual": "India celebrates many languages and cultures.",
+  "general": "Polite language builds respect in every conversation."
+ },
+ "stable": {
+  "simple": "steady, not likely to change",
+  "natural": "A stable routine of sleep and meals improves health.",
+  "positive": "A stable team performs well under pressure.",
+  "leadership": "Stable families support growth of children.",
+  "factual": "A stable government ensures steady development.",
+  "general": "Stable foundations keep buildings safe during earthquakes."
+ },
+ "young": {
+  "simple": "having lived a short time",
+  "natural": "Young people volunteer for cleanliness drives.",
+  "positive": "Young players learn quickly from senior teammates.",
+  "leadership": "Young children learn values from grandparents.",
+  "factual": "Young innovators start businesses that create jobs.",
+  "general": "Young minds stay sharp with daily reading."
+ },
+ "command": {
+  "simple": "to order, or the power to order",
+  "natural": "A captain gives clear commands during drills.",
+  "positive": "Officers command respect through fairness and courage.",
+  "leadership": "Elders command respect at family gatherings.",
+  "factual": "Army command centres coordinate disaster rescue.",
+  "general": "Good command of English helps in interviews."
+ },
+ "friend": {
+  "simple": "a person you like and trust",
+  "natural": "A good friend gives honest advice.",
+  "positive": "A friend cheers loudly from the stands during matches.",
+  "leadership": "A friend visits the family during festivals.",
+  "factual": "A friend lends a hand in times of need.",
+  "general": "A true friend celebrates every success."
+ },
+ "criticise": {
+  "simple": "to point out faults",
+  "natural": "Good mentors criticise work gently and suggest fixes.",
+  "positive": "A wise leader criticises ideas rather than people.",
+  "leadership": "Friends criticise each other honestly to help improve.",
+  "factual": "Citizens criticise policies through peaceful debate.",
+  "general": "People who criticise fairly also offer solutions."
+ },
+ "mature": {
+  "simple": "able to act sensibly like an adult",
+  "natural": "Mature people listen before reacting.",
+  "positive": "A mature leader stays calm under pressure.",
+  "leadership": "Mature friends accept differences in opinion.",
+  "factual": "A mature democracy respects every vote.",
+  "general": "Mature fruit ripens best in a cool, dry place."
+ },
+ "pressure": {
+  "simple": "a force pushing, or stress",
+  "natural": "Good planning reduces pressure before exams.",
+  "positive": "A calm captain handles pressure in close matches.",
+  "leadership": "Families ease pressure on students with steady support.",
+  "factual": "Doctors check blood pressure during routine health checks.",
+  "general": "Deep breathing helps people stay calm under pressure."
+ },
+ "uniform": {
+  "simple": "the same clothing worn by a group",
+  "natural": "Students wear school uniforms neatly and with pride.",
+  "positive": "A team uniform builds a sense of belonging.",
+  "leadership": "Families iron school uniforms on Sunday evenings.",
+  "factual": "Soldiers keep uniforms neat and clean.",
+  "general": "A uniform shows equality among members."
+ },
+ "invite": {
+  "simple": "to ask someone to come",
+  "natural": "Families invite neighbours to share festival sweets.",
+  "positive": "A team captain invites ideas from every player.",
+  "leadership": "Friends invite newcomers to join the evening game.",
+  "factual": "Schools invite war veterans to speak on Independence Day.",
+  "general": "A warm invite makes guests feel welcome at home."
+ },
+ "develop": {
+  "simple": "to grow or make better",
+  "natural": "Daily reading develops vocabulary and confidence.",
+  "positive": "A leader develops the skills of every team member.",
+  "leadership": "Parents develop good habits in children through example.",
+  "factual": "Roads and schools develop rural areas.",
+  "general": "Regular practice develops speed and accuracy."
+ },
+ "accident": {
+  "simple": "an unexpected event causing damage",
+  "natural": "Wearing a helmet reduces injury in a road accident.",
+  "positive": "Trained volunteers give first aid at an accident site.",
+  "leadership": "Families teach children road rules to prevent an accident.",
+  "factual": "Speed limits on highways cut down accident numbers.",
+  "general": "Quick calls to an ambulance save lives after an accident."
+ },
+ "nature": {
+  "simple": "the natural world or someone's character",
+  "natural": "Morning walks in nature refresh the mind.",
+  "positive": "Scouts learn survival skills in the lap of nature.",
+  "leadership": "Families plant trees to protect nature.",
+  "factual": "Villages live in harmony with nature through careful farming.",
+  "general": "A cheerful nature helps people make friends easily."
+ }
 }

@@ -1742,6 +1742,15 @@ async function googleNews(query) {
 // The Home news board: the top few headlines of each section the person chose
 // in their profile (the same Google News source as the News Digest), last day
 // only, repeats across sections dropped. Called at most every few hours.
+// The ten best-known newspapers come first on the board (owner, 2026-12-12),
+// then everything else in Google News order. Lower index = higher.
+const TOP_PAPERS = ['the hindu', 'indian express', 'times of india', 'hindustan times', 'mint', 'economic times', 'business standard', 'the tribune', 'deccan herald', 'the telegraph'];
+function paperRank(source) {
+  const s = String(source || '').toLowerCase().replace(/^the /, '');
+  const i = TOP_PAPERS.findIndex((p) => s.indexOf(p.replace(/^the /, '')) >= 0 || (p === 'mint' && /livemint/.test(s)));
+  return i < 0 ? 99 : i;
+}
+
 ipcMain.handle('news:board', async (_e, opts) => {
   if (!onlineAllowed()) return { ok: false, error: 'offline' };
   const sections = (opts && Array.isArray(opts.sections) ? opts.sections : []).slice(0, 14);
@@ -1752,14 +1761,19 @@ ipcMain.handle('news:board', async (_e, opts) => {
     const q = String(s.q || '').slice(0, 200);
     if (!q) continue;
     try {
-      const rows = await googleNews(q + ' when:1d');
-      let n = 0;
-      for (const r of rows) {
-        if (n >= per) break;
+      const rows = (await googleNews(q + ' when:1d')).map((r, i) => {
         let title = r.title;
         let source = '';
         const dash = title.lastIndexOf(' - ');
         if (dash > 20) { source = title.slice(dash + 3).trim(); title = title.slice(0, dash).trim(); }
+        return { r, i, title, source, rank: paperRank(source) };
+      }).sort((a, b) => a.rank - b.rank || a.i - b.i);
+      let n = 0;
+      for (const row of rows) {
+        if (n >= per) break;
+        const r = row.r;
+        const title = row.title;
+        const source = row.source;
         const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);
         if (seen.has(key)) continue;
         seen.add(key);
@@ -4091,8 +4105,8 @@ async function runSmoke() {
     });
     const styleSet = models && models.tags ? Array.from(new Set(models.tags)).sort().join(',') : '';
     results.push({
-      step: 'each word carries all five sentence styles',
-      result: /^Factual,General,Leadership,Natural,(News,)?Positive$/.test(styleSet),
+      step: 'each word carries five numbered model sentences (no style labels since 2026-12-12)',
+      result: /^1,2,3,4,5(,News)?$/.test(styleSet),
       styles: styleSet
     });
     await takeShot('12c-result');
@@ -4104,7 +4118,8 @@ async function runSmoke() {
     try { exported2 = fs.readFileSync(SMOKE_EXPORT, 'utf8'); } catch (_) {}
     results.push({
       step: 'the result screen exports the model sentences too',
-      result: /Meaning:/.test(exported2) && /Leadership:/.test(exported2) && /Factual:/.test(exported2)
+      // Five numbered lines under each word (style labels removed 2026-12-12).
+      result: /Meaning:/.test(exported2) && (exported2.match(/^   - .+/gm) || []).length >= 5
     });
 
     const beforeAgain = await js('window.__smoke.attemptCount()', 'attempts before practise-again');

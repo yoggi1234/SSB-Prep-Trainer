@@ -1,482 +1,482 @@
 {
-  "escape": {
-    "simple": "to get away from danger or a bad situation",
-    "natural": "He stayed calm and looked for a way to escape the fire.",
-    "positive": "Escaping a bad habit is the first step towards a better life.",
-    "leadership": "The leader checked every exit and helped the team escape safely.",
-    "factual": "The prisoners escaped through a tunnel dug over three months.",
-    "general": "The cat escaped through the open window before anyone noticed."
-  },
-  "gun": {
-    "simple": "a weapon that fires bullets",
-    "natural": "He saw the gun and raised his hands slowly.",
-    "positive": "A gun in trained hands protects the innocent.",
-    "leadership": "The officer kept the gun secured and briefed the squad on safety.",
-    "factual": "A service rifle is checked and cleared before it is handed over.",
-    "general": "The guard carried his gun on his shoulder through the night."
-  },
-  "award": {
-    "simple": "a prize given for good work",
-    "natural": "He felt proud when his name was called for the award.",
-    "positive": "An award reminds us that sincere effort is noticed.",
-    "leadership": "The team leader shared the award credit with every member.",
-    "factual": "The award is given every year to the best cadet in the academy.",
-    "general": "She kept the award on the shelf beside her books."
-  },
-  "guts": {
-    "simple": "courage to face something difficult",
-    "natural": "It took guts to admit the mistake in front of everyone.",
-    "positive": "Guts grow stronger each time you choose the right path under pressure.",
-    "leadership": "A leader shows guts by taking responsibility when the plan fails.",
-    "factual": "The word guts is used informally for courage and determination.",
-    "general": "He had the guts to speak first in the meeting."
-  },
-  "god": {
-    "simple": "the supreme power people worship",
-    "natural": "He closed his eyes and thanked God for his family.",
-    "positive": "Faith in God gives many people calm and strength.",
-    "leadership": "A good leader respects the faith of every person in the team.",
-    "factual": "India recognises many faiths and protects the freedom to worship.",
-    "general": "She visits the temple every Sunday to pray to God."
-  },
-  "fight": {
-    "simple": "to struggle against something",
-    "natural": "He decided to fight the problem instead of running from it.",
-    "positive": "We can fight any difficulty with patience and a clear plan.",
-    "leadership": "The leader taught the team to fight fear, not each other.",
-    "factual": "Soldiers train daily so they can fight effectively when called.",
-    "general": "The children fought over the last seat in the bus."
-  },
-  "achieve": {
-    "simple": "to reach a goal by effort",
-    "natural": "He wrote the target down so he could achieve it.",
-    "positive": "Small daily steps help you achieve big results.",
-    "leadership": "A leader helps every member achieve more than they thought possible.",
-    "factual": "The unit achieved its training target two weeks ahead of schedule.",
-    "general": "You can achieve good marks with steady revision."
-  },
-  "fake": {
-    "simple": "not real; copied to deceive",
-    "natural": "He noticed the signature looked fake and asked for proof.",
-    "positive": "Rejecting fake shortcuts builds real confidence.",
-    "leadership": "The leader checked the documents so no fake claim entered the file.",
-    "factual": "Fake news spreads fastest when people share without checking.",
-    "general": "The watch was fake, but it still kept good time."
-  },
-  "hard work": {
-    "simple": "steady effort over a long time",
-    "natural": "He believed hard work would take him further than luck.",
-    "positive": "Hard work turns ordinary ability into real achievement.",
-    "leadership": "The leader worked harder than anyone and set the standard.",
-    "factual": "Consistent hard work improves skill more than short bursts of effort.",
-    "general": "Hard work in the morning leaves the evening free."
-  },
-  "imagination": {
-    "simple": "the ability to form new ideas in the mind",
-    "natural": "His imagination turned a simple box into a spaceship.",
-    "positive": "Imagination lets us see solutions that do not exist yet.",
-    "leadership": "A leader uses imagination to plan for problems before they arrive.",
-    "factual": "Imagination helps children learn language faster.",
-    "general": "She has a lively imagination and writes stories at night."
-  },
-  "aim": {
-    "simple": "a goal you want to reach",
-    "natural": "He fixed his aim on the target and breathed out.",
-    "positive": "A clear aim keeps the mind focused under pressure.",
-    "leadership": "The leader explained the aim before dividing the tasks.",
-    "factual": "The aim of the exercise was to test teamwork under fatigue.",
-    "general": "My aim this year is to read twelve books."
-  },
-  "kill": {
-    "simple": "to cause death",
-    "natural": "He could not kill even an insect without reason.",
-    "positive": "Choose to kill bad habits before they grow.",
-    "leadership": "The leader ordered the team to kill the rumour with facts.",
-    "factual": "The pest control team had to kill the infected crop to save the field.",
-    "general": "The frost killed the young plants overnight."
-  },
-  "lose": {
-    "simple": "to fail to win, or to no longer have something",
-    "natural": "He accepted that he might lose, but he would not quit.",
-    "positive": "You lose a match, not the lesson it teaches.",
-    "leadership": "A leader absorbs the blame when the team loses.",
-    "factual": "The team lost the final by three points.",
-    "general": "Be careful not to lose your keys again."
-  },
-  "aloof": {
-    "simple": "distant and unfriendly",
-    "natural": "He seemed aloof, so nobody asked him for help.",
-    "positive": "Being quiet is fine, but staying aloof weakens a team.",
-    "leadership": "A leader cannot afford to stay aloof from the people he leads.",
-    "factual": "The word aloof describes someone who keeps a distance.",
-    "general": "The new boy was aloof for a week, then joined the games."
-  },
-  "bribe": {
-    "simple": "money given to get an unfair favour",
-    "natural": "He refused the bribe and reported it to his senior.",
-    "positive": "Refusing a bribe protects your self-respect more than money can.",
-    "leadership": "A leader sets the example by rejecting every bribe openly.",
-    "factual": "Taking a bribe is a criminal offence under the Prevention of Corruption Act.",
-    "general": "The clerk was arrested for accepting a bribe."
-  },
-  "jungle": {
-    "simple": "a thick forest",
-    "natural": "They lost the path in the jungle and waited for daylight.",
-    "positive": "The jungle teaches patience, alertness and respect for nature.",
-    "leadership": "The leader kept the group together in the jungle.",
-    "factual": "Jungles hold more than half of the world's plant and animal species.",
-    "general": "We saw deer and peacocks in the jungle."
-  },
-  "identity": {
-    "simple": "who a person is",
-    "natural": "He was proud of his identity and his roots.",
-    "positive": "A strong identity helps you stay steady under pressure.",
-    "leadership": "A leader respects every identity in a mixed team.",
-    "factual": "Aadhaar is used as proof of identity in India.",
-    "general": "The wallet held his identity card and licence."
-  },
-  "books": {
-    "simple": "printed or written works you read",
-    "natural": "He opened a book whenever he felt restless.",
-    "positive": "Books give knowledge and calm in equal measure.",
-    "leadership": "A leader reads widely to make better decisions.",
-    "factual": "The library holds over ten thousand books.",
-    "general": "She keeps her books neatly on the shelf."
-  },
-  "money": {
-    "simple": "coins and notes used to buy things",
-    "natural": "He saved money every month instead of spending it.",
-    "positive": "Money managed well brings security, not show.",
-    "leadership": "A leader spends team money as carefully as his own.",
-    "factual": "The rupee is issued by the Reserve Bank of India.",
-    "general": "He forgot his money at home and paid by phone."
-  },
-  "riot": {
-    "simple": "a violent public disturbance",
-    "natural": "The shopkeeper closed early when the riot began.",
-    "positive": "A calm word can stop a crowd before a riot starts.",
-    "leadership": "The officer controlled the riot without firing a shot.",
-    "factual": "Riot control units use shields, helmets and water cannon.",
-    "general": "The market stayed shut after the riot."
-  },
-  "mother": {
-    "simple": "a female parent",
-    "natural": "He called his mother first whenever something good happened.",
-    "positive": "A mother's patience shapes a child's character.",
-    "leadership": "A leader cares for his team the way a mother cares for her family.",
-    "factual": "Motherhood is protected by law in most countries.",
-    "general": "My mother makes the best tea in the house."
-  },
-  "praise": {
-    "simple": "words that show approval",
-    "natural": "He felt shy when his teacher praised him.",
-    "positive": "Honest praise costs nothing and lifts a whole team.",
-    "leadership": "A leader praises in public and corrects in private.",
-    "factual": "The report praised the unit for its quick response.",
-    "general": "She praised the food and asked for the recipe."
-  },
-  "organise": {
-    "simple": "to arrange things in order",
-    "natural": "He organised his notes the night before the exam.",
-    "positive": "Organising small tasks early removes half the stress.",
-    "leadership": "The leader organised the camp so everyone had a clear job.",
-    "factual": "The event was organised by the student council.",
-    "general": "Please organise these files by date."
-  },
-  "bright": {
-    "simple": "full of light, or clever",
-    "natural": "The bright light made him shade his eyes.",
-    "positive": "A bright mind and a steady heart make a strong officer.",
-    "leadership": "The leader saw a bright solution where others saw a dead end.",
-    "factual": "The brightest star in the night sky is Sirius.",
-    "general": "She wore a bright yellow dress to the function."
-  },
-  "plan": {
-    "simple": "a set of steps to reach a goal",
-    "natural": "He made a plan before touching the problem.",
-    "positive": "A simple plan followed well beats a clever plan abandoned.",
-    "leadership": "The leader made a plan, shared it and kept it flexible.",
-    "factual": "The operation followed a plan rehearsed three times.",
-    "general": "Our plan for Sunday is a long walk by the river."
-  },
-  "meet": {
-    "simple": "to come together with someone",
-    "natural": "He was glad to meet his old friend at the station.",
-    "positive": "Every meeting is a chance to learn something new.",
-    "leadership": "The leader meets the team every morning for five minutes.",
-    "factual": "The two officers met at the border post to discuss the handover.",
-    "general": "Let us meet outside the theatre at six."
-  },
-  "lonely": {
-    "simple": "sad from being alone",
-    "natural": "He felt lonely on the first night away from home.",
-    "positive": "Loneliness can be used to think and grow.",
-    "leadership": "A leader notices the lonely member and brings him into the group.",
-    "factual": "Loneliness is common among people who live far from family.",
-    "general": "The old house felt lonely after the children moved out."
-  },
-  "border": {
-    "simple": "the line between two countries",
-    "natural": "The soldier kept watch at the border through the night.",
-    "positive": "A calm border lets trade and friendship grow.",
-    "leadership": "The leader checked the border post and spoke to every guard.",
-    "factual": "India shares borders with seven countries.",
-    "general": "We stopped at a small town on the border."
-  },
-  "honest": {
-    "simple": "truthful and fair",
-    "natural": "He was honest even when the truth cost him.",
-    "positive": "Honesty builds trust that no cleverness can replace.",
-    "leadership": "A leader must be honest about bad news first.",
-    "factual": "The officer was praised for his honest report.",
-    "general": "Be honest with me about what happened."
-  },
-  "blunder": {
-    "simple": "a careless mistake",
-    "natural": "He realised his blunder and corrected it at once.",
-    "positive": "A blunder admitted early becomes a lesson, not a habit.",
-    "leadership": "The leader owned the blunder instead of blaming the team.",
-    "factual": "The filing blunder delayed the application by a week.",
-    "general": "I made a blunder by calling her by the wrong name."
-  },
-  "air force": {
-    "simple": "the branch of the armed forces that fights in the sky",
-    "natural": "He dreamed of joining the Air Force as a pilot.",
-    "positive": "The Air Force guards the sky so the ground can live in peace.",
-    "leadership": "The Air Force captain briefed the crew before the sortie.",
-    "factual": "The Indian Air Force was founded in 1932.",
-    "general": "The Air Force display drew thousands of visitors."
-  },
-  "progress": {
-    "simple": "movement towards something better",
-    "natural": "He measured his progress each week to stay motivated.",
-    "positive": "Slow progress is still progress worth protecting.",
-    "leadership": "The leader tracked progress without pressuring the team.",
-    "factual": "The project made steady progress through the year.",
-    "general": "Her reading has shown good progress."
-  },
-  "success": {
-    "simple": "reaching what you set out to do",
-    "natural": "He stayed humble after his first success.",
-    "positive": "Success is the result of many unglamorous habits.",
-    "leadership": "A leader shares success and carries failure alone.",
-    "factual": "The campaign was a success, with every target met.",
-    "general": "The function was a success thanks to the volunteers."
-  },
-  "select": {
-    "simple": "to choose from a group",
-    "natural": "He was happy to be selected for the trial.",
-    "positive": "Select your battles carefully and finish the ones you choose.",
-    "leadership": "The leader selected the team by skill, not by favour.",
-    "factual": "Candidates are selected through a written exam and an interview.",
-    "general": "Please select a colour from the list."
-  },
-  "climb": {
-    "simple": "to go up",
-    "natural": "He climbed slowly and rested at every ledge.",
-    "positive": "Every climb is easier when the next step is clear.",
-    "leadership": "The leader climbed last to make sure nobody was left behind.",
-    "factual": "The peak was first climbed in 1953.",
-    "general": "The children climbed the mango tree for fruit."
-  },
-  "task": {
-    "simple": "a piece of work to be done",
-    "natural": "He finished the task before taking a break.",
-    "positive": "A hard task done well builds quiet confidence.",
-    "leadership": "The leader gave each person a task that matched his strength.",
-    "factual": "The task took four hours and two people.",
-    "general": "My only task today is to buy vegetables."
-  },
-  "tragedy": {
-    "simple": "a very sad event",
-    "natural": "The village never forgot the tragedy of that flood.",
-    "positive": "Even after tragedy, people rebuild with courage.",
-    "leadership": "The leader reached the tragedy site before dawn.",
-    "factual": "The tragedy claimed many lives and damaged the bridge.",
-    "general": "It was a tragedy that the trip ended in rain."
-  },
-  "weak": {
-    "simple": "not strong",
-    "natural": "He felt weak after the long march but kept walking.",
-    "positive": "A weak start can still become a strong finish.",
-    "leadership": "The leader protected the weakest member instead of leaving him.",
-    "factual": "The bridge was declared weak and closed for repairs.",
-    "general": "The tea is too weak for my taste."
-  },
-  "corruption": {
-    "simple": "dishonest use of power for personal gain",
-    "natural": "He refused to join the corruption around him.",
-    "positive": "Clean systems and honest people can defeat corruption.",
-    "leadership": "The leader made every payment public to stop corruption.",
-    "factual": "The Lokpal investigates complaints of corruption.",
-    "general": "Corruption raises the price of everything."
-  },
-  "bluff": {
-    "simple": "to pretend to be strong in order to deceive",
-    "natural": "He called the bluff instead of backing away.",
-    "positive": "Honesty wins where bluff only delays.",
-    "leadership": "The leader saw the bluff and kept the team steady.",
-    "factual": "In poker, a bluff is a bet made on a weak hand.",
-    "general": "He was only bluffing when he said he would leave."
-  },
-  "borrow": {
-    "simple": "to take something and return it later",
-    "natural": "He asked politely before borrowing the cycle.",
-    "positive": "Borrowing wisely and returning on time builds trust.",
-    "leadership": "The leader borrowed nothing he could not return.",
-    "factual": "The bank lets students borrow for education at low interest.",
-    "general": "Can I borrow your pen for a minute?"
-  },
-  "calamity": {
-    "simple": "a great disaster",
-    "natural": "The town prepared before the calamity struck.",
-    "positive": "Preparedness turns a calamity into a manageable crisis.",
-    "leadership": "The leader stayed calm during the calamity and gave clear orders.",
-    "factual": "The calamity destroyed crops across three districts.",
-    "general": "Missing the last bus was a small calamity for us."
-  },
-  "convince": {
-    "simple": "to make someone believe something",
-    "natural": "He convinced his friend with facts, not force.",
-    "positive": "A calm explanation convinces better than a loud argument.",
-    "leadership": "The leader convinced the team to accept a difficult plan.",
-    "factual": "The evidence convinced the committee to change the rule.",
-    "general": "She convinced me to try the new restaurant."
-  },
-  "duty": {
-    "simple": "what you must do",
-    "natural": "He stayed at his post because it was his duty.",
-    "positive": "Duty done quietly is the strongest form of service.",
-    "leadership": "A leader puts duty before comfort every time.",
-    "factual": "Every officer takes an oath to do his duty without fear.",
-    "general": "It is my duty to lock the gate at night."
-  },
-  "doubt": {
-    "simple": "a feeling of not being sure",
-    "natural": "A small doubt made him check the figures twice.",
-    "positive": "Doubt handled honestly leads to better decisions.",
-    "leadership": "The leader welcomed doubt and answered every question.",
-    "factual": "The report left no doubt about the cause of the failure.",
-    "general": "I doubt it will rain today."
-  },
-  "joy": {
-    "simple": "great happiness",
-    "natural": "He felt joy when the results were announced.",
-    "positive": "Joy shared with others lasts longer.",
-    "leadership": "The leader took joy in the team's success, not his own.",
-    "factual": "Festivals are celebrated with music and joy across India.",
-    "general": "The children jumped with joy at the news."
-  },
-  "injustice": {
-    "simple": "unfair treatment",
-    "natural": "He spoke up against the injustice he saw.",
-    "positive": "Courage and law together can correct injustice.",
-    "leadership": "The leader refused to allow injustice in his unit.",
-    "factual": "The Constitution protects citizens against injustice.",
-    "general": "It was an injustice to blame the whole class."
-  },
-  "stress": {
-    "simple": "pressure that strains the mind",
-    "natural": "He managed stress by running every morning.",
-    "positive": "Stress handled well sharpens your focus.",
-    "leadership": "The leader reduced stress by giving the team clear priorities.",
-    "factual": "Long hours without rest increase stress and reduce accuracy.",
-    "general": "Exam stress made him forget his own name."
-  },
-  "win": {
-    "simple": "to come first or succeed",
-    "natural": "He wanted to win, but he played fair.",
-    "positive": "You win twice when you win without cheating.",
-    "leadership": "A leader wins by making the team believe in itself.",
-    "factual": "India won the match by six wickets.",
-    "general": "Nobody wins an argument with a stubborn person."
-  },
-  "exploit": {
-    "simple": "to use something, often unfairly",
-    "natural": "He refused to exploit the trust of his juniors.",
-    "positive": "Use your strengths to lift others, never to exploit them.",
-    "leadership": "The leader made sure no worker was exploited for extra hours.",
-    "factual": "The law protects children from being exploited at work.",
-    "general": "They exploited the free offer and ate twice."
-  },
-  "freedom": {
-    "simple": "the right to act without being controlled",
-    "natural": "He valued the freedom to choose his own path.",
-    "positive": "Freedom grows stronger when it is used with responsibility.",
-    "leadership": "A leader gives freedom with clear limits.",
-    "factual": "India became independent in 1947 after a long freedom struggle.",
-    "general": "The holiday gave us the freedom to sleep late."
-  },
-  "battlefield": {
-    "simple": "the place where a battle is fought",
-    "natural": "He imagined the battlefield and felt the weight of it.",
-    "positive": "Courage on a battlefield begins with discipline at home.",
-    "leadership": "The leader kept the wounded moving off the battlefield.",
-    "factual": "The battlefield was cleared and secured by nightfall.",
-    "general": "The old battlefield is now a quiet field of grass."
-  },
-  "employment": {
-    "simple": "the state of having paid work",
-    "natural": "He searched for employment while studying at night.",
-    "positive": "Skill and honesty make employment easier to find.",
-    "leadership": "The leader trained his team so their employment was secure.",
-    "factual": "Employment in the services sector has grown steadily.",
-    "general": "The factory provides employment to three hundred people."
-  },
-  "scheme": {
-    "simple": "a plan or official programme",
-    "natural": "He read the scheme carefully before applying.",
-    "positive": "A good scheme reaches the people it was made for.",
-    "leadership": "The leader explained the scheme in simple words to the village.",
-    "factual": "The scheme gives every household a cooking gas connection.",
-    "general": "Their scheme to surprise her worked perfectly."
-  },
-  "navy": {
-    "simple": "the branch of the armed forces that fights at sea",
-    "natural": "He watched the navy ships leave the harbour.",
-    "positive": "The navy protects trade routes that keep the country running.",
-    "leadership": "The navy captain steadied the crew in rough weather.",
-    "factual": "The Indian Navy traces its origins to 1612.",
-    "general": "The navy band played at the parade."
-  },
-  "agree": {
-    "simple": "to have the same opinion",
-    "natural": "He agreed only after hearing the full argument.",
-    "positive": "People agree faster when they feel heard.",
-    "leadership": "The leader got everyone to agree on one clear goal.",
-    "factual": "Both sides agreed to the ceasefire terms.",
-    "general": "I agree with your plan for the weekend."
-  },
-  "run": {
-    "simple": "to move quickly on foot",
-    "natural": "He ran to the gate when he heard the bell.",
-    "positive": "A short run each morning clears the mind.",
-    "leadership": "The leader ran beside the slowest recruit.",
-    "factual": "He ran the distance in under four minutes.",
-    "general": "I need to run to the shop before it closes."
-  },
-  "life": {
-    "simple": "the state of being alive",
-    "natural": "He chose to value life in every form.",
-    "positive": "Life becomes meaningful when it serves others.",
-    "leadership": "A leader protects life before property.",
-    "factual": "Life expectancy in India has risen over the decades.",
-    "general": "Life in a small town is slow and peaceful."
-  },
-  "discipline": {
-    "simple": "control and order in behaviour",
-    "natural": "He followed a strict discipline during training.",
-    "positive": "Discipline is the bridge between a goal and its achievement.",
-    "leadership": "The leader enforced discipline by example.",
-    "factual": "The academy is known for its discipline and routine.",
-    "general": "Discipline at home makes school easier."
-  },
-  "courage": {
-    "simple": "the strength to face fear",
-    "natural": "It took courage to speak the truth in that room.",
-    "positive": "Courage grows every time fear is faced honestly.",
-    "leadership": "A leader shows courage by standing with the team in failure.",
-    "factual": "The soldier was awarded for courage under fire.",
-    "general": "She found the courage to say no."
-  }
+ "escape": {
+  "simple": "to get away from danger or a bad situation",
+  "natural": "Families plan escape routes for fire emergencies.",
+  "positive": "Staff practise escape drills in tall buildings.",
+  "leadership": "Weekend hikes offer an escape from busy city life.",
+  "factual": "Lifeguards help swimmers escape strong currents.",
+  "general": "Clear exits help people escape safely during emergencies."
+ },
+ "gun": {
+  "simple": "a weapon that fires bullets",
+  "natural": "Soldiers clean a gun carefully after every firing practice.",
+  "positive": "NCC cadets learn gun safety from trained instructors.",
+  "leadership": "Police keep every gun locked in a secure armoury.",
+  "factual": "Strict gun laws help keep neighbourhoods safe.",
+  "general": "A licensed gun guard protects banks and cash vans."
+ },
+ "award": {
+  "simple": "a prize given for good work",
+  "natural": "Students receive awards for good work.",
+  "positive": "A team wins an award for teamwork.",
+  "leadership": "Families celebrate award ceremonies with pride.",
+  "factual": "National awards honour brave citizens every year.",
+  "general": "An award motivates people to aim higher."
+ },
+ "guts": {
+  "simple": "courage to face something difficult",
+  "natural": "Mountaineers show guts on steep icy slopes.",
+  "positive": "A leader with guts takes responsibility for tough calls.",
+  "leadership": "Friends show guts by speaking up against bullying.",
+  "factual": "Whistleblowers show guts in exposing corruption.",
+  "general": "Firefighters show guts by entering burning buildings."
+ },
+ "god": {
+  "simple": "the supreme power people worship",
+  "natural": "Devotees thank God for daily blessings.",
+  "positive": "Faith in God gives people inner strength.",
+  "leadership": "Families pray to God together in the evening.",
+  "factual": "Festivals honour God with music and lights.",
+  "general": "Service to people counts as service to God for many."
+ },
+ "fight": {
+  "simple": "to struggle against something",
+  "natural": "Soldiers fight bravely to defend the nation.",
+  "positive": "A team fights back after a poor start.",
+  "leadership": "Friends fight bad habits together and stay healthy.",
+  "factual": "Citizens fight pollution by planting trees.",
+  "general": "Doctors fight disease with care and research."
+ },
+ "achieve": {
+  "simple": "to reach a goal by effort",
+  "natural": "Small daily targets help people achieve big goals.",
+  "positive": "A united team achieves results faster.",
+  "leadership": "Family support helps students achieve dreams.",
+  "factual": "India achieves progress through science and hard work.",
+  "general": "Discipline and focus help athletes achieve medals."
+ },
+ "fake": {
+  "simple": "not real; copied to deceive",
+  "natural": "People check sources before sharing news to stop fake stories.",
+  "positive": "Alert shoppers spot fake products and report the sellers.",
+  "leadership": "Friends correct fake rumours with clear facts.",
+  "factual": "Police and citizens work together to catch fake currency.",
+  "general": "Honest effort beats fake shortcuts in the long run."
+ },
+ "hard work": {
+  "simple": "steady effort over a long time",
+  "natural": "Hard work every day builds strong habits.",
+  "positive": "A team's hard work wins tournaments.",
+  "leadership": "The hard work of parents gives children a better future.",
+  "factual": "The hard work of farmers feeds the nation.",
+  "general": "Hard work turns ordinary talent into excellence."
+ },
+ "imagination": {
+  "simple": "the ability to form new ideas in the mind",
+  "natural": "Reading stories builds the imagination of children.",
+  "positive": "A team uses imagination to solve problems.",
+  "leadership": "Parents encourage imagination through art and play.",
+  "factual": "Imagination drives scientists to invent new things.",
+  "general": "Writers use imagination to create stories."
+ },
+ "aim": {
+  "simple": "a goal you want to reach",
+  "natural": "Students set a clear aim for each study session.",
+  "positive": "A team works with a common aim.",
+  "leadership": "Families aim to save money for the future.",
+  "factual": "The nation aims for clean energy for all.",
+  "general": "A clear aim keeps effort focused."
+ },
+ "kill": {
+  "simple": "to cause death",
+  "natural": "Boiling water kills germs and keeps families healthy.",
+  "positive": "Strong laws stop poachers who kill wild animals.",
+  "leadership": "Vaccines help the body kill harmful germs.",
+  "factual": "Soldiers protect citizens from people who kill innocents.",
+  "general": "Friends avoid gossip that kills trust."
+ },
+ "lose": {
+  "simple": "to fail to win, or to no longer have something",
+  "natural": "Players lose some matches and learn from mistakes.",
+  "positive": "A good team loses gracefully and congratulates the winner.",
+  "leadership": "True friends never lose touch despite distance.",
+  "factual": "Healthy habits help people lose extra weight.",
+  "general": "People who lose a game return stronger after practice."
+ },
+ "aloof": {
+  "simple": "distant and unfriendly",
+  "natural": "A warm greeting helps an aloof newcomer feel welcome.",
+  "positive": "A good leader includes aloof members in group tasks.",
+  "leadership": "Friends invite aloof neighbours to festival celebrations.",
+  "factual": "Team games help aloof children make friends.",
+  "general": "Open talk breaks the aloof silence in a new group."
+ },
+ "bribe": {
+  "simple": "money given to get an unfair favour",
+  "natural": "Honest citizens refuse to pay a bribe.",
+  "positive": "Officers who reject a bribe earn public trust.",
+  "leadership": "Parents teach children that a bribe is wrong.",
+  "factual": "Online services reduce bribe demands in offices.",
+  "general": "People report bribe requests to anti-corruption helplines."
+ },
+ "jungle": {
+  "simple": "a thick forest",
+  "natural": "Forest guards protect wildlife in the jungle.",
+  "positive": "Soldiers train for jungle warfare in dense forests.",
+  "leadership": "Families enjoy jungle safaris at national parks.",
+  "factual": "Tribal communities protect the jungle through traditional practices.",
+  "general": "Trekkers follow marked paths to stay safe in the jungle."
+ },
+ "identity": {
+  "simple": "who a person is",
+  "natural": "Identity cards help people access services easily.",
+  "positive": "A team builds an identity through shared values.",
+  "leadership": "Family traditions shape a child's identity.",
+  "factual": "Diverse cultures form the national identity of India.",
+  "general": "Honest actions build a strong personal identity."
+ },
+ "books": {
+  "simple": "printed or written works you read",
+  "natural": "Reading books at bedtime builds a lifelong habit.",
+  "positive": "Leaders read books to learn from history.",
+  "leadership": "Families share books during holidays.",
+  "factual": "Libraries lend books free to villagers.",
+  "general": "Reading books daily improves language skills."
+ },
+ "money": {
+  "simple": "coins and notes used to buy things",
+  "natural": "Students save pocket money in a piggy bank.",
+  "positive": "A team spends money wisely on equipment.",
+  "leadership": "Families plan money for education and health.",
+  "factual": "Citizens deposit money in banks for safety.",
+  "general": "Careful use of money prevents debt."
+ },
+ "riot": {
+  "simple": "a violent public disturbance",
+  "natural": "Police restore peace quickly after a riot.",
+  "positive": "Community leaders prevent riots through dialogue.",
+  "leadership": "Families stay calm and indoors during riots.",
+  "factual": "Peace committees rebuild trust after a riot.",
+  "general": "Strict laws and quick action stop riots from spreading."
+ },
+ "mother": {
+  "simple": "a female parent",
+  "natural": "A mother prepares healthy meals for the family.",
+  "positive": "A mother encourages children to chase dreams.",
+  "leadership": "Children help a mother with chores on weekends.",
+  "factual": "Mother Teresa inspires volunteers across the world.",
+  "general": "A mother teaches values through daily example."
+ },
+ "praise": {
+  "simple": "words that show approval",
+  "natural": "Sincere praise motivates people to work harder.",
+  "positive": "A leader gives praise in public and correction in private.",
+  "leadership": "Parents praise children for honest effort.",
+  "factual": "Citizens praise soldiers for service in tough conditions.",
+  "general": "Teachers praise neat work to encourage good habits."
+ },
+ "organise": {
+  "simple": "to arrange things in order",
+  "natural": "Students organise notes subject-wise before exams.",
+  "positive": "A team organises a blood donation camp.",
+  "leadership": "Families organise a picnic on holidays.",
+  "factual": "Villages organise fairs during the harvest season.",
+  "general": "Well organised work saves time and effort."
+ },
+ "bright": {
+  "simple": "full of light, or clever",
+  "natural": "Bright students help others understand hard topics.",
+  "positive": "A bright idea from one member solves a team problem.",
+  "leadership": "Families light bright diyas on Diwali night.",
+  "factual": "Bright young minds drive innovation in the country.",
+  "general": "Bright sunshine dries clothes quickly after rain."
+ },
+ "plan": {
+  "simple": "a set of steps to reach a goal",
+  "natural": "Students plan daily study hours around school and games.",
+  "positive": "A team plans strategy before the match.",
+  "leadership": "Families plan trips to new places during holidays.",
+  "factual": "Cities plan roads to reduce traffic.",
+  "general": "A clear plan saves time and effort."
+ },
+ "meet": {
+  "simple": "to come together with someone",
+  "natural": "Friends meet over tea to share news.",
+  "positive": "A leader meets the team every morning.",
+  "leadership": "Families meet relatives during festivals.",
+  "factual": "Village councils meet to solve local problems.",
+  "general": "Students meet deadlines through planning."
+ },
+ "lonely": {
+  "simple": "sad from being alone",
+  "natural": "Friends visit lonely elders on weekends.",
+  "positive": "A leader includes lonely members in team activities.",
+  "leadership": "Calls from family cheer lonely hostel students.",
+  "factual": "Community centres give lonely people company.",
+  "general": "Hobbies and clubs turn lonely hours into joy."
+ },
+ "border": {
+  "simple": "the line between two countries",
+  "natural": "Soldiers guard the border in harsh weather.",
+  "positive": "Villagers near the border support soldiers with food.",
+  "leadership": "Families send letters to soldiers posted at the border.",
+  "factual": "Border roads connect remote areas with cities.",
+  "general": "Peace talks reduce tension along the border."
+ },
+ "honest": {
+  "simple": "truthful and fair",
+  "natural": "Honest shopkeepers return extra change to customers.",
+  "positive": "An honest leader admits mistakes and corrects course quickly.",
+  "leadership": "Honest friends give sincere advice in difficult times.",
+  "factual": "Honest citizens pay taxes on time every year.",
+  "general": "Honest work earns lasting respect in society."
+ },
+ "blunder": {
+  "simple": "a careless mistake",
+  "natural": "People learn a lesson from every blunder.",
+  "positive": "A leader corrects a blunder quickly.",
+  "leadership": "Friends forgive a blunder with a smile.",
+  "factual": "Careful checking of work avoids costly blunders.",
+  "general": "Officers review plans to prevent blunders."
+ },
+ "air force": {
+  "simple": "the branch of the armed forces that fights in the sky",
+  "natural": "The Air Force guards the skies day and night.",
+  "positive": "Air Force pilots train hard for precise flying.",
+  "leadership": "Families cheer at Air Force Day flypasts.",
+  "factual": "The Air Force delivers relief supplies during floods.",
+  "general": "Young cadets join the Air Force to serve the nation."
+ },
+ "progress": {
+  "simple": "movement towards something better",
+  "natural": "Daily practice shows steady progress over months.",
+  "positive": "A leader reviews team progress weekly.",
+  "leadership": "Parents celebrate the progress of children.",
+  "factual": "Good education drives the progress of a nation.",
+  "general": "Small steps add up to big progress."
+ },
+ "success": {
+  "simple": "reaching what you set out to do",
+  "natural": "Steady daily effort brings success in exams.",
+  "positive": "A leader shares success with the team.",
+  "leadership": "Families celebrate the success of children together.",
+  "factual": "Success in space missions makes the nation proud.",
+  "general": "Learning from failure brings success."
+ },
+ "select": {
+  "simple": "to choose from a group",
+  "natural": "Selectors select players on the basis of performance.",
+  "positive": "A team selects a captain through open discussion.",
+  "leadership": "Families select fresh vegetables at the local market.",
+  "factual": "Citizens select honest representatives through free elections.",
+  "general": "Students select subjects according to interest and aptitude."
+ },
+ "climb": {
+  "simple": "to go up",
+  "natural": "Children climb stairs instead of taking the lift for exercise.",
+  "positive": "Mountaineers climb peaks with ropes and careful planning.",
+  "leadership": "Friends climb hills together on weekend treks.",
+  "factual": "Soldiers climb steep slopes to reach high border posts.",
+  "general": "Steady effort helps workers climb the career ladder."
+ },
+ "task": {
+  "simple": "a piece of work to be done",
+  "natural": "Students list daily tasks every morning.",
+  "positive": "A leader assigns tasks by skills.",
+  "leadership": "Family members share household tasks every weekend.",
+  "factual": "Volunteers complete relief tasks during floods.",
+  "general": "Finishing a task early leaves time for revision."
+ },
+ "tragedy": {
+  "simple": "a very sad event",
+  "natural": "Communities unite to support families after a tragedy.",
+  "positive": "Rescue teams act fast to reduce loss in a tragedy.",
+  "leadership": "Friends offer comfort and help during a tragedy.",
+  "factual": "Safety drills prevent tragedy at schools and factories.",
+  "general": "People turn tragedy into strength by helping others."
+ },
+ "weak": {
+  "simple": "not strong",
+  "natural": "Regular exercise and good food strengthen weak muscles.",
+  "positive": "A good team supports weak members with extra practice.",
+  "leadership": "Friends help each other improve weak subjects.",
+  "factual": "Society protects weak sections through welfare schemes.",
+  "general": "Extra practice turns weak areas into strengths."
+ },
+ "corruption": {
+  "simple": "dishonest use of power for personal gain",
+  "natural": "Honest officers fight corruption in public offices.",
+  "positive": "Leaders curb corruption through transparency.",
+  "leadership": "Citizens report corruption to the authorities.",
+  "factual": "Online services reduce corruption in government work.",
+  "general": "Strong laws punish corruption swiftly."
+ },
+ "bluff": {
+  "simple": "to pretend to be strong in order to deceive",
+  "natural": "Card players bluff in friendly games for fun.",
+  "positive": "A wise leader sees through a bluff calmly.",
+  "leadership": "Friends laugh when a playful bluff comes undone.",
+  "factual": "Smart buyers check facts and call the bluff of sellers.",
+  "general": "Honest answers in interviews beat any bluff."
+ },
+ "borrow": {
+  "simple": "to take something and return it later",
+  "natural": "Students borrow books from the library.",
+  "positive": "Neighbours borrow tools and return the tools promptly.",
+  "leadership": "Friends borrow notes to catch up on lessons.",
+  "factual": "Farmers borrow from banks to buy seeds.",
+  "general": "Families borrow wisely to avoid debt."
+ },
+ "calamity": {
+  "simple": "a great disaster",
+  "natural": "Rescue teams act fast during a natural calamity.",
+  "positive": "Families prepare emergency kits for any calamity.",
+  "leadership": "Neighbours help each other recover after a calamity.",
+  "factual": "The NDRF trains volunteers for calamity response.",
+  "general": "Early warning systems reduce loss of life in a calamity."
+ },
+ "convince": {
+  "simple": "to make someone believe something",
+  "natural": "Facts and logic convince people better than shouting.",
+  "positive": "A leader convinces the team through personal example.",
+  "leadership": "Children convince parents with honest reasons.",
+  "factual": "Volunteers convince villagers to vaccinate children.",
+  "general": "Calm discussion convinces even strong critics."
+ },
+ "duty": {
+  "simple": "what you must do",
+  "natural": "Soldiers perform duty with discipline at the border.",
+  "positive": "A leader divides duties fairly within the team.",
+  "leadership": "Family members share household duties every day.",
+  "factual": "Voting is a duty that every citizen fulfils.",
+  "general": "Doing duty on time builds trust and respect."
+ },
+ "doubt": {
+  "simple": "a feeling of not being sure",
+  "natural": "Students clear every doubt by asking teachers.",
+  "positive": "A leader removes team doubts with clear plans.",
+  "leadership": "Friends clear doubts through honest talk.",
+  "factual": "Facts remove doubt in public debates.",
+  "general": "Regular practice replaces self-doubt with confidence."
+ },
+ "joy": {
+  "simple": "great happiness",
+  "natural": "Festivals bring joy to every home.",
+  "positive": "A leader shares the joy of victory with the team.",
+  "leadership": "Friends find joy in simple moments.",
+  "factual": "Helping others brings deep joy.",
+  "general": "Children's laughter fills the house with joy."
+ },
+ "injustice": {
+  "simple": "unfair treatment",
+  "natural": "Citizens report injustice to the proper authorities.",
+  "positive": "A fair leader corrects injustice within the team quickly.",
+  "leadership": "Friends stand up against injustice towards the weak.",
+  "factual": "Courts and laws protect people from injustice.",
+  "general": "Awareness and education reduce injustice in society."
+ },
+ "stress": {
+  "simple": "pressure that strains the mind",
+  "natural": "Exercise reduces stress after a busy day.",
+  "positive": "A leader manages stress by planning ahead.",
+  "leadership": "Friends talk to ease stress before exams.",
+  "factual": "Families relieve stress with laughter and games.",
+  "general": "Deep breathing lowers stress in tough situations."
+ },
+ "win": {
+  "simple": "to come first or succeed",
+  "natural": "Teams win matches through practice and planning.",
+  "positive": "A good leader shares credit for every win.",
+  "leadership": "Friends celebrate a win and stay humble.",
+  "factual": "Honest candidates win the trust of voters.",
+  "general": "Players learn from defeat and come back to win."
+ },
+ "exploit": {
+  "simple": "to use something, often unfairly",
+  "natural": "Smart players exploit gaps in the defence of the rival team.",
+  "positive": "Businesses exploit solar energy for cheap power.",
+  "leadership": "Strict laws stop employers who exploit workers.",
+  "factual": "Farmers exploit rainwater through harvesting pits.",
+  "general": "Students exploit free online courses to learn skills."
+ },
+ "freedom": {
+  "simple": "the right to act without being controlled",
+  "natural": "Citizens use freedom of speech responsibly.",
+  "positive": "A good team gives members freedom to share ideas.",
+  "leadership": "Parents give children freedom with guidance.",
+  "factual": "Freedom fighters inspire love for the nation.",
+  "general": "Freedom comes with duties towards society."
+ },
+ "battlefield": {
+  "simple": "the place where a battle is fought",
+  "natural": "Soldiers stay alert and disciplined on the battlefield.",
+  "positive": "Commanders plan carefully before entering the battlefield.",
+  "leadership": "Families honour soldiers who serve on the battlefield.",
+  "factual": "Medics save lives on the battlefield under fire.",
+  "general": "Students visit old battlefield sites to learn history."
+ },
+ "employment": {
+  "simple": "the state of having paid work",
+  "natural": "Skill training improves employment chances for youth.",
+  "positive": "Small industries create employment in rural areas.",
+  "leadership": "Stable employment supports the needs of a family.",
+  "factual": "MGNREGA provides employment to villagers near home.",
+  "general": "Employment gives people dignity and independence."
+ },
+ "scheme": {
+  "simple": "a plan or official programme",
+  "natural": "Government schemes provide housing to poor families.",
+  "positive": "A team works out a clear scheme before a project.",
+  "leadership": "Families join savings schemes for children's education.",
+  "factual": "The Ujjwala scheme brings clean cooking gas to villages.",
+  "general": "A colour scheme makes a room bright and pleasant."
+ },
+ "navy": {
+  "simple": "the branch of the armed forces that fights at sea",
+  "natural": "The navy guards the coastline day and night.",
+  "positive": "Navy divers rescue fishermen caught in storms.",
+  "leadership": "The navy delivers relief to islands after cyclones.",
+  "factual": "Young people join the navy to serve the nation at sea.",
+  "general": "Navy teamwork keeps a large ship running smoothly."
+ },
+ "agree": {
+  "simple": "to have the same opinion",
+  "natural": "A team agrees on a plan before starting.",
+  "positive": "Good friends agree to disagree and stay respectful.",
+  "leadership": "Family members agree on rules for screen time.",
+  "factual": "Nations agree to protect the environment through treaties.",
+  "general": "People agree faster when ideas are clear."
+ },
+ "run": {
+  "simple": "to move quickly on foot",
+  "natural": "A morning run keeps the body fit.",
+  "positive": "A captain runs the team meeting smoothly.",
+  "leadership": "Families run small shops together with shared effort.",
+  "factual": "Citizens run marathons to raise funds for charity.",
+  "general": "Running daily builds stamina for long tasks."
+ },
+ "life": {
+  "simple": "the state of being alive",
+  "natural": "A simple life keeps the mind calm.",
+  "positive": "Teamwork and discipline make army life rewarding.",
+  "leadership": "Family life grows richer with shared meals.",
+  "factual": "Doctors save life with timely care.",
+  "general": "Discipline brings balance to daily life."
+ },
+ "discipline": {
+  "simple": "control and order in behaviour",
+  "natural": "Discipline helps students follow a daily timetable.",
+  "positive": "A team trains with discipline for big events.",
+  "leadership": "Parents teach discipline through fixed daily routines at home.",
+  "factual": "Soldiers follow discipline in every duty.",
+  "general": "Discipline in spending keeps a family debt free."
+ },
+ "courage": {
+  "simple": "the strength to face fear",
+  "natural": "Facing small fears daily builds courage.",
+  "positive": "A leader shows courage by taking tough decisions first.",
+  "leadership": "Friends give each other courage before big exams.",
+  "factual": "Soldiers display courage while guarding the nation.",
+  "general": "Courage helps people speak up for what is right."
+ }
 }
