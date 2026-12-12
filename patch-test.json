@@ -1,12 +1,12 @@
 {
   "version": "1.0.29.2",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-c/ssb-patch-testc-1.0.29.2.zip",
-  "sha256": "37790b37d8e692b435e4893a3d711a9bc02e810244c98bf39bc327eb76499cef",
-  "size": 31508015,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-d/ssb-patch-testd-1.0.29.2.zip",
+  "sha256": "b658c9ad274b259c329ea7f864fcd48722d658bdb3ec70e5514f9ca7a2711937",
+  "size": 31641087,
   "notes": [
     "WAT words come in a new order every time (test)"
   ],
-  "published": "2026-12-12T15:06:56.099Z",
-  "signature": "JHtrhocRSlnB0NFGm50e9LJJK7znDkRb9drPlDGtlh+P9xfrz/0MV4UmQRwvs2BjnMcSG5+GTqSMSjaQLuLNNQ=="
+  "published": "2026-12-12T18:57:15.521Z",
+  "signature": "4f3s11+zSvB3DDYczKwq++EqydoDPGQ4w/p2Bky8pZVIJy3EEXduaNyzKCjGnCf75XeVg69YntkD8LAc2TBlcw=="
 }
