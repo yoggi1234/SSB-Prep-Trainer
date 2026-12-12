@@ -7005,7 +7005,25 @@
     var rcl = document.getElementById('refreshContent');
     if (rcl) rcl.addEventListener('click', function () { refreshContent(rcl, 'lect'); });
     document.getElementById('lectCat').addEventListener('change', function (e) { L.cat = e.target.value; render(); });
-    document.getElementById('lectSearch').addEventListener('change', function (e) { L.q = e.target.value; render(); });
+    // Filter while typing (short pause), then put the cursor back in the box
+    // because render() rebuilds it.
+    var ls = document.getElementById('lectSearch');
+    if (L.refocus) {
+      L.refocus = false;
+      ls.focus();
+      try { ls.setSelectionRange(ls.value.length, ls.value.length); } catch (e) { /* type=search may refuse */ }
+    }
+    ls.addEventListener('input', function () {
+      clearTimeout(L.qTimer);
+      L.qTimer = setTimeout(function () {
+        if (ls.value === (L.q || '')) return;
+        L.q = ls.value; L.refocus = true; render();
+      }, 300);
+    });
+    ls.addEventListener('change', function () {
+      clearTimeout(L.qTimer);
+      if (ls.value !== (L.q || '')) { L.q = ls.value; render(); }
+    });
     Array.prototype.forEach.call(appEl.querySelectorAll('[data-lectstart]'), function (b) {
       b.addEventListener('click', function () { startLecture(topics[+b.getAttribute('data-lectstart')], null); });
     });
