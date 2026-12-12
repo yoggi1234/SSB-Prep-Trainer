@@ -1,17 +1,12 @@
 {
-  "version": "1.0.29.2",
+  "version": "1.0.29.3",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.2/ssb-patch-1.0.29.2.zip",
-  "sha256": "3cd21c13bc40ba388354a8ccd2118d171c36a9a0cbc2fdce14b4dcd4c4bcd4a9",
-  "size": 31641287,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.3/ssb-patch-1.0.29.3.zip",
+  "sha256": "7e841b76776382b007a2c29f3aa3667687c051cd10839288c551a0ed093b6665",
+  "size": 31641505,
   "notes": [
-    "WAT: new model sentences for every word, written to the WAT Mastery rules, and 111 new words",
-    "WAT of the hour on Home now cycles through every sentence (set the seconds in Settings)",
-    "Lecturette: ready notes for 100 topics (82 new) - press Open lecture",
-    "Important Topics: INDL PSN and Coaching are now one section, IMP Topics Should Know",
-    "News: notifications show the whole headline, the board has 5 per section with big newspapers first",
-    "Newspaper: select and copy a story's text, Like, Save and Note it, and find it in Saved NEWS with its timeline"
+    "Lecturette: the topic list filters as you type in Find a topic"
   ],
-  "published": "2026-12-12T19:07:48.233Z",
-  "signature": "lvK4czKqqLWrXwqrF0a73kOKLXPKeAZeHMy+Xkx1DQEx2XOt/MM1pkYNmAnKNYSgwcckGyBTIq0FnE7INAZbgg=="
+  "published": "2026-12-12T19:58:10.295Z",
+  "signature": "A7mhWOWjbPppLeoY7l8NGsrVQhb9VEgLSboHB7dWKWI45ystn4BEfnGpT3MaNIL0biXYDEsfACoUpq6NG4fHdg=="
 }
