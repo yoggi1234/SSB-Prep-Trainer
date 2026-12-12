@@ -31,6 +31,7 @@ Owner's five requests, done while he was away (he gave permission to work withou
 - **Important Topics:** 'INDL PSN' and 'Coaching' show as one section, 'IMP Topics Should Know' (mapped in the app; the online list is unchanged).
 - Full desktop smoke after these: 559 checks, 0 failures, 0 console errors.
 - **Patch 1.0.29.2 published 2026-12-13** (release `patch-1.0.29.2`, manifest `patch.json` on `content`, sha256 3cd21c13...d4a9), after a phone test on the test copy (test releases `patch-test-d`/`-e`). Topics with notes show Open lecture; new topics use the catalogue's category names.
+- **Patch 1.0.29.3 published 2026-12-13**: Lecturette search filters while typing (300 ms pause, cursor kept). Phone-tested on the test copy (`patch-test-f`); owner's phone checked on 1.0.29.2 by screenshots.
 - Also: `Lecture topics 100-booklet.xlsx` (50 topic titles new to the app) for the master's import.
 - Verified: full desktop smoke 553 checks, 0 failures, 0 console errors (checks updated for the numbered
   sentences and the cycling row). Not verified: anything on a phone
