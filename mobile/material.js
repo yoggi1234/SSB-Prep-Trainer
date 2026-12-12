@@ -178,14 +178,27 @@
       // readLecturettes() in src/main.js, so the phone and the desktop show the same
       // material instead of the phone quietly offering twelve rows out of 334.
       lecturesList: function () {
-        return json('lecturettes.json')
-          .catch(function () { return null; })
-          .then(function (list) {
-            if (Array.isArray(list) && list.length) return list;
-            return json('lectures.json').then(function (d) {
-              return d && d.lectures ? d.lectures : Array.isArray(d) ? d : [];
-            });
+        var arr = function (d) { return d && d.lectures ? d.lectures : Array.isArray(d) ? d : []; };
+        return Promise.all([
+          json('lecturettes.json').catch(function () { return null; }),
+          json('lectures.json').catch(function () { return []; }),
+          json('lecture-notes.json').catch(function () { return []; })
+        ]).then(function (r) {
+          var base = Array.isArray(r[0]) && r[0].length ? r[0] : arr(r[1]);
+          // Written notes join their topic or come in as new topics (as in src/main.js).
+          var out = base.map(function (t) { return Object.assign({}, t); });
+          var byId = {};
+          var byTopic = {};
+          out.forEach(function (t) { byId[t.id] = t; byTopic[String(t.topic || '').toLowerCase()] = t; });
+          arr(r[1]).concat(arr(r[2])).forEach(function (n) {
+            if (!n || !n.intro || !n.body || !n.conclusion) return;
+            var hit = byId[n.id] || byTopic[String(n.topic || '').toLowerCase()];
+            var add = { intro: n.intro, body: n.body, conclusion: n.conclusion, fact: n.fact, statistic: n.statistic, facts: n.facts, questions: n.questions, quote: n.quote };
+            if (hit) Object.assign(hit, add);
+            else out.push(Object.assign({ id: n.id, topic: n.topic, category: n.theme || 'Topics', theme: n.theme || '', about: (n.intro && n.intro.meaning) || '', boards: n.boards || [], source: 'topic', query: n.topic }, add));
           });
+          return out;
+        });
       },
 
       watHints: function () {

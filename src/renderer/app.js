@@ -4782,7 +4782,14 @@
   // The list and the PDFs live on the repo's `topics-db` branch; window.api
   // fetches them (main process on Windows, mobile/topics.js on the phone).
 
-  var TOPIC_CATS = ['All', 'INDL PSN', 'Additional', 'Know Your Armed Forces', 'GD Guide', 'Coaching'];
+  // "INDL PSN" and "Coaching" show as one section (owner, 2026-12-12). The
+  // names come from the online list (topics-db), so they are mapped here.
+  var TOPIC_MUST = 'IMP Topics Should Know';
+  var TOPIC_CATS = ['All', TOPIC_MUST, 'Additional', 'Know Your Armed Forces', 'GD Guide'];
+  function topicCat(t) {
+    var c = String((t && t.category) || '');
+    return c === 'INDL PSN' || c === 'Coaching' ? TOPIC_MUST : c;
+  }
 
   function topicsState() {
     return S.topicsDb || (S.topicsDb = { data: null, loading: false, q: '', cat: 'All', mine: false, busy: {} });
@@ -4836,7 +4843,7 @@
     return (
       '<div class="card lectcard"><div class="lechead"><div>' +
       '<div class="lectitle"><span class="chip">' + esc(t.id) + '</span> ' + esc(t.title) + '</div>' +
-      '<div class="small muted">' + esc(t.category) +
+      '<div class="small muted">' + esc(topicCat(t)) +
       (t.remarks ? ' · Remarks ' + esc(t.remarks) : '') +
       (t.see ? ' · same notes as topic ' + esc(t.see) : '') +
       ' · ' + esc(String(t.pages)) + ' pages · ' + topicSize(t.size) +
@@ -4877,9 +4884,9 @@
     var local = d.local || {};
     var q = T.q.toLowerCase();
     var counts = { All: ix.topics.length };
-    ix.topics.forEach(function (t) { counts[t.category] = (counts[t.category] || 0) + 1; });
+    ix.topics.forEach(function (t) { counts[topicCat(t)] = (counts[topicCat(t)] || 0) + 1; });
     var list = ix.topics.filter(function (t) {
-      return (T.cat === 'All' || t.category === T.cat) && (!T.mine || local[t.file]) &&
+      return (T.cat === 'All' || topicCat(t) === T.cat) && (!T.mine || local[t.file]) &&
         (!q || (t.id + ' ' + t.title + ' ' + (t.remarks || '')).toLowerCase().indexOf(q) >= 0);
     });
     var note = d.source === 'live'
@@ -7217,16 +7224,21 @@
         '<div class="lectblock"><div class="lectlabel bad">Disadvantages</div><ul>' + lectBullets(t.body.disadvantages) + '</ul></div>' +
         '</div>' +
         '<div class="lectblock"><div class="lectlabel">Impact</div><p>' + esc(t.body.impact || '') + '</p></div>' +
-        '<div class="lectcallout"><b>Quote:</b> “' + esc((t.quote && t.quote.text) || '') + '”' +
-        (t.quote && t.quote.who ? ' <span class="muted">— ' + esc(t.quote.who) + '</span>' : '') +
-        '<br><b>Figure:</b> ' + esc(t.statistic || '') + '</div>'
+        '<div class="lectcallout">' + (t.quote && t.quote.text ? '<b>Quote:</b> “' + esc(t.quote.text) + '”' +
+        (t.quote.who ? ' <span class="muted">— ' + esc(t.quote.who) + '</span>' : '') + '<br>' : '') +
+        (t.fact ? '<b>Fact:</b> ' + esc(t.fact) + '<br>' : '') +
+        '<b>Figure:</b> ' + esc(t.statistic || '') + '</div>'
       );
     }
 
     return (
       '<div class="lectblock"><div class="lectlabel">Future possibilities</div><p>' + esc(t.conclusion.future || '') + '</p></div>' +
       '<div class="lectblock"><div class="lectlabel">Challenges</div><ul>' + lectBullets(t.conclusion.challenges) + '</ul></div>' +
-      '<div class="lectblock"><div class="lectlabel">Precautions to exercise</div><ul>' + lectBullets(t.conclusion.precautions) + '</ul></div>' +
+      ((t.conclusion.precautions || []).length ? '<div class="lectblock"><div class="lectlabel">Precautions to exercise</div><ul>' + lectBullets(t.conclusion.precautions) + '</ul></div>' : '') +
+      // Who, what, when, where, why, how: quick answers to questions the board may ask.
+      ((t.questions || []).length ? '<div class="lectblock"><div class="lectlabel">Key questions</div><ul>' + t.questions.map(function (q) {
+        return '<li><b>' + esc(q.q || '') + '</b> ' + esc(q.a || '') + '</li>';
+      }).join('') + '</ul></div>' : '') +
       '<div class="lectblock opinion"><div class="lectlabel">Your opinion — end here</div><p>' + esc(t.conclusion.opinion || '') + '</p></div>'
     );
   }

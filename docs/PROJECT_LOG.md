@@ -27,6 +27,9 @@ Owner's five requests, done while he was away (he gave permission to work withou
    the paper is deleted.
 5. **News board: 5 headlines per section**, the ten best-known newspapers first (PC and phone); the
    digest (phone `edition.js`, PC `draft.py`) ranks stories carried by those papers higher.
+- **Lecturette notes (2026-12-13):** the owner's 100-topic booklet (someone else's) was used for its facts only. Five helpers wrote every topic fresh in the app's lecture layout (meaning, history, origin, present, parallels, pros, cons, impact, future, challenges, opinion, fact, figure, 4-8 key facts, 4-6 Who/What/Why questions); `D:\Claude\work\lect100\check.py` rejects any 8-word run copied from the booklet (0 found) and the booklet's quotes are left out. `data/lecture-notes.json`: 18 join existing lecturettes, 82 are new topics under the booklet's titles. Loading merges these notes (and the 12 hand-written `lectures.json`, which never loaded before) into the catalogue on PC and phone. New 'Key questions' block; empty quote/precaution rows hidden.
+- **Important Topics:** 'INDL PSN' and 'Coaching' show as one section, 'IMP Topics Should Know' (mapped in the app; the online list is unchanged).
+- Full desktop smoke after these: 559 checks, 0 failures, 0 console errors.
 - Also: `Lecture topics 100-booklet.xlsx` (50 topic titles new to the app) for the master's import.
 - Verified: full desktop smoke 553 checks, 0 failures, 0 console errors (checks updated for the numbered
   sentences and the cycling row). Not verified: anything on a phone

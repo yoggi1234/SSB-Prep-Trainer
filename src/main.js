@@ -1395,15 +1395,39 @@ const LECTURETTES_JSON = path.join(DATA_DIR, 'lecturettes.json');
 const LECTURES_JSON = path.join(DATA_DIR, 'lectures.json');
 
 function readLecturettes() {
+  let base = [];
   for (const file of [LECTURETTES_JSON, LECTURES_JSON]) {
     try {
       const list = JSON.parse(fs.readFileSync(file, 'utf8'));
-      if (Array.isArray(list) && list.length) return list;
+      if (Array.isArray(list) && list.length) { base = list; break; }
     } catch (err) {
       console.error('[lectures] could not read ' + path.basename(file) + ':', err.message);
     }
   }
-  return [];
+  // Written notes (the 12 hand-written lectures and lecture-notes.json) join
+  // their topic, or come in as new topics, so the page shows them in full.
+  const notes = [];
+  for (const file of [LECTURES_JSON, path.join(DATA_DIR, 'lecture-notes.json')]) {
+    try {
+      const d = JSON.parse(fs.readFileSync(file, 'utf8'));
+      (Array.isArray(d) ? d : d.lectures || []).forEach((x) => notes.push(x));
+    } catch (_) { /* optional */ }
+  }
+  return mergeLectureNotes(base, notes);
+}
+function mergeLectureNotes(base, notes) {
+  const out = base.map((t) => Object.assign({}, t));
+  const byId = {};
+  const byTopic = {};
+  out.forEach((t) => { byId[t.id] = t; byTopic[String(t.topic || '').toLowerCase()] = t; });
+  for (const n of notes) {
+    if (!n || !n.intro || !n.body || !n.conclusion) continue;
+    const hit = byId[n.id] || byTopic[String(n.topic || '').toLowerCase()];
+    const add = { intro: n.intro, body: n.body, conclusion: n.conclusion, fact: n.fact, statistic: n.statistic, facts: n.facts, questions: n.questions, quote: n.quote };
+    if (hit) Object.assign(hit, add);
+    else out.push(Object.assign({ id: n.id, topic: n.topic, category: n.theme || 'Topics', theme: n.theme || '', about: (n.intro && n.intro.meaning) || '', boards: n.boards || [], source: 'topic', query: n.topic }, add));
+  }
+  return out;
 }
 
 ipcMain.handle('lectures:list', () => readLecturettes());
