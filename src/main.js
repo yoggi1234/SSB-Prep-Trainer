@@ -1799,6 +1799,8 @@ ipcMain.handle('news:board', async (_e, opts) => {
         if (n >= per) break;
         const r = row.r;
         const title = row.title;
+        // English only: no Indian-script titles and no hashtag strings (owner, 2026-12-13).
+        if (/[\u0900-\u0DFF\u3040-\u9FFF\uAC00-\uD7AF]/.test(title + ' ' + source) || /(^|\s)#\w/.test(title)) continue;
         const source = row.source;
         const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);
         if (seen.has(key)) continue;

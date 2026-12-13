@@ -1447,7 +1447,8 @@
     };
     var open = homeSheetOpen();
     // Exercises sits in the middle of the bar, Settings at the far left.
-    var dock = item('settings') + item('add') + item('bin') +
+    // Bin stays in the ☰ menu only (owner, 2026-12-13).
+    var dock = item('settings') + item('add') +
       '<button class="dock-item dock-ex" id="dockEx" aria-expanded="' + open + '">' + (icon('wat') || '') +
       '<span>' + (open ? '▼ News board' : '▲ Exercises') + '</span></button>' +
       item('suggest') + item('donate');
@@ -1464,6 +1465,23 @@
       b.addEventListener('click', function () { goto(b.getAttribute('data-menu')); });
     });
     document.getElementById('dockEx').addEventListener('click', function () { setHomeSheet(!S.exOpen); });
+    if (!DOCK_CYCLE) DOCK_CYCLE = setInterval(dockExCycle, 1600);
+  }
+  // The Exercises button names the sections in turn (TAT, WAT, SRT ...) with
+  // their icons, in flickering neon yellow (owner, 2026-12-13). Open, it says
+  // "News board" and holds still.
+  var DOCK_CYCLE = null;
+  var DOCK_I = 0;
+  function dockExCycle() {
+    var b = document.getElementById('dockEx');
+    if (!b || S.exOpen || document.hidden) return;
+    var list = [{ id: 'wat', label: 'Exercises' }].concat(homeTiles().filter(function (t) { return t.id !== 'tutorial'; }));
+    DOCK_I = (DOCK_I + 1) % list.length;
+    var t = list[DOCK_I];
+    b.innerHTML = (icon(t.id) || '') + '<span>▲ ' + esc(t.label) + '</span>';
+    b.classList.remove('nx-flick');
+    void b.offsetWidth;
+    b.classList.add('nx-flick');
   }
   function setHomeSheet(on) {
     var hp = document.getElementById('homePhone');
@@ -1473,7 +1491,8 @@
     var b = document.getElementById('dockEx');
     if (b) {
       b.setAttribute('aria-expanded', String(S.exOpen));
-      b.lastChild.textContent = S.exOpen ? '▼ News board' : '▲ Exercises';
+      b.innerHTML = (icon('wat') || '') + '<span>' + (S.exOpen ? '▼ News board' : '▲ Exercises') + '</span>';
+      DOCK_I = 0;
     }
     return true;
   }
@@ -1591,9 +1610,15 @@
 
   // Headlines, with a notice after every four so the owner's messages stand apart.
   // Headlines fetched only for News notifications (`nf`) stay off the board.
+  // English headlines only on the board (owner, 2026-12-13): no Hindi or
+  // other Indian-script titles, and no hashtag strings.
+  function englishHeadline(t, src) {
+    t = String(t || '');
+    return !!t && !/[\u0900-\u0DFF\u3040-\u9FFF\uAC00-\uD7AF]/.test(t + ' ' + (src || '')) && !/(^|\s)#\w/.test(t);
+  }
   function boardItems() {
     var notices = bulletinItems().map(function (n) { return { kind: 'notice', text: n.text, at: n.at }; });
-    var heads = ((S.config && S.config.newsBoard && S.config.newsBoard.items) || []).filter(function (h) { return h && !h.nf; })
+    var heads = ((S.config && S.config.newsBoard && S.config.newsBoard.items) || []).filter(function (h) { return h && !h.nf && englishHeadline(h.title, h.source); })
       .map(function (h) { return Object.assign({ kind: 'news' }, h); });
     var out = [];
     var ni = 0;
@@ -1603,6 +1628,11 @@
     });
     while (ni < notices.length) out.push(notices[ni++]);
     return whatsNewItems().concat(out);
+  }
+  // A headline's age for the expanded row: "3 h ago", or nothing.
+  function newsWhen(d) {
+    var t = d ? Date.parse(d) : NaN;
+    return isNaN(t) ? '' : ago(t);
   }
   function bulletinHtml() {
     var items = boardItems();
@@ -1628,7 +1658,7 @@
       }
       return it.kind === 'notice'
         ? '<li class="nb-notice" data-notice="1"><span class="nb-tag">Notice</span><span class="nb-text">' + esc(it.text) + '</span></li>'
-        : '<li class="nb-news" data-link="' + esc(it.link || '') + '"><span class="nb-tag">' + esc(it.label) + '</span>' +
+        : '<li class="nb-news" data-link="' + esc(it.link || '') + '" data-src="' + esc(it.source || '') + '" data-when="' + esc(newsWhen(it.date)) + '"><span class="nb-tag">' + esc(it.label) + '</span>' +
           '<span class="nb-text">' + esc(it.title) + '</span>' + (it.source ? '<span class="nb-src">' + esc(it.source) + '</span>' : '') + '</li>';
     }).join('');
     var roll = items.length > 4;
@@ -1733,12 +1763,12 @@
       // WAT of the hour, which opens the WAT setup.
       var pb = e.target.closest && e.target.closest('[data-patch]');
       if (pb) { e.stopPropagation(); patchAction(pb.getAttribute('data-patch')); return; }
+      // WAT of the hour and the questions do nothing on a tap (owner,
+      // 2026-12-13: a stray touch opened WAT).
       var pin = e.target.closest && e.target.closest('.nb-pin');
-      if (pin) {
-        if (pin.classList.contains('nb-wat')) openTile('wat');
-        else if (pin.classList.contains('nb-self')) selfNext();
-        return;
-      }
+      if (pin) return;
+      // On the phone the headlines answer gestures instead (wireBoardGestures).
+      if (onPhone()) return;
       var li = e.target.closest && e.target.closest('li');
       // A What's new row opens the screen it is about, or does nothing.
       if (li && li.classList.contains('nb-new')) {
@@ -1748,6 +1778,102 @@
       if (li && li.getAttribute('data-link')) { window.api.openExternal(li.getAttribute('data-link')); return; }
       if (li && li.getAttribute('data-notice')) { openNotices(false); return; }
       if (!li && bulletinItems().length) openNotices(false);
+    });
+    if (onPhone()) wireBoardGestures(b);
+  }
+
+  // Phone headlines (owner, 2026-12-13), so a stray touch never stops the flow:
+  // one tap does nothing, two taps stop or restart the scrolling, three taps
+  // open the headline a little like a notification, and holding for 2 seconds
+  // slides it halfway left to show "Read full news".
+  function wireBoardGestures(b) {
+    var win = b.querySelector('.nb-win');
+    var ul = b.querySelector('.nb-roll');
+    if (!win || !ul) return;
+    var setPaused = function (on) {
+      S.nbPaused = !!on;
+      ul.classList.toggle('nb-paused', S.nbPaused);
+    };
+    if (S.nbPaused) setPaused(true);
+    var taps = 0, tapTimer = null, tapLi = null, holdTimer = null, held = false, x0 = 0, y0 = 0;
+    var closeSlides = function (except) {
+      Array.prototype.forEach.call(ul.querySelectorAll('li.nb-slid'), function (l) { if (l !== except) l.classList.remove('nb-slid'); });
+    };
+    var openSlide = function (li) {
+      if (li.classList.contains('nb-notice')) { openNotices(false); return; }
+      if (li.classList.contains('nb-new')) { if (li.getAttribute('data-new-go')) goto(li.getAttribute('data-new-go')); return; }
+      if (!li.getAttribute('data-link')) return;
+      if (!li.querySelector('.nb-row-in')) {
+        var inner = document.createElement('div');
+        inner.className = 'nb-row-in';
+        while (li.firstChild) inner.appendChild(li.firstChild);
+        li.appendChild(inner);
+        var act = document.createElement('div');
+        act.className = 'nb-actions';
+        act.innerHTML = '<button class="btn sm primary" data-nb-read>View news</button><button class="btn sm ghost" data-nb-close aria-label="Close">✕</button>';
+        li.appendChild(act);
+      }
+      closeSlides(li);
+      li.classList.add('nb-slid');
+      setPaused(true);
+    };
+    var expand = function (li) {
+      var on = !li.classList.contains('nb-expanded');
+      Array.prototype.forEach.call(ul.querySelectorAll('li.nb-expanded'), function (l) { l.classList.remove('nb-expanded'); });
+      if (on) {
+        if (!li.querySelector('.nb-more')) {
+          var more = document.createElement('div');
+          more.className = 'nb-more small muted';
+          var bits = [li.getAttribute('data-src'), li.getAttribute('data-when')].filter(Boolean);
+          more.textContent = (bits.length ? bits.join(' · ') + ' · ' : '') + 'Hold 2 seconds to view the news';
+          (li.querySelector('.nb-row-in') || li).appendChild(more);
+        }
+        li.classList.add('nb-expanded');
+        setPaused(true);
+      }
+    };
+    win.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    // The hold uses touch events: Android cancels a pointer that rests on a
+    // moving list (it takes it for a scroll), which killed the 2-second timer.
+    var startHold = function (target, x, y) {
+      var li = target.closest && target.closest('li');
+      if (!li || (target.closest && target.closest('.nb-actions'))) return;
+      held = false; x0 = x; y0 = y;
+      clearTimeout(holdTimer);
+      holdTimer = setTimeout(function () { held = true; taps = 0; clearTimeout(tapTimer); openSlide(li); }, 2000);
+    };
+    var cancelHold = function () { clearTimeout(holdTimer); };
+    var moved = function (x, y) { if (Math.abs(x - x0) > 14 || Math.abs(y - y0) > 14) cancelHold(); };
+    win.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (e.touches.length === 1) startHold(e.target, t.clientX, t.clientY); else cancelHold(); }, { passive: true });
+    win.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) moved(t.clientX, t.clientY); }, { passive: true });
+    win.addEventListener('touchend', cancelHold);
+    // A mouse (and the test harness) still works through pointer events.
+    win.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'touch') startHold(e.target, e.clientX, e.clientY); });
+    win.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') moved(e.clientX, e.clientY); });
+    win.addEventListener('pointerup', function (e) { if (e.pointerType !== 'touch') cancelHold(); });
+    win.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var rd = e.target.closest && e.target.closest('[data-nb-read]');
+      if (rd) { var l = rd.closest('li'); if (l) window.api.openExternal(l.getAttribute('data-link')); return; }
+      if (e.target.closest && e.target.closest('[data-nb-close]')) { closeSlides(null); setPaused(false); return; }
+      if (held) { held = false; return; }
+      var li = e.target.closest && e.target.closest('li');
+      if (!li) return;
+      if (tapLi !== li) taps = 0;
+      tapLi = li;
+      taps++;
+      clearTimeout(tapTimer);
+      tapTimer = setTimeout(function () {
+        var n = taps;
+        taps = 0;
+        if (n === 2) {
+          closeSlides(null);
+          setPaused(!S.nbPaused);
+          toast(S.nbPaused ? 'News paused. Tap twice to play.' : 'News playing.');
+        } else if (n >= 3) {
+          expand(li);
+        }
+      }, 400);
     });
   }
 
@@ -2427,9 +2553,9 @@
     var line = c && c.lines[c.i];
     if (c && !WAT_CYCLE) WAT_CYCLE = setInterval(watCycleTick, 1000);
     var wat = line
-      ? '<div class="nb-pin nb-wat" role="button" tabindex="0" title="Open WAT"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(line, c.word) + '</span></div>'
+      ? '<div class="nb-pin nb-wat"><span class="nb-tag">WAT of the hour</span><span class="nb-text">' + watLineHtml(line, c.word) + '</span></div>'
       : '';
-    var self = '<div class="nb-pin nb-self" role="button" tabindex="0" title="Next question"><span class="nb-tag">Do you know about yourself?</span>' +
+    var self = '<div class="nb-pin nb-self"><span class="nb-tag">Do you know about yourself?</span>' +
       '<span class="nb-text">' + selfLineHtml() + '</span></div>';
     if (!WAT_CYCLE) WAT_CYCLE = setInterval(watCycleTick, 1000);
     return patchRowHtml() + wat + self;
@@ -8566,6 +8692,10 @@
         '<button class="btn sm' + (S.config.theme !== 'alpine' && S.config.palette === 'green' ? ' primary' : '') + '" id="themeGreen">Green</button>' +
         '<button class="btn sm' + (S.config.theme === 'alpine' ? ' primary' : '') + '" id="themeAlpine">Light</button>' +
         '</div></div>' +
+        '<div class="field"><label>Text size<br><span class="small muted">Bigger or smaller words everywhere in the app.</span></label>' +
+        '<div class="ctl" id="fontScaleCtl">' + sizeButtons('fontScale') + '</div></div>' +
+        '<div class="field"><label>Display size<br><span class="small muted">Makes everything bigger or smaller: words, buttons, icons and spacing.</span></label>' +
+        '<div class="ctl" id="displayScaleCtl">' + sizeButtons('displayScale') + '</div></div>' +
         toggleField('Reduce motion', 'Skip the tile orbit, lecturette slides and paging transitions. ' +
           (onPhone() ? 'Your phone\'s own "remove animations" setting' : 'Windows\' own "Animation effects" setting') +
           ' is always respected as well.', 'reduceMotion') +
@@ -8707,6 +8837,17 @@
     document.getElementById('themeGreen').addEventListener('click', function () { setTheme('mist', 'green'); });
     var tAlpine = document.getElementById('themeAlpine');
     if (tAlpine) tAlpine.addEventListener('click', function () { setTheme('alpine'); });
+    Array.prototype.forEach.call(appEl.querySelectorAll('[data-size-key]'), function (b) {
+      b.addEventListener('click', function () {
+        var key = b.getAttribute('data-size-key');
+        var patch = {};
+        patch[key] = parseFloat(b.getAttribute('data-size-val'));
+        S.config[key] = patch[key];
+        window.api.setConfig(patch);
+        fitScale();
+        render();
+      });
+    });
 
     // Saved as typed: a key pasted on a phone was lost when the box never lost focus.
     var saveAi = function () {
@@ -13381,7 +13522,27 @@
     var s = Math.min(w / 1100, h / 760);
     if (s > 1) s = 1 + (s - 1) * 0.45; // soft gain on big screens
     s = Math.max(0.8, Math.min(1.45, s));
+    // Settings → Appearance (owner, 2026-12-13): Text size multiplies the type,
+    // Display size zooms the whole screen (buttons, icons, spacing too).
+    s *= sizeSetting('fontScale', [0.85, 1, 1.15, 1.3]);
     document.documentElement.style.setProperty('--scale', s.toFixed(3));
+    var z = sizeSetting('displayScale', [0.9, 1, 1.1, 1.2]);
+    document.documentElement.style.setProperty('--dzoom', String(z));
+    document.body.style.zoom = z === 1 ? '' : String(z);
+  }
+  function sizeSetting(key, allowed) {
+    var v = parseFloat(S && S.config && S.config[key]);
+    return allowed.indexOf(v) >= 0 ? v : 1;
+  }
+  var SIZE_CHOICES = {
+    fontScale: [[0.85, 'Small'], [1, 'Normal'], [1.15, 'Large'], [1.3, 'Extra large']],
+    displayScale: [[0.9, 'Compact'], [1, 'Normal'], [1.1, 'Large'], [1.2, 'Extra large']]
+  };
+  function sizeButtons(key) {
+    var cur = sizeSetting(key, SIZE_CHOICES[key].map(function (c) { return c[0]; }));
+    return SIZE_CHOICES[key].map(function (c) {
+      return '<button class="btn sm' + (c[0] === cur ? ' primary' : '') + '" data-size-key="' + key + '" data-size-val="' + c[0] + '">' + c[1] + '</button>';
+    }).join('');
   }
 
   /* -------------------------------------------------------------- sound */
@@ -13592,6 +13753,7 @@
       .then(function (res) {
         S.data = res.data || S.data;
         S.config = res.config || {};
+        fitScale();
         watShuffleOnce();
         applyTheme();
         S.attempts = res.attempts || [];

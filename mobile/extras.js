@@ -436,6 +436,8 @@
                 .sort(function (a, b) { return a.k - b.k || a.i - b.i; }).map(function (x) { return x.r; });
               rows.forEach(function (r) {
                 if (n >= per) return;
+                // English only: no Indian-script titles and no hashtag strings (owner, 2026-12-13).
+                if (/[\u0900-\u0DFF\u3040-\u9FFF\uAC00-\uD7AF]/.test(String(r.title) + ' ' + String(r.source || '')) || /(^|\s)#\w/.test(String(r.title))) return;
                 var key = String(r.title).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);
                 if (seen[key]) return;
                 seen[key] = 1;

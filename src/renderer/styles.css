@@ -4606,3 +4606,80 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 @media (prefers-reduced-motion: reduce) {
   .hp-board { transition: none; }
 }
+
+/* WAT of the hour and "Do you know about yourself?" (owner, 2026-12-13): two
+   equal tag boxes fixed on the left, text in a fixed three-line area, so
+   nothing moves when a line is long or short. The rows take no taps. */
+.nb-wat, .nb-self { display: grid; grid-template-columns: 8.6em minmax(0, 1fr); column-gap: 10px; align-items: start; cursor: default; }
+.nb-wat:hover, .nb-self:hover { background: transparent; }
+.nb-wat .nb-tag, .nb-self .nb-tag {
+  width: 100%; min-height: 2.7em; margin-top: 0; padding: 3px 6px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; text-align: center; white-space: normal; line-height: 1.2;
+}
+.nb-wat .nb-text, .nb-self .nb-text {
+  min-height: 0; height: 4.05em; overflow: hidden;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+}
+
+/* Phone headlines: only a double tap pauses (a touch or a stuck hover must not). */
+@media (hover: none) {
+  .newsboard:hover .nb-roll.rolling, .newsboard:active .nb-roll.rolling { animation-play-state: running; }
+}
+.nb-roll.rolling.nb-paused { animation-play-state: paused !important; }
+.nb-roll li { position: relative; overflow: hidden; -webkit-touch-callout: none; }
+.nb-row-in { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; transition: transform 0.3s ease; }
+/* Three taps: the headline opens a little, like a notification. */
+.nb-roll li.nb-expanded { background: var(--tint); border-left: 3px solid var(--accent); border-radius: 10px; padding: 10px 8px; font-size: calc(16px * var(--scale)); }
+.nb-roll li.nb-expanded .nb-text { font-weight: 600; }
+.nb-more { display: none; flex: 1 1 100%; margin-top: 4px; font-size: 0.8em; }
+.nb-expanded .nb-more { display: block; }
+/* Hold 2 seconds: the headline slides halfway left and shows Read. */
+.nb-actions { position: absolute; top: 0; bottom: 0; right: 0; width: 50%; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 6px;
+  transform: translateX(100%); transition: transform 0.3s ease; background: var(--tint); }
+.nb-roll li.nb-slid .nb-row-in { transform: translateX(-50%); }
+.nb-roll li.nb-slid .nb-actions { transform: none; }
+
+/* Exercises button: neon yellow sign that flickers now and then, with a quick
+   glitch each time it names the next section (owner, 2026-12-13). */
+.dock-ex, .dock-ex:active {
+  background: transparent; color: var(--neon-yellow); border: 2px solid var(--neon-yellow); filter: none;
+  text-shadow: 0 0 6px var(--neon-yellow-glow);
+  box-shadow: 0 0 6px var(--neon-yellow-glow), 0 0 16px var(--neon-yellow-glow), inset 0 0 8px var(--neon-yellow-glow);
+  animation: nxFlicker 5s linear infinite;
+}
+.dock-ex .ico svg { filter: drop-shadow(0 0 4px var(--neon-yellow-glow)); }
+.dock-ex.nx-flick { animation: nxGlitch 0.45s steps(1) 1, nxFlicker 5s linear 0.45s infinite; }
+@keyframes nxFlicker {
+  0%, 17%, 21%, 24%, 52%, 56%, 100% { opacity: 1; }
+  19%, 23% { opacity: 0.45; box-shadow: none; text-shadow: none; }
+  54% { opacity: 0.7; box-shadow: none; }
+}
+@keyframes nxGlitch {
+  0% { opacity: 0.2; transform: translateX(-2px); }
+  25% { opacity: 1; transform: translateX(2px); }
+  50% { opacity: 0.4; transform: none; }
+  75% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-ex, .dock-ex.nx-flick { animation: none; }
+}
+.dock-ex { flex: 2.2 1 0; }
+.dock-ex span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The phone board is a flex column; its children must fill the width, or the
+   pinned rows shrink to their text and re-centre, moving the tag boxes. */
+.hp-board .bulletin.newsboard { align-items: stretch; }
+.hp-board .nb-head, .hp-board .nb-pinned, .hp-board .nb-win { width: 100%; align-self: stretch; }
+
+/* Long press on a headline: no text-selection or link menu from Android. */
+.hp-board .nb-win, .hp-board .nb-win * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+
+/* Display size zooms the body; keep the app exactly one screen tall. */
+.app { height: calc(100vh / var(--dzoom, 1)); }
+
+/* Phones: a setting with a row of choice buttons puts the label on top and
+   the buttons underneath, so big text never squeezes the label to one word. */
+@media (max-width: 760px) {
+  .field:has(.ctl > .btn ~ .btn) { display: block; }
+  .field:has(.ctl > .btn ~ .btn) .ctl { flex-wrap: wrap; margin-top: 8px; }
+}
