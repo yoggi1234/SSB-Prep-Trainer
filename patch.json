@@ -1,12 +1,17 @@
 {
-  "version": "1.0.29.3",
+  "version": "1.0.29.5",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.3/ssb-patch-1.0.29.3.zip",
-  "sha256": "7e841b76776382b007a2c29f3aa3667687c051cd10839288c551a0ed093b6665",
-  "size": 31641505,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.5/ssb-patch-1.0.29.5.zip",
+  "sha256": "596c6c6655219b0717da9a41d02c8919445332e53ce45f9e6e670fdaefa22355",
+  "size": 31650002,
   "notes": [
-    "Lecturette: the topic list filters as you type in Find a topic"
+    "Home is a full-screen news board with 8 headlines per section, refreshed every 15 minutes",
+    "Exercises button in the middle of the bottom bar opens your exercises below the board",
+    "News: tap twice to pause, three times to expand, hold 2 seconds to view the full news",
+    "WAT of the hour and Do you know about yourself? rows stay fixed",
+    "Settings > Appearance: new Text size and Display size",
+    "Board shows English headlines only"
   ],
-  "published": "2026-12-12T19:58:10.295Z",
-  "signature": "A7mhWOWjbPppLeoY7l8NGsrVQhb9VEgLSboHB7dWKWI45ystn4BEfnGpT3MaNIL0biXYDEsfACoUpq6NG4fHdg=="
+  "published": "2026-12-13T02:35:21.494Z",
+  "signature": "cRlgJ0YRM972xelpKVwuIDWVAlzDQ0xTSEGkGmb1Ar8N1toreEqgaumGJ/Ujg0Y/KPJmTNLgRAsSiJrw0TU7Xg=="
 }
