@@ -2302,3 +2302,12 @@ Zero runtime dependencies; `electron` and `electron-builder` only.
   not what was written on paper.
 - The classic TAT set is user-supplied and must not be redistributed.
 - Layout and colour are verified numerically plus screenshots; no human visual sign-off.
+
+## 2026-12-13 — Patch 1.0.29.5 published
+
+- Phone Home: full-screen news board (8 per section, 15-minute refresh, no blank end), Exercises in the middle of the bottom bar opens the half/half view; the button cycles tab names in neon yellow. Bin moved off the bar.
+- WAT of the hour and Do you know about yourself? (111 own-words CIQ/PIQ questions) sit in fixed left boxes, fade between lines, and cannot be tapped.
+- News gestures: 2 taps pause/resume, 3 taps expand, 2-second hold slides to View news (touch events; pointer hold was cancelled by Android).
+- Board shows English headlines only (no Indian-script, CJK-source or hashtag titles).
+- Settings > Appearance: Text size and Display size.
+- 1.0.29.4 was built but never published; its changes ship in 1.0.29.5. Screens: docs/screens-1.0.29.5/.
