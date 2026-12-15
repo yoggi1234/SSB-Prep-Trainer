@@ -1,14 +1,13 @@
 {
-  "version": "1.0.29.6",
+  "version": "1.0.30",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.6/ssb-patch-1.0.29.6.zip",
-  "sha256": "b3896464d3968e6a853ea07b221e80f5b5927758acf18b4ac6d99877f6d5edd7",
-  "size": 31617578,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.30/ssb-patch-1.0.30.zip",
+  "sha256": "b832b4649e07c0867e794483ed2cee17e6d0985cfa4a417c41f0fef4ef5c854f",
+  "size": 31620562,
   "notes": [
-    "New WAT model sentences for every word: short, certain, with solutions for negative words",
-    "WAT tips now roll at the top of the WAT tab",
-    "WAT set 25: 60 words from coaching videos"
+    "Share the app: download for PC or Android, or share with a friend (menu)",
+    "News board: scroll it with your finger, hold to stop, lift to carry on"
   ],
-  "published": "2026-12-15T15:12:09.718Z",
-  "signature": "MnlXsfgbU5lwFD7KdALKWhROVSVrjJR819HS6/GSR5jmzxH82BHoQxytNCCU7fp2B4RYISRCtaumsa/007bHVA=="
+  "published": "2026-12-15T16:52:58.005Z",
+  "signature": "DkcmZ61LvARmexq9h4vHC7rV1JVWLL46XPrsnfAfXuK/zGDcPJAzUcfsKRXEcZFtIK/R3nCFYWAW1phRdNuopA=="
 }
