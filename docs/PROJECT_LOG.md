@@ -5,6 +5,27 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-15 - WAT rewrite from the coaching videos, rolling WAT tips (patch 1.0.29.6 published)
+
+- Owner's request: take the main and most repeated WAT points from five coaching-video transcripts
+  (plus two "Negative WAT" transcripts), rewrite every WAT sentence by them, add the transcript words,
+  and show the tips rolling upwards at the top of the WAT tab, on both PC and phone.
+- All 6,820 model sentences (1,364 words) rewritten by hand (work files in `D:\Claude\work\wat-new\`):
+  short, word included, no should/must/can, no I/We/They/You start, no forced Army/Leader lines,
+  solutions for negative words, no clichés or obvious facts. Labels: Observation, Positive, Solution,
+  Knowledge, Feeling (keys unchanged so saved sentences stay). 25 transcript words not in the bank added
+  (`wat-hints/set-7.json` + meanings); WAT set 25 "(video words)" holds 60 words from the videos.
+- WAT tab: 23 tips in the app's own words roll upwards like the news board; tap pauses; reduced motion
+  gives a still list. WAT of the hour now takes 4-word lines (98% of words have one).
+- Verified: desktop smoke 0 new failures, 0 console errors, new check for the tips screen passes;
+  phone build checked in a 375 px browser (tips roll, set picker fits). NOT run on a real phone: no
+  phone was attached (adb listed none); the test patch 1.0.29.11 was built but not installed.
+- Patch 1.0.29.6 PUBLISHED (owner asked to release): pre-release `patch-1.0.29.6`, served zip SHA-256
+  b3896464… matches the signed manifest; `patch.json` on `content` (d2f32cb) reads 1.0.29.6.
+- The PC does not take web patches: PC users get this only with a new desktop build.
+
+---
+
 ## 2026-12-12 - WAT Mastery rules, Saved NEWS, cycling WAT of the hour, richer news (not released)
 
 Owner's five requests, done while he was away (he gave permission to work without asking):
