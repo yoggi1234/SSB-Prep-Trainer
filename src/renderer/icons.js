@@ -183,6 +183,10 @@
       '</g></svg>',
 
     /* Donate: medal on a striped ribbon with a heart cut-out */
+    /* Share the app (menu): three linked points, the usual share mark */
+    shareapp: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" focusable="false">' +
+      '<circle cx="46" cy="14" r="8"/><circle cx="46" cy="50" r="8"/><circle cx="16" cy="32" r="8"/>' +
+      '<path d="M18.6,29.6 L43.4,15.6 L45.4,19 L20.6,33 Z M20.6,31 L45.4,45 L43.4,48.4 L18.6,34.4 Z"/></svg>',
     donate: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true" focusable="false">' +
       '<path fill-rule="evenodd" d="M20,4 H44 V22 L32,31 L20,22 Z M27,7 H30 V21 H27 Z M34,7 H37 V21 H34 Z"/>' +
       '<path fill-rule="evenodd" d="M47,45 a15,15 0 1 0 -30,0 a15,15 0 1 0 30,0 Z' +

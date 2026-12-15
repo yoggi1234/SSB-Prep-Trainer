@@ -904,7 +904,8 @@
     { id: 'bin', label: 'Bin', code: 'BIN', menu: true },
     { id: 'settings', label: 'Settings', code: 'SET', menu: true },
     { id: 'suggest', label: 'Suggestions', code: 'IDEA', menu: true },
-    { id: 'donate', label: 'Donate', code: 'GIVE', menu: true }
+    { id: 'donate', label: 'Donate', code: 'GIVE', menu: true },
+    { id: 'shareapp', label: 'Share the app', code: 'SHARE', menu: true }
   ];
 
   // The same screens run on Windows and inside the Android app; copy that
@@ -1085,6 +1086,7 @@
     if (S.view === 'profile') return renderProfile();
     if (S.view === 'suggest') return renderSuggest();
     if (S.view === 'donate') return renderDonate();
+    if (S.view === 'shareapp') return renderShareApp();
     if (S.view === 'owner') return renderOwner();
     if (S.view === 'discover') return renderDiscover();
     if (S.view.indexOf('run:') === 0) return; // run views mount themselves
@@ -1108,6 +1110,7 @@
   function dashMeta(t) {
     if (t.id === 'suggest') return { code: t.code, chip: 'send', blurb: 'Tell the owner what to improve, with a screenshot, or send your own sets.', rows: '' };
     if (t.id === 'donate') return { code: t.code, chip: 'support', blurb: 'Help keep this free app alive.', rows: '' };
+    if (t.id === 'shareapp') return { code: t.code, chip: 'share', blurb: 'Download for PC or Android, or send the app to a friend.', rows: '' };
     if (t.test) {
       var m = META[t.id];
       var sets = allSets(t.id);
@@ -2737,6 +2740,66 @@
     var pack = S.config && S.config.sharedContent;
     return (pack && pack.donate) || {};
   }
+  /* ---- Share the app (everyone, PC and phone) ----
+   * Download for PC, Download for Android and Share. The links are the newest
+   * GitHub release, which holds only the user copies: the owner's MASTER marker
+   * is a separate file on his PC and never part of a release, so whoever opens
+   * these gets the user version. Offline, the release page link is used. */
+  var APP_REPO = 'https://github.com/yoggi1234/SSB-Prep-Trainer';
+  var APP_PAGE = APP_REPO + '/releases/latest';
+  function appLinks() {
+    var u = S.update;
+    var tag = u && u.ok && /^v?\d+(\.\d+){2,3}$/.test(String(u.latest || '')) ? String(u.latest) : '';
+    if (!tag) return { tag: '', pc: APP_PAGE, android: APP_PAGE, page: APP_PAGE };
+    var v = tag.replace(/^v/, '');
+    var base = APP_REPO + '/releases/download/' + encodeURIComponent(tag) + '/SSB-Prep-Trainer-' + v;
+    return { tag: tag, pc: base + '-win-x64.zip', android: base + '-android.apk', page: APP_PAGE };
+  }
+  function shareAppText() {
+    return 'SSB Prep Trainer: free SSB practice app (WAT, TAT, SRT, PPDT, lecturette, news). ' +
+      'Download for PC or Android: ' + APP_PAGE;
+  }
+  function renderShareApp() {
+    if (S.update === undefined && window.api.updateCheck && S.config.onlineEnabled && !window.__noStateGate) {
+      checkUpdate().then(function () { if (S.view === 'shareapp') render(); });
+    }
+    var L = appLinks();
+    var phone = onPhone();
+    body(
+      '<h1>Share the app</h1>' +
+      '<p class="lead">Free for every SSB aspirant. Download it for a PC or a phone, or send it to a friend.' +
+      (L.tag ? ' Newest version: <b>' + esc(L.tag) + '</b>.' : '') + '</p>' +
+      '<div class="card share-app" id="shareApp">' +
+      '<div class="sa-row"><div><b>Download for PC</b><br><span class="small muted">Windows 10/11, 64-bit. Unzip and open <b>SSB Prep Trainer.exe</b>.</span></div>' +
+      '<button class="btn primary" data-sa="pc">Download for PC</button></div>' +
+      '<div class="sa-row"><div><b>Download for Android</b><br><span class="small muted">Open the APK and allow "Install unknown apps" once. Your data stays when you update.</span></div>' +
+      '<button class="btn primary" data-sa="android">Download for Android</button></div>' +
+      '<div class="sa-row"><div><b>Share</b><br><span class="small muted">' + (phone ? 'Send the download link on WhatsApp, Telegram or any app.' : 'Copy the download link, or send it on WhatsApp.') + '</span></div>' +
+      '<span class="row"><button class="btn" data-sa="share">' + (phone ? 'Share' : 'Copy link') + '</button>' +
+      (phone ? '' : '<button class="btn ghost" data-sa="wa">WhatsApp</button>') + '</span></div>' +
+      '</div>' +
+      '<p class="small muted">Downloads come from the app\'s GitHub release page. The Windows files are not code-signed, so Windows may ask once ("More info → Run anyway").</p>'
+    );
+    var card = document.getElementById('shareApp');
+    card.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-sa]') : null;
+      if (!b) return;
+      var k = b.getAttribute('data-sa');
+      var links = appLinks();
+      if (k === 'pc' || k === 'android') { window.api.openExternal(links[k]); return; }
+      if (k === 'wa') { window.api.openExternal('https://wa.me/?text=' + encodeURIComponent(shareAppText())); return; }
+      var P = window.Capacitor && window.Capacitor.Plugins;
+      if (phone && P && P.Share) {
+        P.Share.share({ title: 'SSB Prep Trainer', text: shareAppText(), url: APP_PAGE, dialogTitle: 'Share the app' }).catch(function () {});
+        return;
+      }
+      var txt = shareAppText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () { toast('Link copied. Paste it in any chat.'); }, function () { toast(APP_PAGE); });
+      } else toast(APP_PAGE);
+    });
+  }
+
   function renderDonate() {
     var d = donateInfo();
     var qr = typeof d.qr === 'string' && /^data:image\/(png|jpe?g|webp);base64,/i.test(d.qr) ? d.qr : '';
@@ -11526,6 +11589,13 @@
       return S.view;
     },
     startWAT: function (i) { start('wat', i || 0); return true; },
+    // Share the app screen: its three buttons and links (2026-12-15).
+    shareApp: function () {
+      goto('shareapp');
+      var b = [].map.call(document.querySelectorAll('#shareApp [data-sa]'), function (x) { return x.getAttribute('data-sa') + ':' + x.textContent; });
+      var inMenu = !!document.querySelector('[data-menu="shareapp"]');
+      return { h1: (document.querySelector('h1') || {}).textContent, buttons: b, links: appLinks(), inMenu: inMenu, text: shareAppText() };
+    },
     // The WAT setup screen with its rolling tips (2026-12-15).
     watTips: function () {
       openTile('wat');

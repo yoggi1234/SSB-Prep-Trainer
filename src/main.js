@@ -3838,6 +3838,17 @@ async function runSmoke() {
       got: tips
     });
     await takeShot('01c-wat-tips');
+
+    // Share the app: in the menu for everyone, with Download for PC, Download
+    // for Android and Share; links go to the public release page (user copies).
+    const sa = await js('window.__smoke.shareApp()', 'share the app');
+    results.push({
+      step: 'Share the app is in the menu with Download for PC, Download for Android and Share, linking to the release page',
+      result: !!sa && sa.h1 === 'Share the app' && sa.inMenu && sa.buttons.join('|') === 'pc:Download for PC|android:Download for Android|share:Copy link|wa:WhatsApp' &&
+        /github\.com\/yoggi1234\/SSB-Prep-Trainer\/releases/.test(sa.links.pc) && /releases\/latest$/.test(sa.links.page) && sa.text.indexOf(sa.links.page) > 0,
+      got: sa
+    });
+    await takeShot('01d-share-app');
     await js("window.__smoke.goto && window.__smoke.goto('home')", 'back home');
 
     // WAT: start a set, confirm a word renders and the clock moves.
@@ -5288,7 +5299,7 @@ async function runSmoke() {
       step: '"How to use this app" is the first row, with the guided tour, the full video (not boxed on the page), the AI-key steps and a guide to every section',
       result: !!tut && tut.first && tut.invite && tut.title === 'How to use this app' && tut.tourButton && tut.videoButton && !tut.videoOnPage &&
         // 15 guide rows since 1.0.28: Discover has one too.
-        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 15 && tut.blurbsFilled,
+        tut.thumb === 'tutorial-poster.jpg' && tut.tourLoaded && tut.tourSteps >= 12 && tut.steps >= 5 && tut.guideRows === 16 && tut.blurbsFilled,
       got: tut
     });
     // Every voice clip the tour names is shipped, and no step is missing one.

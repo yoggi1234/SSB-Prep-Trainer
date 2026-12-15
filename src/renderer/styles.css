@@ -4703,3 +4703,9 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 html[data-reduce-motion='true'] .wat-tips .wt-roll { animation: none; }
 html[data-reduce-motion='true'] .wat-tips .wt-win { height: auto; max-height: 12em; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
 html[data-reduce-motion='true'] .wat-tips .wt-roll li:nth-child(n + 24) { display: none; }
+
+/* Share the app: one row per action, the button at the right (stacks on phones). */
+.share-app .sa-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 0; border-bottom: 1px dashed var(--soft-line); }
+.share-app .sa-row:last-child { border-bottom: 0; }
+.share-app .sa-row .btn { flex: 0 0 auto; }
+@media (max-width: 640px) { .share-app .sa-row { flex-direction: column; align-items: stretch; } .share-app .sa-row .btn { width: 100%; } }
