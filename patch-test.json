@@ -1,12 +1,12 @@
 {
-  "version": "1.0.29.10",
+  "version": "1.0.29.11",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-l/ssb-patch-testl-1.0.29.10.zip",
-  "sha256": "2fc358b0031378435ed8ff18b374fb981d08dbb86d04f221e8c60afe43b3de2d",
-  "size": 31650011,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-m/ssb-patch-testm-1.0.29.11.zip",
+  "sha256": "2002fe3c572405e19957ccd7fa4a49ef849395059ca8fcb5283e6573cab7533d",
+  "size": 31620488,
   "notes": [
-    "WAT words come in a new order every time (test)"
+    "New WAT sentences and rolling WAT tips (test)"
   ],
-  "published": "2026-12-13T02:33:38.251Z",
-  "signature": "1G+7dKhslF4BhuS3kYcSCxIkEQLPANhthZtY7vR149ZhOzniTrMc5nUVVO2hrk0shPVnOjz8kEpjA08QKwDyuA=="
+  "published": "2026-12-15T15:42:43.459Z",
+  "signature": "Cx9/RjUjTDJt2kMuU73u7nkJdw5coOYHPG3Qf0mWg7kdI+wwQerbRLNy4ttoANZ/OWmhmqznRAUzxt5aA8p3rA=="
 }
