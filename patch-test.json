@@ -1,12 +1,12 @@
 {
-  "version": "1.0.29.11",
+  "version": "1.0.29.12",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-m/ssb-patch-testm-1.0.29.11.zip",
-  "sha256": "2002fe3c572405e19957ccd7fa4a49ef849395059ca8fcb5283e6573cab7533d",
-  "size": 31620488,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-test-n/ssb-patch-testn-1.0.29.12.zip",
+  "sha256": "5511e6f9b47202c26b18a544bd8e777fffc8b2048912289d9d089cbe0603cf9e",
+  "size": 31620573,
   "notes": [
     "New WAT sentences and rolling WAT tips (test)"
   ],
-  "published": "2026-12-15T15:42:43.459Z",
-  "signature": "Cx9/RjUjTDJt2kMuU73u7nkJdw5coOYHPG3Qf0mWg7kdI+wwQerbRLNy4ttoANZ/OWmhmqznRAUzxt5aA8p3rA=="
+  "published": "2026-12-15T16:20:58.095Z",
+  "signature": "aIzhN2z69E1/oFmQOkcbA8o1SWqcrMWCYYxc72NtMw8HGYJ9S3iQqOvPhZA7g4BBFQumyR/DFA124aflXzzQ8Q=="
 }
