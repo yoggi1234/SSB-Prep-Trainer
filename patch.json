@@ -1,17 +1,14 @@
 {
-  "version": "1.0.29.5",
+  "version": "1.0.29.6",
   "minApk": "1.0.29",
-  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.5/ssb-patch-1.0.29.5.zip",
-  "sha256": "596c6c6655219b0717da9a41d02c8919445332e53ce45f9e6e670fdaefa22355",
-  "size": 31650002,
+  "url": "https://github.com/yoggi1234/SSB-Prep-Trainer/releases/download/patch-1.0.29.6/ssb-patch-1.0.29.6.zip",
+  "sha256": "b3896464d3968e6a853ea07b221e80f5b5927758acf18b4ac6d99877f6d5edd7",
+  "size": 31617578,
   "notes": [
-    "Home is a full-screen news board with 8 headlines per section, refreshed every 15 minutes",
-    "Exercises button in the middle of the bottom bar opens your exercises below the board",
-    "News: tap twice to pause, three times to expand, hold 2 seconds to view the full news",
-    "WAT of the hour and Do you know about yourself? rows stay fixed",
-    "Settings > Appearance: new Text size and Display size",
-    "Board shows English headlines only"
+    "New WAT model sentences for every word: short, certain, with solutions for negative words",
+    "WAT tips now roll at the top of the WAT tab",
+    "WAT set 25: 60 words from coaching videos"
   ],
-  "published": "2026-12-13T02:35:21.494Z",
-  "signature": "cRlgJ0YRM972xelpKVwuIDWVAlzDQ0xTSEGkGmb1Ar8N1toreEqgaumGJ/Ujg0Y/KPJmTNLgRAsSiJrw0TU7Xg=="
+  "published": "2026-12-15T15:12:09.718Z",
+  "signature": "MnlXsfgbU5lwFD7KdALKWhROVSVrjJR819HS6/GSR5jmzxH82BHoQxytNCCU7fp2B4RYISRCtaumsa/007bHVA=="
 }
