@@ -1815,8 +1815,10 @@
     win.addEventListener('touchstart', hold, { passive: true });
     win.addEventListener('touchend', lift, { passive: true });
     win.addEventListener('touchcancel', lift, { passive: true });
-    win.addEventListener('mouseenter', function () { R.hover = true; });
-    win.addEventListener('mouseleave', function () { R.hover = false; R.resumeAt = Date.now() + 300; });
+    // Hover pauses for a real mouse only: a phone fires mouseenter on a touch
+    // and never the leave, which left the roll stopped after the finger lifted.
+    win.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') R.hover = true; });
+    win.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { R.hover = false; R.resumeAt = Date.now() + 300; } });
     win.addEventListener('wheel', function () { R.resumeAt = Date.now() + 1200; }, { passive: true });
     // Hand scrolling (and its fling) moves the list; the flow restarts from
     // the new place a moment after it settles.
