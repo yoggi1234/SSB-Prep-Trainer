@@ -3849,6 +3849,15 @@ async function runSmoke() {
       got: sa
     });
     await takeShot('01d-share-app');
+
+    // News board: rolls up by itself, a finger stops it and can scroll it,
+    // and it carries on when the finger lifts.
+    const nr = await js('window.__smoke.newsRoll()', 'news roll');
+    results.push({
+      step: 'the news board rolls up by itself, stops while held, scrolls by hand and carries on after',
+      result: !!nr && (!nr.roll || (nr.overflow === 'auto' && nr.moved > 2 && Math.abs(nr.heldMoved) < 1 && nr.dragged > 30 && nr.after > 1)),
+      got: nr
+    });
     await js("window.__smoke.goto && window.__smoke.goto('home')", 'back home');
 
     // WAT: start a set, confirm a word renders and the clock moves.

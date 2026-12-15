@@ -4442,8 +4442,9 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 .nb-src { font-size: 0.8em; color: var(--muted); }
 .nb-notice .nb-tag { background: var(--neon-yellow); color: var(--bg); }
 .nb-notice .nb-text { color: var(--neon-yellow); font-weight: 700; text-shadow: 0 0 8px var(--neon-yellow-glow); }
-.nb-roll.rolling { animation: bulRoll calc(var(--n) * 3.6s) linear infinite; }
-.newsboard:hover .nb-roll.rolling, .newsboard:active .nb-roll.rolling { animation-play-state: paused; }
+/* The roll is moved by script (wireBoardRoll) so a finger can also scroll it. */
+.nb-win:has(.nb-roll.rolling) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nb-win:has(.nb-roll.rolling)::-webkit-scrollbar { display: none; }
 .nb-empty { padding: 10px 4px; }
 @media (prefers-reduced-motion: reduce) {
   .nb-roll.rolling { animation: none; }
@@ -4622,10 +4623,6 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 }
 
 /* Phone headlines: only a double tap pauses (a touch or a stuck hover must not). */
-@media (hover: none) {
-  .newsboard:hover .nb-roll.rolling, .newsboard:active .nb-roll.rolling { animation-play-state: running; }
-}
-.nb-roll.rolling.nb-paused { animation-play-state: paused !important; }
 .nb-roll li { position: relative; overflow: hidden; -webkit-touch-callout: none; }
 .nb-row-in { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; width: 100%; transition: transform 0.3s ease; }
 /* Three taps: the headline opens a little, like a notification. */

@@ -1783,6 +1783,69 @@
       if (!li && bulletinItems().length) openNotices(false);
     });
     if (onPhone()) wireBoardGestures(b);
+    wireBoardRoll(b);
+  }
+
+  // The headlines move up by themselves and can also be scrolled by hand
+  // (owner, 2026-12-15): a finger (or the mouse over it on a PC) stops the
+  // flow where it is, the list follows the finger, and when the finger lifts
+  // the flow carries on from there. The list holds two copies; scrolling
+  // wraps by one copy so it never runs out either way. Replaces the CSS
+  // animation, which could not be dragged.
+  var ROLL_SEC_PER_ROW = 3.6;
+  function wireBoardRoll(b) {
+    var win = b.querySelector('.nb-win');
+    var ul = b.querySelector('.nb-roll.rolling');
+    if (!win || !ul) return;
+    var n = Number(ul.style.getPropertyValue('--n')) || ul.children.length / 2;
+    // A refreshed board carries on from where the old one was.
+    if (S.nbRoll && S.nbRoll.pos) win.scrollTop = S.nbRoll.pos;
+    var R = { win: win, ul: ul, pos: win.scrollTop, touching: false, hover: false, resumeAt: 0, last: 0, n: n };
+    S.nbRoll = R;
+    var copyH = function () { return ul.scrollHeight / 2; };
+    var wrap = function () {
+      var h = copyH();
+      if (h <= win.clientHeight) return;
+      if (win.scrollTop >= h) { win.scrollTop -= h; }
+      else if (win.scrollTop < 1 && !R.touching) { win.scrollTop += h; }
+      R.pos = win.scrollTop;
+    };
+    var hold = function () { R.touching = true; R.resumeAt = Infinity; var h = copyH(); if (win.scrollTop < win.clientHeight && h > 2 * win.clientHeight) win.scrollTop += h; R.pos = win.scrollTop; };
+    var lift = function () { R.touching = false; R.resumeAt = Date.now() + 700; };
+    win.addEventListener('touchstart', hold, { passive: true });
+    win.addEventListener('touchend', lift, { passive: true });
+    win.addEventListener('touchcancel', lift, { passive: true });
+    win.addEventListener('mouseenter', function () { R.hover = true; });
+    win.addEventListener('mouseleave', function () { R.hover = false; R.resumeAt = Date.now() + 300; });
+    win.addEventListener('wheel', function () { R.resumeAt = Date.now() + 1200; }, { passive: true });
+    // Hand scrolling (and its fling) moves the list; the flow restarts from
+    // the new place a moment after it settles.
+    win.addEventListener('scroll', function () {
+      if (Math.abs(win.scrollTop - R.pos) > 2) {
+        R.pos = win.scrollTop;
+        if (!R.touching) R.resumeAt = Math.max(R.resumeAt, Date.now() + 500);
+        if (!R.touching) wrap();
+      }
+    }, { passive: true });
+    if (!S.nbRollLoop) {
+      S.nbRollLoop = true;
+      var step = function (t) {
+        var r = S.nbRoll;
+        if (!r || !document.body.contains(r.win)) { S.nbRollLoop = false; S.nbRoll = null; return; }
+        var dt = r.last ? Math.min(0.1, (t - r.last) / 1000) : 0;
+        r.last = t;
+        var still = r.touching || r.hover || S.nbPaused || Date.now() < r.resumeAt || motionReduced() ||
+          r.ul.querySelector('li.nb-slid, li.nb-expanded');
+        if (!still && dt) {
+          var h = r.ul.scrollHeight / 2;
+          r.pos += (h / (r.n * ROLL_SEC_PER_ROW)) * dt;
+          if (r.pos >= h) r.pos -= h;
+          r.win.scrollTop = r.pos;
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
   }
 
   // Phone headlines (owner, 2026-12-13), so a stray touch never stops the flow:
@@ -1796,6 +1859,7 @@
     var setPaused = function (on) {
       S.nbPaused = !!on;
       ul.classList.toggle('nb-paused', S.nbPaused);
+      if (!S.nbPaused && S.nbRoll) S.nbRoll.resumeAt = 0;
     };
     if (S.nbPaused) setPaused(true);
     var taps = 0, tapTimer = null, tapLi = null, holdTimer = null, held = false, x0 = 0, y0 = 0;
@@ -11590,6 +11654,20 @@
     },
     startWAT: function (i) { start('wat', i || 0); return true; },
     // Share the app screen: its three buttons and links (2026-12-15).
+    // The news roll: moves by itself, stops while held, goes on after (2026-12-15).
+    newsRoll: async function () {
+      goto('home');
+      var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+      await sleep(800);
+      var R = S.nbRoll;
+      if (!R) return { roll: false, items: document.querySelectorAll('.nb-roll li').length };
+      var t0 = R.win.scrollTop; await sleep(1500); var t1 = R.win.scrollTop;
+      R.win.dispatchEvent(new Event('touchstart')); await sleep(200);
+      var h0 = R.win.scrollTop; await sleep(1000); var h1 = R.win.scrollTop;
+      R.win.scrollTop = h1 + 40; await sleep(100); var dragged = R.win.scrollTop;
+      R.win.dispatchEvent(new Event('touchend')); await sleep(1500); var a1 = R.win.scrollTop;
+      return { roll: true, overflow: getComputedStyle(R.win).overflowY, moved: t1 - t0, heldMoved: h1 - h0, dragged: dragged - h1, after: (function (d) { var h = R.ul.scrollHeight / 2; return d < -h / 2 ? d + h : d; })(a1 - dragged) };
+    },
     shareApp: function () {
       goto('shareapp');
       var b = [].map.call(document.querySelectorAll('#shareApp [data-sa]'), function (x) { return x.getAttribute('data-sa') + ':' + x.textContent; });
