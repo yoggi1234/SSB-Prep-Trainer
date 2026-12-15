@@ -5,6 +5,32 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2026-12-15 (night) - 1.0.30 released (PC + APK), phone patch 1.0.30, Share the app, hand-scroll news
+
+- Owner chose a new PC release (the EXE takes no web patches). A "latest" release with no APK would
+  have shown every phone "Update available" with the old APK, so 1.0.30 ships an APK too
+  (versionCode 31, same signer as 1.0.29: c02e8106…).
+- **Share the app** (☰ menu, PC + phone, everyone): Download for PC, Download for Android (direct links
+  to the newest release's user files, from the update check; offline the release page), Share (phone
+  share sheet; PC copy link / WhatsApp). Releases hold only user copies (MASTER is a separate file).
+- **News board scrolls by hand:** the roll is driven by script on a scrollable window (was a CSS
+  animation): finger down stops it, the list follows the finger, it carries on 0.7 s after lift; two
+  copies wrap seamlessly. Hover pauses only for a real mouse (a phone fires mouseenter on touch and
+  never the leave, which kept it stopped: found on the phone, fixed in 25d2143).
+- Verified: source smoke 562 checks, 0 new failures, 0 console errors (new checks: tips, Share, roll);
+  packaged smoke 518 checks, 0 new failures, 0 console errors, stopped at the known missing newspaper
+  fixture; verify-package all match. Owner's phone (Motorola, test copy `in.ssbprep.trainer2.dev`,
+  test patches 1.0.29.11/.12 via `patch-test-m`/`-n`): real adb touches - rolls 20 px/2 s, 0 while held,
+  carries on after lift, drag 255 px then carries on, 2-second hold still gives View news; WAT tips, new
+  style labels, Share (3 buttons, v1.0.29 direct links) checked. Test copy uninstalled, stayon off.
+  Note: a backgrounded/locked phone blocks the app's network (APP_BACKGROUND), not a bug.
+- PUBLISHED (owner's "release"): GitHub release **v1.0.30 (Latest)**, branch and main pushed (25d2143):
+  APK 36,907,878 (7f12b30d…), win-x64 zip 184,028,503 (2cdfa1ff…), portable 128,738,107 (bf562506…);
+  downloads re-hashed and match. Phone patch **1.0.30** (minApk 1.0.29) on `patch-1.0.30`, served sha
+  b832b464… matches, `patch.json` on `content` (61aa0cf) reads 1.0.30.
+
+---
+
 ## 2026-12-15 - WAT rewrite from the coaching videos, rolling WAT tips (patch 1.0.29.6 published)
 
 - Owner's request: take the main and most repeated WAT points from five coaching-video transcripts
