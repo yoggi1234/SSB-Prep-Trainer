@@ -4683,3 +4683,23 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
   .field:has(.ctl > .btn ~ .btn) { display: block; }
   .field:has(.ctl > .btn ~ .btn) .ctl { flex-wrap: wrap; margin-top: 8px; }
 }
+
+/* WAT tips: rolls upwards at the top of the WAT tab, like the news board.
+   Tap pauses it; reduced motion shows a still, scrollable list. */
+.wat-tips { margin: 14px 0 4px; border: 1px solid var(--soft-line); border-radius: 14px; padding: 10px 14px 6px; background: rgba(255,255,255,0.03); cursor: pointer; }
+.wat-tips .wt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+.wat-tips .wt-badge { font-weight: 700; font-size: 0.78em; letter-spacing: .04em; text-transform: uppercase; color: #ffe94d; border: 1.5px solid #ffe94d; border-radius: 999px; padding: 2px 10px; }
+.wat-tips .wt-win { height: 5.6em; overflow: hidden; -webkit-mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); mask-image: linear-gradient(transparent, #000 18%, #000 82%, transparent); }
+.wat-tips .wt-roll { list-style: none; margin: 0; padding: 0; animation: wtRoll calc(var(--n) * 3.4s) linear infinite; }
+.wat-tips.wt-paused .wt-roll { animation-play-state: paused; }
+.wat-tips .wt-roll li { display: flex; gap: 10px; align-items: baseline; padding: 5px 0; line-height: 1.35; }
+.wat-tips .wt-n { flex: 0 0 auto; min-width: 1.7em; text-align: right; font-weight: 700; color: #ffe94d; opacity: .85; }
+@keyframes wtRoll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@media (prefers-reduced-motion: reduce) {
+  .wat-tips .wt-win { height: auto; max-height: 12em; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
+  .wat-tips .wt-roll { animation: none; }
+  .wat-tips .wt-roll li:nth-child(n + 24) { display: none; }
+}
+html[data-reduce-motion='true'] .wat-tips .wt-roll { animation: none; }
+html[data-reduce-motion='true'] .wat-tips .wt-win { height: auto; max-height: 12em; overflow-y: auto; -webkit-mask-image: none; mask-image: none; }
+html[data-reduce-motion='true'] .wat-tips .wt-roll li:nth-child(n + 24) { display: none; }

@@ -7,7 +7,7 @@
  * lines and the schedule without a phone. The phone bridge (mobile/notify.js)
  * only hands the plan to the notification plugin.
  *
- *   watLine(word, hint)        a 5-8 word line with the WAT word in CAPITALS,
+ *   watLine(word, hint)        a 4-8 word line with the WAT word in CAPITALS,
  *                              cut from one of its model sentences, or ''
  *   newsLine(title, words)     a 5-8 word piece of a headline holding a WAT
  *                              word (in CAPITALS), or null
@@ -23,6 +23,9 @@
 
   var MIN_WORDS = 5;
   var MAX_WORDS = 8;
+  // WAT model sentences follow the 4-7 word rule (2026-12-15), so a whole
+  // 4-word sentence is a good WAT line; news lines keep the 5-word floor.
+  var WAT_MIN_WORDS = 4;
   var HOUR = 3600 * 1000;
 
   /* ---------------------------------------------------------------- words */
@@ -172,14 +175,14 @@
   //   2    the start of the sentence with a trailing phrase dropped
   //   1.5  a clause after "and/but" (its subject is in the clause before)
   //   1    a later clause with a trailing phrase dropped
-  function fromSentence(sentence, word) {
+  function fromSentence(sentence, word, minWhole) {
     var tokens = String(sentence || '').replace(/[.!?]+\s*$/, '').trim().split(/\s+/).filter(Boolean);
     var hit = locate(tokens, word);
     if (!hit) return null;
     var ws = hit[0];
     var we = hit[1];
     var n = tokens.length;
-    if (n >= MIN_WORDS && n <= MAX_WORDS && okEnd(tokens, n)) return { text: mark(tokens, 0, n, ws, we), quality: 3 };
+    if (n >= (minWhole || MIN_WORDS) && n <= MAX_WORDS && okEnd(tokens, n)) return { text: mark(tokens, 0, n, ws, we), quality: 3 };
 
     var best = null;
     var offer = function (s, e, q) {
@@ -228,15 +231,15 @@
 
   // The best line for a word from its model sentences, or '' when none can be
   // cut cleanly (that word is then left out of the notifications).
-  var STYLES = ['positive', 'leadership', 'natural'];
+  var STYLES = ['positive', 'leadership', 'natural', 'general'];
   function watLine(word, hint) {
     if (!word || !hint) return '';
     var best = null;
     STYLES.forEach(function (st, k) {
-      var got = fromSentence(hint[st], word);
+      var got = fromSentence(hint[st], word, WAT_MIN_WORDS);
       if (!got) return;
       var n = wordCount(got.text);
-      if (n < MIN_WORDS || n > MAX_WORDS) return;
+      if (n < WAT_MIN_WORDS || n > MAX_WORDS) return;
       var score = got.quality * 10 - k;
       if (!best || score > best.score) best = { text: got.text, score: score };
     });

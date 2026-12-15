@@ -122,6 +122,8 @@ function main() {
     'wat-hints/set-4.json',
     'wat-hints/set-5.json',
     'wat-hints/set-6.json',
+    // Words from the WAT coaching videos that were not in the bank (2026-12-15).
+    'wat-hints/set-7.json',
     'lecture-notes.json',
     'wat-meanings.json',
     'tat-stories.json'

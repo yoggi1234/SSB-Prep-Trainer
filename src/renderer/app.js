@@ -1879,7 +1879,7 @@
 
   /* ------------------------------------- WAT of the hour and notifications */
   // Every slot (hourly by default, inside the active hours) the phone shows a
-  // WAT notification - a 5-8 word line from the word's model sentences with
+  // WAT notification - a 4-8 word line from the word's model sentences with
   // the word in CAPITALS - and about 30 seconds later a News one: a 5-8 word
   // piece of a cached headline that holds a WAT word. The lines, the times and
   // the plan are pure functions in notify-core.js (window.SSB_NOTIFY); the phone
@@ -3221,6 +3221,7 @@
 
     body(
       '<button class="btn ghost sm" id="back">← Back</button>' +
+        (test === 'wat' ? watTipsHtml() : '') +
         '<h1 style="margin-top:14px">' + m.code + ' — ' + m.name + '</h1>' +
         '<p class="lead">' + esc(m.blurb) + '</p>' +
         '<h2>Choose a practice set</h2>' +
@@ -3252,7 +3253,7 @@
     );
     wireShare();
     if (test !== 'srt') wireCustomCard(test);
-    if (test === 'wat') { wireAttemptedWat(); wireMyWords(); setTimeout(scanMeanings, 500); }
+    if (test === 'wat') { wireAttemptedWat(); wireMyWords(); wireWatTips(); setTimeout(scanMeanings, 500); }
     if (test === 'tat') { wireMyPictures('tat'); wireAttemptedPictures('tat'); }
 
     var back = document.getElementById('back');
@@ -4143,16 +4144,64 @@
 
   /* -------------------------------------------------------- result view */
 
-  // Five model sentences per word, one per style the SSB looks for: a natural
-  // first thought, a positive outlook, a leadership response, a factual
-  // statement and a general remark. Written by hand for the built-in sets.
+  // Five model sentences per word, rewritten (2026-12-15) to the rules the
+  // WAT coaching videos repeat most: 4-7 words, the word itself in the line,
+  // no should/must/can, no I/We start, no forced Army or Leader lines, and a
+  // solution for negative words. The storage keys stay as they were so saved
+  // sentences keep their place; only the labels changed.
   var SENTENCE_STYLES = [
-    { key: 'natural', label: 'Natural' },
+    { key: 'natural', label: 'Observation' },
     { key: 'positive', label: 'Positive' },
-    { key: 'leadership', label: 'Leadership' },
-    { key: 'factual', label: 'Factual' },
-    { key: 'general', label: 'General' }
+    { key: 'leadership', label: 'Solution' },
+    { key: 'factual', label: 'Knowledge' },
+    { key: 'general', label: 'Feeling' }
   ];
+
+  // WAT tips that roll upwards at the top of the WAT tab, like the news board.
+  // Points repeated across the coaching videos, in the app's own words.
+  var WAT_TIPS = [
+    'Write the first healthy thought. There is no time to craft a line.',
+    'Keep it short and simple: a few plain words, done in about 10 seconds.',
+    'Never preach. Drop should, must, could and would.',
+    'Do not start with I, We, They or You. Talk about the world.',
+    'Sound certain: "Running improves fitness", not "can improve".',
+    'Observation lines score best: write what you have seen in real life.',
+    'Negative word? Give the solution: what reduces, removes or prevents it.',
+    'Vary the solution verbs: reduce, eradicate, lower, prevent, overcome.',
+    'Do not just write the opposite of a negative word. Show how it is handled.',
+    'Long-term fixes (education, counselling, values) beat punishment.',
+    'No forced Army, Leader or OLQ words unless the word calls for them.',
+    'Skip obvious facts like "Blood is red". They say nothing about you.',
+    'Skip proverbs, slogans and dictionary definitions. Write your own line.',
+    'Use the word or a form of it: team to team spirit, learn to learning.',
+    'Attempt all 60. Leave a blank only if you do not know the meaning.',
+    'Same word twice? Write a fresh sentence the second time.',
+    'Do not repeat one sentence pattern again and again.',
+    'No support for strikes or protests. Be the bridge that opens dialogue.',
+    'Avoid needless gloom like "King died in war".',
+    'Simple English, neat writing, no cutting or spelling slips.',
+    'Be yourself: your WAT must match your TAT, SRT, PIQ and interview.',
+    'Good books and news feed the mind, so positive lines come naturally.',
+    'Three sources of good lines: observation, knowledge and feeling.'
+  ];
+
+  function watTipsHtml() {
+    var li = WAT_TIPS.map(function (t, i) {
+      return '<li><span class="wt-n">' + (i + 1) + '</span><span class="wt-t">' + esc(t) + '</span></li>';
+    }).join('');
+    return (
+      '<div class="wat-tips" id="watTips" title="Tap to pause or resume">' +
+      '<div class="wt-head"><span class="wt-badge">WAT tips</span><span class="small muted">Tap to pause</span></div>' +
+      '<div class="wt-win"><ul class="wt-roll" style="--n:' + WAT_TIPS.length + '">' + li + li + '</ul></div>' +
+      '</div>'
+    );
+  }
+
+  function wireWatTips() {
+    var box = document.getElementById('watTips');
+    if (!box) return;
+    box.addEventListener('click', function () { box.classList.toggle('wt-paused'); });
+  }
 
   function hintFor(word) {
     return (S.hints || {})[String(word || '').toLowerCase().trim()] || null;
@@ -4373,8 +4422,8 @@
       : '';
     var answerSection = isWat
       ? '<h2>Model sentences — five ways to answer each word</h2>' +
-        '<p class="lead small">Read them against what you wrote in your copy. One natural reaction, one positive, ' +
-        'one leadership, one factual and one general sentence — the shapes SSB assessors look for.</p>' +
+        '<p class="lead small">Read them against what you wrote in your copy. Each word has an observation, a positive line, ' +
+        'a solution, a piece of knowledge and a feeling: short, certain, and free of should or must.</p>' +
         '<div class="card model-list">' +
         (models || '<div class="muted">No model sentences for this set — it was not one of the built-in sets.</div>') +
         '</div>'
@@ -11477,6 +11526,17 @@
       return S.view;
     },
     startWAT: function (i) { start('wat', i || 0); return true; },
+    // The WAT setup screen with its rolling tips (2026-12-15).
+    watTips: function () {
+      openTile('wat');
+      var box = document.getElementById('watTips');
+      var roll = box && box.querySelector('.wt-roll');
+      var anim = roll ? getComputedStyle(roll).animationName : '';
+      var styles = SENTENCE_STYLES.map(function (s) { return s.label; }).join(',');
+      var set25 = allSets('wat').filter(function (s) { return /video words/.test(s.name); })[0];
+      return { box: !!box, tips: roll ? roll.children.length : 0, anim: anim, top: box ? box.getBoundingClientRect().top : -1,
+        styles: styles, set25: set25 ? set25.items.length : 0, hint: (S.hints || {}).harassment || null };
+    },
     startSRT: function (i) { start('srt', i || 0); return true; },
     startTAT: function (i) { start('tat', i || 0); return true; },
     session: function () {

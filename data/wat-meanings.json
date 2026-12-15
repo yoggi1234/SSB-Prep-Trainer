@@ -5361,6 +5361,106 @@
   "worship": {
    "en": "to show devotion to God",
    "hi": "पूजा; उपासना"
+  },
+  "rough": {
+   "en": "uneven, or hard and difficult",
+   "hi": "खुरदरा, कठिन"
+  },
+  "red": {
+   "en": "the colour of blood",
+   "hi": "लाल"
+  },
+  "cooperation": {
+   "en": "working together for a shared aim",
+   "hi": "सहयोग"
+  },
+  "instruction": {
+   "en": "a direction telling how to do something",
+   "hi": "निर्देश"
+  },
+  "teach": {
+   "en": "to help someone learn",
+   "hi": "सिखाना"
+  },
+  "bully": {
+   "en": "someone who hurts or frightens weaker people",
+   "hi": "धौंस जमाने वाला"
+  },
+  "hooligan": {
+   "en": "a rowdy, violent young person",
+   "hi": "गुंडा, उपद्रवी"
+  },
+  "antisocial": {
+   "en": "harmful to society or avoiding people",
+   "hi": "असामाजिक"
+  },
+  "solitary": {
+   "en": "alone, without company",
+   "hi": "अकेला, एकाकी"
+  },
+  "introvert": {
+   "en": "a quiet person who prefers few people",
+   "hi": "अंतर्मुखी"
+  },
+  "obscene": {
+   "en": "indecent and offensive",
+   "hi": "अश्लील"
+  },
+  "stubborn": {
+   "en": "refusing to change one's mind",
+   "hi": "ज़िद्दी"
+  },
+  "haughty": {
+   "en": "proud and looking down on others",
+   "hi": "घमंडी"
+  },
+  "adamant": {
+   "en": "firm and unwilling to change",
+   "hi": "अड़ा हुआ, अटल"
+  },
+  "abhor": {
+   "en": "to hate strongly",
+   "hi": "घृणा करना"
+  },
+  "king": {
+   "en": "a male ruler of a country",
+   "hi": "राजा"
+  },
+  "strike": {
+   "en": "a refusal to work in protest; also to hit",
+   "hi": "हड़ताल; प्रहार"
+  },
+  "protest": {
+   "en": "a public show of disagreement",
+   "hi": "विरोध प्रदर्शन"
+  },
+  "harassment": {
+   "en": "repeated troubling or hurting of someone",
+   "hi": "उत्पीड़न"
+  },
+  "rainbow": {
+   "en": "an arc of colours in the sky after rain",
+   "hi": "इंद्रधनुष"
+  },
+  "scared": {
+   "en": "afraid, frightened",
+   "hi": "डरा हुआ"
+  },
+  "surveillance": {
+   "en": "close watching to prevent crime",
+   "hi": "निगरानी"
+  },
+  "counselling": {
+   "en": "guidance given to help with problems",
+   "hi": "परामर्श"
+  },
+  "diplomacy": {
+   "en": "managing relations between countries or people",
+   "hi": "कूटनीति"
+  },
+  "dangerous": {
+   "en": "likely to cause harm",
+   "hi": "ख़तरनाक"
   }
  }
 }

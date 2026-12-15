@@ -3500,20 +3500,20 @@ async function smokeNotifyAndPatch(js, results, takeShot, wait) {
   const PC = require(path.join(__dirname, 'renderer', 'patch-core.js'));
   const words = (t) => String(t || '').split(/\s+/).filter(Boolean).length;
 
-  // WAT lines: 5-8 words, the word in capitals, from the model sentences.
+  // WAT lines: 4-8 words, the word in capitals, from the model sentences.
   const hints = readWatHints();
   const keys = Object.keys(hints);
   const lines = keys.map((w) => [w, NC.watLine(w, hints[w])]).filter((x) => x[1]);
   const badLines = lines.filter(([w, l]) => {
     const n = words(l);
     const caps = w.split(/\s+/).every((p) => l.split(/\s+/).some((tok) => tok === tok.toUpperCase() && NC.inflects(tok, p)));
-    return n < 5 || n > 8 || !caps || /[.!?]$/.test(l);
+    return n < 4 || n > 8 || !caps || /[.!?]$/.test(l);
   });
   const owner = NC.watLine('laziness', { positive: 'Laziness is our enemy, fight it.' });
   const cut = NC.watLine('escape', { positive: 'Escaping a bad habit is the first step towards a better life.' });
   const none = NC.watLine('xyzzy', { positive: 'A sentence without the word in it at all.' });
   results.push({
-    step: 'the WAT line picker gives 5-8 words with the WAT word in CAPITALS for nearly every built-in word',
+    step: 'the WAT line picker gives 4-8 words with the WAT word in CAPITALS for nearly every built-in word',
     result: keys.length > 200 && lines.length >= keys.length * 0.95 && badLines.length === 0 &&
       owner === 'LAZINESS is our enemy, fight it' && cut === 'ESCAPING a bad habit is the first step' && none === '',
     words: keys.length, lines: lines.length, bad: badLines.slice(0, 5), owner, cut, samples: lines.slice(0, 6).map((x) => x[1])
@@ -3725,7 +3725,7 @@ async function smokeNotifyAndPatch(js, results, takeShot, wait) {
   results.push({
     step: 'Home shows the WAT of the hour above the headlines, the same line the notification sends, its word in neon green in both themes',
     result: !!home && home.row && home.pinnedOutsideRoll && !!home.line && home.line === home.expected &&
-      home.word.length > 1 && home.word === home.word.toUpperCase() && words(home.line) >= 5 && words(home.line) <= 8 &&
+      home.word.length > 1 && home.word === home.word.toUpperCase() && words(home.line) >= 4 && words(home.line) <= 8 &&
       distinct('mist') && distinct('alpine') && cs.mist.word !== cs.alpine.word && home.nfHidden,
     got: home
   });
@@ -3825,6 +3825,20 @@ async function runSmoke() {
     await wait(500);
     await js('window.__smoke.summary()', 'summary');
     await takeShot('01-home');
+
+    // WAT tab: the tips roll upwards at the top; the style labels follow the
+    // coaching rules; the set of words from the videos is there with hints.
+    await wait(300);
+    const tips = await js('window.__smoke.watTips()', 'WAT tips');
+    await wait(1500);
+    results.push({
+      step: 'the WAT tab opens with rolling tips on top, the new sentence styles and the coaching-video word set',
+      result: !!tips && tips.box && tips.tips >= 40 && tips.anim === 'wtRoll' && tips.top >= 0 && tips.top < 200 &&
+        tips.styles === 'Observation,Positive,Solution,Knowledge,Feeling' && tips.set25 === 60 && !!tips.hint && !!tips.hint.leadership,
+      got: tips
+    });
+    await takeShot('01c-wat-tips');
+    await js("window.__smoke.goto && window.__smoke.goto('home')", 'back home');
 
     // WAT: start a set, confirm a word renders and the clock moves.
     await js('window.__smoke.startWAT(0)', 'start WAT');
