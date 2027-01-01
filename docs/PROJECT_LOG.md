@@ -45,6 +45,10 @@ merely attempted. Keep this file current when you ship a change.
   APK 36,907,878 (6b376b10…).
 - Not verified: a real visible browser driven by hand (only the hidden browser window and HTTP/CDP
   checks above); the new APK was not installed on a phone (no phone feature change intended).
+- PUBLISHED (owner's "push a new update exe"): commit 1eed348 pushed to `main` and
+  `feature/important-topics`; GitHub release **v1.0.31 (Latest)** with the APK 36,907,878
+  (6b376b10…), win-x64 zip 184,034,613 (728d9435…), portable 128,743,810 (b1720a99…).
+  `releases/latest` returns v1.0.31 and its APK asset, so PC and phone update checks see 1.0.31.
 
 ---
 
