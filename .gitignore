@@ -48,3 +48,9 @@ __pycache__/
 .env
 key.properties
 data/ai-keys.json
+
+# Freebuff (2027-01-01): items moved from D:\Claude (marked "from Claude" in
+# from-claude/README.md). Keys, build scratch, notes and the live app profile
+# stay on this PC and are never committed.
+from-claude/*
+!from-claude/README.md

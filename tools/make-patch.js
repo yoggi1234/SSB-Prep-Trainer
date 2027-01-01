@@ -13,8 +13,9 @@
  *   --notes "a; b"    what is new, one line each (";" separates). They show on
  *                     the news board ("Update X is ready: ...") and for 4 hours
  *                     after the update as "New in X" rows. Required.
- *   --key FILE        the private key (default D:\Claude\keys\ssb-patch-private.pem)
- *   --out DIR         where to write (default D:\Claude\work\patches); the patch
+ *   --key FILE        the private key (default from-claude\keys\ssb-patch-private.pem in the repo;
+ *                     Freebuff 2027-01-01: was D:\Claude\keys\ssb-patch-private.pem)
+ *   --out DIR         where to write (default from-claude\work\patches in the repo); the patch
  *                     goes in DIR\<version>\
  *   --url URL         where the zip will be downloaded from (default: the
  *                     GitHub release asset of the pre-release "patch-<version>")
@@ -177,8 +178,9 @@ function main() {
   const version = arg('version', pkg.version);
   const minApk = arg('min-apk', android.patchMinApk || '');
   const notes = String(arg('notes', '')).split(';').map((s) => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const keyFile = arg('key', 'D:\\Claude\\keys\\ssb-patch-private.pem');
-  const outRoot = arg('out', 'D:\\Claude\\work\\patches');
+  // Freebuff (2027-01-01): the key and patches now live in the project's from-claude folder.
+  const keyFile = arg('key', path.join(ROOT, 'from-claude', 'keys', 'ssb-patch-private.pem'));
+  const outRoot = arg('out', path.join(ROOT, 'from-claude', 'work', 'patches'));
   const url = arg('url', `https://github.com/${REPO}/releases/download/patch-${version}/ssb-patch-${version}.zip`);
 
   if (!/^\d+(\.\d+){1,3}$/.test(version)) fail('--version must look like 1.0.30 (got "' + version + '")');

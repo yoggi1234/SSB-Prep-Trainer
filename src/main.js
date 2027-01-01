@@ -6,6 +6,8 @@ const fs = require('fs');
 const os = require('os');
 const crypto = require('crypto');
 const { spawn, spawnSync } = require('child_process');
+// Freebuff (2027-01-01): local Web UI server (PC only).
+const webui = require('./webui');
 
 const ROOT = path.join(__dirname, '..');
 const DATA_DIR = path.join(ROOT, 'data');
@@ -275,6 +277,32 @@ function createWindow() {
 }
 
 /* -------------------------------------------------------------------- ipc */
+
+/* Freebuff (2027-01-01): Web UI (PC only). Record every IPC handler in a map
+   so the local web server (src/webui.js) can run the same features in the
+   browser. The wrapper keeps the normal Electron handler unchanged. */
+const webHandlers = new Map();
+const ipcHandleRaw = ipcMain.handle.bind(ipcMain);
+ipcMain.handle = function (channel, fn) {
+  webHandlers.set(channel, fn);
+  return ipcHandleRaw(channel, fn);
+};
+const webUi = webui.createWebUi({
+  handlers: webHandlers,
+  rendererDir: path.join(__dirname, 'renderer'),
+  dataDir: DATA_DIR,
+  rootDir: ROOT,
+  preloadPath: path.join(__dirname, 'preload.js'),
+  allowedDirs: function () {
+    const dirs = [ROOT];
+    try { dirs.push(app.getPath('userData')); } catch (_) {}
+    try { dirs.push(app.getPath('pictures')); } catch (_) {}
+    return dirs;
+  },
+  appLog: function (scope, msg, extra) {
+    try { appLog(scope, msg, extra); } catch (_) {}
+  }
+});
 
 ipcMain.handle('data:load', () => readData());
 
@@ -1799,9 +1827,9 @@ ipcMain.handle('news:board', async (_e, opts) => {
         if (n >= per) break;
         const r = row.r;
         const title = row.title;
+        const source = row.source;
         // English only: no Indian-script titles and no hashtag strings (owner, 2026-12-13).
         if (/[\u0900-\u0DFF\u3040-\u9FFF\uAC00-\uD7AF]/.test(title + ' ' + source) || /(^|\s)#\w/.test(title)) continue;
-        const source = row.source;
         const key = title.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().slice(0, 60);
         if (seen.has(key)) continue;
         seen.add(key);
@@ -2274,6 +2302,17 @@ ipcMain.handle('power:block', (_e, on) => {
   } catch (_) {
     return false;
   }
+});
+
+// Freebuff (2027-01-01): Web UI button (PC only). Start the local server and
+// open the same app in the default browser.
+ipcMain.handle('webui:open', async () => {
+  const res = await webUi.start();
+  if (res && res.ok && res.url) {
+    try { appLog('webui', 'open in browser', { url: res.url }); } catch (_) {}
+    shell.openExternal(res.url);
+  }
+  return res;
 });
 
 ipcMain.handle('shell:open', (_e, url) => {
@@ -2895,6 +2934,8 @@ function digestConfig() {
 
 function sendDigest(channel, payload) {
   if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(channel, payload);
+  // Freebuff (2027-01-01): pass digest events to Web UI browser clients too.
+  webUi.broadcast(channel, payload);
 }
 
 ipcMain.handle('digest:status', () => {
@@ -5549,6 +5590,94 @@ async function runSmoke() {
     });
 
     await smokeNotifyAndPatch(js, results, takeShot, wait);
+
+    /* Freebuff (2027-01-01): Web UI (PC only) check. The Home-bar button starts
+       the local server; the served page, bridge and API call all work. */
+    try {
+      await js("window.__smoke.goto('home')", 'back to Home for the Web UI check');
+      const opened = await js('window.api.webUiOpen()', 'the Web UI server starts from the Home bar');
+      const base = opened && opened.url;
+      const hasBtn = await js("!!document.getElementById('webUiBtn')", 'the Web UI button is in the Home bar');
+      const get = (p, body) => new Promise((resolve, reject) => {
+        const u = new URL(String(p), base);
+        const req = require('http').request(u, {
+          method: body ? 'POST' : 'GET',
+          headers: body ? { 'Content-Type': 'application/json' } : {}
+        }, (res) => {
+          let text = '';
+          res.on('data', (c) => { text += c; });
+          res.on('end', () => resolve({ status: res.statusCode, body: text }));
+        });
+        req.on('error', reject);
+        if (body) req.write(JSON.stringify(body));
+        req.end();
+      });
+      let ok = false;
+      let got = { opened: opened, hasBtn: hasBtn };
+      if (base) {
+        const page = await get('/');
+        const bridgeFile = await get('/webui-bridge.js');
+        const cssFile = await get('/styles.css');
+        const load = await get('/api/call', { channel: 'data:load', args: [] });
+        const loadJson = JSON.parse(load.body || '{}');
+        const unknown = await get('/api/call', { channel: 'no:such', args: [] });
+        const dict = await get('/api/call', { channel: 'dict:info', args: [] });
+        const dictJson = JSON.parse(dict.body || '{}');
+        // Freebuff (2027-01-01): load the served page in a hidden browser
+        // window, as a browser would, and check that the app boots and the
+        // bridge works (button hidden on the web page, API answers).
+        let webPage = { loaded: false };
+        try {
+          const webWin = new BrowserWindow({
+            show: false,
+            width: 1200,
+            height: 800,
+            webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+          });
+          await webWin.loadURL(base);
+          webPage = await webWin.webContents.executeJavaScript(
+            "(function(){return new Promise(function(resolve){var n=0;var iv=setInterval(function(){if(window.api&&document.querySelector('.topbar')){clearInterval(iv);" +
+            "window.api.dictInfo().then(function(d){resolve({api:true,webui:window.api.webui===true,noWebBtn:!document.getElementById('webUiBtn'),topbar:!!document.querySelector('.topbar'),dict:!!d});}).catch(function(e){resolve({api:true,error:(e&&e.message)||String(e)});});" +
+            "}else if(++n>150){clearInterval(iv);resolve({api:!!window.api,topbar:!!document.querySelector('.topbar')});}},200);});})()"
+          );
+          webPage.loaded = true;
+          webWin.destroy();
+        } catch (err) {
+          webPage = { loaded: false, error: err.message };
+        }
+        got = {
+          opened: opened,
+          hasBtn: hasBtn,
+          page: page.status,
+          csp: /connect-src 'self'/.test(page.body),
+          bridgeTag: /webui-bridge\.js/.test(page.body),
+          bridge: bridgeFile.status,
+          bridgeHasApi: /loadData/.test(bridgeFile.body),
+          css: cssFile.status,
+          load: loadJson.ok,
+          unknown: unknown.status,
+          dict: dictJson.ok,
+          sheet: smokeSheet.indexOf(base) >= 0,
+          webPage: webPage
+        };
+        ok = hasBtn && page.status === 200 && got.csp && got.bridgeTag && bridgeFile.status === 200 &&
+          got.bridgeHasApi && cssFile.status === 200 && loadJson.ok === true && unknown.status === 404 &&
+          dictJson.ok === true && got.sheet && webPage.loaded && webPage.api && webPage.webui &&
+          webPage.noWebBtn && webPage.topbar && webPage.dict === true;
+      }
+      results.push({
+        step: 'Web UI (PC only): Home-bar button opens the local server; page, bridge and API calls work',
+        result: ok,
+        got: got
+      });
+    } catch (err) {
+      results.push({
+        step: 'Web UI (PC only): Home-bar button opens the local server; page, bridge and API calls work',
+        result: false,
+        error: err.message
+      });
+    }
+    webUi.stop();
 
     results.push({
       step: 'all three test data packs load with their full content',

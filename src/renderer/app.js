@@ -66,6 +66,12 @@
   function fileUrl(p) {
     var s = String(p == null ? '' : p).replace(/\\/g, '/');
     if (/^(data:|blob:|https?:|file:|content:)/i.test(s)) return s;
+    // Freebuff (2027-01-01): in the Web UI (browser) a file:// path cannot load.
+    // Local pictures are served by the local Web UI server instead.
+    if (window.api && window.api.webui) {
+      if (/^[a-zA-Z]:\//.test(s) || s.charAt(0) === '/') return '/api/local?p=' + encodeURIComponent(s);
+      return s;
+    }
     if (/^[a-zA-Z]:\//.test(s)) return 'file:///' + s;
     if (s.charAt(0) === '/') return 'file://' + s;
     return s;
@@ -985,6 +991,11 @@
       '<button class="navlink' +
       (S.view === 'home' ? ' active' : '') +
       '" data-goto="home" title="Back to Home">⌂ Home</button>' +
+      // Freebuff (2027-01-01): Web UI (PC only). Opens the same app in the
+      // PC browser; hidden in the browser page itself (webui) and on phones.
+      (window.api && window.api.webUiOpen && !window.api.webui
+        ? '<button class="navlink webui-link" id="webUiBtn" title="Open the same app in your web browser on this PC">Web UI</button>'
+        : '') +
       '</div>' +
       '</div>'
     );
@@ -1026,6 +1037,24 @@
     wireDrawer();
     wireExternal(appEl);
     wireSuggestBox();
+    wireWebUi();
+  }
+
+  // Freebuff (2027-01-01): the Web UI button opens the local site in the browser.
+  function wireWebUi() {
+    var b = document.getElementById('webUiBtn');
+    if (!b || !window.api || !window.api.webUiOpen) return;
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      window.api.webUiOpen().then(function (r) {
+        b.disabled = false;
+        if (r && r.ok && r.url) toast('Web UI opened in your browser: ' + r.url);
+        else toast('The Web UI could not start: ' + ((r && r.error) || 'unknown error'));
+      }).catch(function (e) {
+        b.disabled = false;
+        toast('The Web UI could not start: ' + ((e && e.message) || e));
+      });
+    });
   }
 
   // Every screen (not the running tests) ends with the red suggestion box.
@@ -3200,7 +3229,8 @@
 
   // Practice themes. WAT: the bundled words, sorted by hand (a word may be in more
   // than one). TAT: the pictures that have a written description (data/ppdt-stories.json),
-  // sorted by what the description says. Made by D:\Claude\work: regenerate when those files change.
+  // sorted by what the description says. Made by from-claude\work (Freebuff 2027-01-01: moved from
+  // D:\Claude\work): regenerate when those files change.
   var WAT_THEMES = {"positive": ["ability", "abundant", "accomplish", "achieve", "adaptability", "admire", "advantage", "adventure", "adventurous", "affection", "affluent", "agree", "ahead", "alert", "ambition", "ample", "appreciate", "assist", "award", "awesome", "beauty", "best", "bold", "brave", "bravery", "bright", "candid", "care", "chance", "character", "charity", "cheerful", "clever", "co-operation", "comfort", "confidence", "conquest", "courage", "curiosity", "decent", "determination", "develop", "discipline", "discover", "duty", "earn", "education", "encourage", "encouragement", "enjoy", "faith", "favour", "fit", "fortune", "freedom", "friend", "friendship", "glow", "goal", "good", "grace", "greatness", "growth", "guts", "happiness", "happy", "hard work", "hardwork", "help", "heritage", "hero", "honest", "honesty", "honour", "hope", "humanity", "humble", "imagination", "improve", "improvement", "initiative", "innovation", "inspiration", "integrity", "intelligence", "joy", "judicious", "justice", "kind", "knowledge", "laughing", "laughter", "leader", "leadership", "learning", "literacy", "love", "loyal", "luck", "mature", "mercy", "merit", "motivation", "noble", "opportunity", "optimist", "organise", "overcome", "patience", "patriotism", "peace", "politeness", "popular", "power", "praise", "precious", "pride", "progress", "prosperity", "protect", "punctuality", "purpose", "quality", "quick", "recognition", "regular", "respect", "responsible", "reward", "sacrifice", "satisfaction", "save", "secure", "self control", "self respect", "service", "shine", "solution", "solve", "spirit", "stable", "stamina", "strength", "success", "sympathy", "systematic", "tact", "team", "thank", "thrill", "together", "trust", "truth", "understanding", "unity", "valour", "value", "victory", "virtue", "win", "zeal", "zenith"], "negative": ["abstain", "accident", "accuse", "afraid", "aggression", "aggressive", "alcohol", "alone", "aloof", "anger", "angry", "annoy", "anxious", "apathy", "argument", "avenge", "bad", "bitter", "blind", "blow", "bluff", "blunder", "boast", "bomb", "bribe", "burn", "calamity", "cancel", "careless", "compel", "complaint", "conflict", "confusion", "corruption", "coward", "craze", "criticise", "criticism", "crook", "cry", "curse", "danger", "dark", "death", "defeat", "delay", "dengue", "deny", "depression", "destroy", "deteriorate", "die", "difficult", "disaster", "dislike", "dismiss", "disobey", "dispute", "doubt", "empty", "enemy", "error", "escape", "evil", "exaggerate", "excuse", "exploit", "failure", "fake", "fault", "fear", "fool", "foul", "ghost", "hangry", "hate", "helpless", "hesitate", "hide", "hijack", "hindrance", "hungry", "hurdle", "hurry", "idle", "illegal", "impossible", "injustice", "interference", "irresponsible", "irritate", "jealous", "kill", "lazy", "lie", "lies", "lone", "lonely", "lose", "lost", "mad", "mischief", "mistakes", "misunderstanding", "mutation", "naughty", "neglect", "nervous", "pain", "peep", "poor", "pressure", "problem", "punishment", "revenge", "rigid", "riot", "rogue", "sad", "selfish", "shy", "sick", "sorry", "steal", "stress", "struggle", "stupid", "suspend", "tear", "tension", "thief", "threat", "timid", "tired", "tiredness", "tragedy", "ugly", "unable", "vice", "war", "waste", "weak", "weakness", "weep", "withdraw", "worry"], "social": ["adults", "affection", "ambassador", "assist", "baby", "behave", "behaviour", "bribe", "business", "care", "charity", "co-education", "co-operation", "college", "communication", "company", "complaint", "concern", "conference", "corruption", "country", "crowd", "democracy", "discussion", "dispute", "doctor", "education", "election", "employment", "family", "father", "fellow", "freedom", "friend", "friends", "friendship", "government", "governor", "group", "help", "heritage", "home", "humanity", "identity", "india", "injustice", "interference", "invite", "judge", "junior", "justice", "kind", "language", "law", "literacy", "meet", "meeting", "minister", "money", "mother", "movement", "nation", "newspaper", "organization", "party", "patriotism", "person", "politeness", "poor", "property", "respect", "responsibility", "revolution", "rights", "riot", "sacrifice", "senior", "service", "share", "sister", "social", "stranger", "sympathy", "teacher", "team", "together", "trust", "understanding", "union", "unity", "women", "world", "youth"], "olq": ["ability", "accomplish", "achieve", "adaptability", "adventure", "adventurous", "afraid", "aim", "alert", "bold", "brave", "bravery", "careless", "challenge", "cheerful", "co-operation", "command", "communication", "confidence", "convince", "courage", "coward", "curiosity", "decide", "decision", "defeat", "determination", "difficult", "discipline", "discover", "duties", "duty", "encourage", "failure", "fear", "goal", "guts", "hard work", "hardwork", "help", "hero", "hesitate", "honest", "honesty", "imagination", "improve", "influence", "initiative", "innovation", "integrity", "intelligence", "irresponsible", "judicious", "lazy", "lead", "leader", "leadership", "loyal", "mature", "motivation", "nervous", "organise", "organization", "overcome", "patience", "persuade", "plan", "planning", "pressure", "punctuality", "quick", "responsibility", "responsible", "risk", "sacrifice", "self control", "self respect", "solution", "solve", "speed", "spirit", "stamina", "strength", "stress", "struggle", "systematic", "tackle", "tact", "team", "trust", "understanding", "unity", "valour", "weakness", "zeal"], "forces": ["aggression", "air force", "army", "atom", "battle", "battlefield", "blood", "bomb", "border", "brave", "bravery", "chief", "command", "conflict", "conquest", "courage", "danger", "death", "defeat", "defend", "discipline", "disobey", "duty", "enemy", "escape", "fight", "fire", "flying", "gun", "hero", "hijack", "honour", "india", "junior", "kill", "leader", "leadership", "nation", "navy", "obey", "officer", "operation", "patriotism", "peace", "protect", "rank", "revolution", "riot", "risk", "sacrifice", "secure", "senior", "soldier", "team", "threat", "uniform", "unit", "valour", "victory", "war", "weapon"]};
   var WAT_THEME_LABELS = { all: 'All words', positive: 'Positive words', negative: 'Negative words', social: 'Social words', olq: 'OLQ words (officer-like qualities)', forces: 'Armed forces words' };
   var TAT_THEMES = {"ppdt-003": ["uniform"], "ppdt-004": ["social"], "ppdt-002": ["social"], "ppdt-006": ["social"], "ppdt-007": ["social", "family"], "ppdt-008": ["family"], "ppdt-009": ["social"], "ppdt-010": ["family"], "ppdt-011": ["outdoor", "social"], "ppdt-012": ["outdoor", "family"], "ppdt-013": ["outdoor"], "ppdt-014": ["social"], "ppdt-015": ["social", "family"], "ppdt-016": ["family"], "ppdt-017": ["social", "family", "study"], "ppdt-018": ["social", "family", "study"], "ppdt-020": ["social", "study"], "ppdt-021": ["family"], "ppdt-022": ["family"], "ppdt-023": ["uniform", "outdoor", "social"], "ppdt-024": ["outdoor", "social"], "ppdt-025": ["family", "study"], "ppdt-029": ["uniform", "study"], "ppdt-030": ["social"], "ppdt-031": ["family", "study"], "ppdt-033": ["outdoor", "family"], "ppdt-035": ["social"], "ppdt-036": ["family", "study"], "ppdt-037": ["outdoor"], "ppdt-038": ["social"], "ppdt-039": ["social"], "ppdt-040": ["outdoor"], "ppdt-041": ["outdoor", "social"], "ppdt-042": ["family"], "ppdt-043": ["outdoor", "social"], "ppdt-044": ["family", "study"], "ppdt-045": ["family"], "ppdt-046": ["outdoor"], "ppdt-049": ["uniform", "outdoor"], "ppdt-051": ["uniform", "outdoor", "social", "study"], "ppdt-052": ["social", "family", "study"], "ppdt-053": ["outdoor"], "ppdt-054": ["outdoor", "social"], "ppdt-055": ["outdoor", "social"], "ppdt-056": ["uniform"], "ppdt-057": ["study"]};

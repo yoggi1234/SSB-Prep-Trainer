@@ -31,7 +31,8 @@
   var net = SSB.net;
 
   // The owner's patch-signing public key (ECDSA P-256, SPKI, base64). The private
-  // half is only on the owner's PC (D:\Claude\keys\ssb-patch-private.pem);
+  // half is only on the owner's PC (from-claude\keys\ssb-patch-private.pem,
+  // Freebuff 2027-01-01: moved from D:\Claude\keys);
   // tools/make-patch.js refuses to sign with a key that does not match this one.
   var PUBLIC_KEY = 'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAElT+Suylb0q5qIZ9sVwm+8RgflKM48S9gi4DwYdwzyjLHmlDr7rTSbQsCkOLXkp8vpKozCxQTaN2oBHqf6oy/WQ==';
   var MANIFEST_URL = 'https://api.github.com/repos/yoggi1234/SSB-Prep-Trainer/contents/patch.json?ref=content&t=';

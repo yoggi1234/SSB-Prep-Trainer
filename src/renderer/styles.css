@@ -197,8 +197,9 @@ body {
 
 /* Content width tracks the window, so a small window gets a narrow column
    instead of a squeezed one, and a large one gets the full readable measure. */
+/* Freebuff (2027-01-01): use the empty side space on a wide PC window. */
 .wrap {
-  max-width: calc(1060px * var(--scale));
+  max-width: calc(1500px * var(--scale));
   margin: 0 auto;
 }
 
@@ -3208,6 +3209,10 @@ html[data-reduce-motion='true'] .tour-hole, html[data-reduce-motion='true'] .tou
 }
 @media (min-width: 1100px) {
   .dash.dash-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+/* Freebuff (2027-01-01): six tiles across on a wide PC window. */
+@media (min-width: 1500px) {
+  .dash.dash-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 .grid-tile {
   display: flex;

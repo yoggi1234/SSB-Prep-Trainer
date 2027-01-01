@@ -130,7 +130,8 @@ From APK 1.0.29 on, phones take the app's web part (`mobile/www`: screens, style
 `mobile/android.json` so later patches are not offered to older APKs.
 
 **Keys.** The patch-signing key is ECDSA P-256. The private key is only at
-`D:\Claude\keys\ssb-patch-private.pem` (never in the repo; back it up somewhere safe — without it no
+`from-claude\keys\ssb-patch-private.pem` inside the project (Freebuff 2027-01-01: moved from
+`D:\Claude\keys`; never in the repo; back it up somewhere safe — without it no
 phone will take another patch until a new APK with a new public key is installed). The public key
 (SPKI, base64) is `PUBLIC_KEY` in `mobile/updates.js`. `make-patch` refuses a private key that does
 not match it.
@@ -144,8 +145,9 @@ node tools/make-patch.js --version 1.0.30 --notes "First thing that is new; Seco
 It runs `tools/build-mobile.js --version 1.0.30` (so the patched app reports 1.0.30), zips
 `mobile/www` (files at the root, `/` separators, read back and checked), takes the SHA-256, signs the
 manifest and checks it with the app's own verifier, then writes
-`D:\Claude\work\patches\1.0.30\patch.json` and `ssb-patch-1.0.30.zip` (about 30 MB: the whole
-bundle, mostly the PPDT pictures) and **prints the upload commands; it uploads nothing**. Options:
+`from-claude\work\patches\1.0.30\patch.json` and `ssb-patch-1.0.30.zip` (about 30 MB: the whole
+bundle, mostly the PPDT pictures; Freebuff 2027-01-01: moved from `D:\Claude\work\patches`) and
+**prints the upload commands; it uploads nothing**. Options:
 `--min-apk`, `--url`, `--out`, `--key`, `--force`. Afterwards `mobile/www` reports the patch version:
 run `node tools/build-mobile.js` again before building an APK.
 

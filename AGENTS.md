@@ -77,7 +77,7 @@ and run the packaged smoke. Never weaken a check to make it pass — a failing c
 | Android bridge (one module per concern + facade) | `mobile/api.js` (facade), `mobile/store.js`, `mobile/net.js`, `mobile/material.js`, `mobile/online.js`, `mobile/digest.js`, `mobile/museum.js`, `mobile/platform.js`, `tools/build-mobile.js` |
 | On-device scenario over adb/CDP | `tools/mobile-probe/` |
 | Phone notifications (lines, schedule = pure; plugin glue) | `src/renderer/notify-core.js`, `mobile/notify.js` |
-| Phone web patches (signature check; updater glue; build + sign) | `src/renderer/patch-core.js`, `mobile/updates.js`, `tools/make-patch.js` (key: `D:\Claude\keys\ssb-patch-private.pem`, never in the repo) |
+| Phone web patches (signature check; updater glue; build + sign) | `src/renderer/patch-core.js`, `mobile/updates.js`, `tools/make-patch.js` (key: `from-claude\keys\ssb-patch-private.pem`, never in the repo; Freebuff 2027-01-01: moved from `D:\Claude\keys`) |
 | Import tools | `tools/build-tat-classic.py`, `tools/build-tat-images.js` |
 | Runtime log | `%APPDATA%\SSB Prep Trainer\logs\app.log` |
 

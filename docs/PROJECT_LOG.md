@@ -5,6 +5,87 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2027-01-01 (late night) - 1.0.31: PC Web UI, wide PC layout, Claude folder moved, built
+
+- Owner's requests: PC-only Web UI button beside Home that opens the same app in the browser on
+  localhost with all features (offline and online); fill the empty side space on a wide PC window;
+  mark Freebuff's changes and move app-related items from `D:\Claude` into the project marked
+  "from Claude"; publish a new update exe.
+- **Web UI (PC only):** new `src/webui.js` serves the same renderer on `http://127.0.0.1:43110/`
+  (next free port if busy; loopback only). `/webui-bridge.js` is generated from `src/preload.js`
+  and gives the browser the same `window.api`; `/api/call` runs the real main-process IPC handlers
+  recorded by a wrapper around `ipcMain.handle` in `src/main.js`, so offline and online features
+  run in main as before. `/api/events` (SSE) carries digest events; `/api/local` serves local
+  picture files (image types only, inside the app folder, app data or Pictures); `/data/*` and
+  renderer files are served read-only. The served page has `connect-src 'self'` instead of `'none'`.
+  `webui:open` starts the server and opens the URL in the default browser; `sendDigest` forwards to
+  web clients. The **Web UI** button sits beside **Home** and is hidden on the web page and phones.
+  `fileUrl()` maps local Windows paths to `/api/local?p=...` in web mode.
+- **Wide layout:** `.wrap` max width 1060px → 1500px (× scale); Home grid gets 6 columns at 1500px.
+- **From Claude folder:** `D:\Claude` `keys`, `work` (incl. the `topics-db` worktree), `ssb-notes` and
+  `app-data` moved to `from-claude/`; `from-claude/README.md` marks them as from Claude and `.gitignore`
+  keeps all but the README out of git. A junction at `D:\Claude\app-data` still points to
+  `from-claude\app-data` for the installed app's shortcut. `git worktree repair` fixed `topics-db`.
+  Active path refs updated (`tools/make-patch.js`, `AGENTS.md`, `docs/WORKFLOW.md`, comments in
+  `mobile/updates.js`, `src/renderer/app.js`); not moved: `D:\Claude\tools`, `cache`, `env.ps1`, chat zip.
+  All changes marked by Freebuff are listed in `docs/FREEBUFF_CHANGES.md`.
+- Verified: `node --check` on main, webui, preload, renderer app, make-patch, mobile/updates. Source
+  `npm run smoke`: 567 checks, 0 console errors; new Web UI check passes (button, HTTP page 200,
+  CSP `connect-src 'self'`, bridge 200, `data:load` and `dict:info` API calls, unknown channel 404,
+  and the page loaded in a hidden browser window where the bridge API answers and the Web UI button
+  is hidden). `failureCount` 1: the lecturette resize check fails on this PC's 1280×720 screen
+  (wide window height clamped to 635px, so its scale 0.836 < small-window 0.87) — unrelated to these
+  changes and not weakened. Packaged: `npm run dist` equivalent via the build script; APK signed by
+  the same key as 1.0.30 (`c02e8106…`), versionCode 32; `verify-package`: ALL PACKAGED FILES MATCH
+  SOURCE (webui.js is in the asar); packaged smoke stops at the known missing `tools/fixtures/test-paper.pdf`
+  crash (16 retired), 0 console errors, the same lecturette check fails for the screen size.
+  Packaged app probe (win-unpacked, temp profile, CDP): Web UI button present, `webUiOpen()` returned
+  `http://127.0.0.1:43110/`, page 200 with bridge, `dict:info` returned 123,913 words.
+- Builds: portable exe 128,743,810 bytes (SHA-256 b1720a99…), win-x64 zip 184,034,613 (728d9435…),
+  APK 36,907,878 (6b376b10…).
+- Not verified: a real visible browser driven by hand (only the hidden browser window and HTTP/CDP
+  checks above); the new APK was not installed on a phone (no phone feature change intended).
+
+---
+
+## 2027-01-01 (night) - PC package rebuilt with the news board fix, checked
+
+- `npm run dist` (1.0.30, same version): portable 140,663,968 bytes (sha256 66140a01…),
+  win-x64 zip 184,028,754 bytes (ba2aff6f…). `release/download.html` does not exist in this repo,
+  so nothing to refresh there.
+- `node tools/verify-package.js`: ALL PACKAGED FILES MATCH SOURCE (src/main.js hash matches the fix).
+- Packaged `--smoke` (report 513 checks): 0 console errors, 0 new failures; stopped at the known
+  missing newspaper fixture (`tools/fixtures/test-paper.pdf` not in asar), 16 retired checks.
+- Running packaged app (win-unpacked exe, separate `--user-data-dir` copy of the owner's store, driven
+  over CDP): the board auto-fetched at start and each press of Refresh fetched again -
+  `[config] set ["newsBoard"]` logged, 32 fresh headlines from 4 sections (state, national, defence,
+  international), titles dated 2027-01-01, board showed "updated 0 min ago". One extra rapid click hit
+  Google News `HTTP 429` on the state section only; other sections still updated (rate limit, not
+  the bug). The probe copy was deleted afterwards; the owner's real store was only read, never
+  written.
+- Not done: release not re-uploaded/published (not asked); installed copy on the PC still has the old
+  files until the owner installs the new build or runs the new portable/zip.
+
+---
+
+## 2027-01-01 - Home news board refresh fixed (PC)
+
+- Owner reported the Home news board Refresh shows "Could not fetch the news just now." and the board
+  stayed at "updated 410 h ago". Log `app.log`: every section failed with `Cannot access 'source'
+  before initialization` (`[news] board section failed`).
+- Cause: in `news:board` (`src/main.js`) the loop declared `const source = row.source;` *after* the
+  check that already used `source`. That made `source` block-scoped to the whole loop body, so the
+  first read hit the temporal dead zone and every section threw. `mobile/extras.js` was not affected
+  (it reads `r.source` inline).
+- Fix: moved `const source = row.source;` above the check and removed the duplicate declaration.
+- Verified: `node --check` on main, preload and renderer; `npm run smoke` 0 failures, 0 console
+  errors (a first run had one transient data-pack failure; the rerun was clean). The same loop run
+  under Node against the live Google News feed returned 8 headlines.
+- Not verified: the fix in the running installed/packaged app (the exe was not rebuilt), and the
+  on-screen toast/board after pressing Refresh in the UI.
+
+---
+
 ## 2026-12-15 (night) - 1.0.30 released (PC + APK), phone patch 1.0.30, Share the app, hand-scroll news
 
 - Owner chose a new PC release (the EXE takes no web patches). A "latest" release with no APK would

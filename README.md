@@ -49,6 +49,15 @@ SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate ar
   account is needed) where you can attach a screenshot or a file.
 - Notices from the owner roll at the top of Home.
 
+**New in 1.0.31 (PC)**
+- **Web UI (PC only):** a **Web UI** button beside **Home** opens the same app in your browser at
+  `http://127.0.0.1:43110/`. Every screen, online lookup and file feature runs through the app's
+  main process, so the browser page has the same features as the PC window.
+- **Wide PC layout:** the content now fills the empty side space on a wide window, and the Home
+  tiles use six across on a wide screen.
+- **From Claude folder:** app items from `D:\Claude` moved into `from-claude/` inside the project,
+  marked "from Claude" (see `from-claude/README.md`).
+
 **New in 1.0.29 (phone first; in progress)**
 - **Notifications (Android):** every hour by default, inside your active hours (07:00–22:00), a **WAT**
   notification — a 5–8 word line from the word's model sentences with the word in CAPITALS, e.g.
