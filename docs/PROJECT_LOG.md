@@ -5,6 +5,38 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2027-01-02 (morning) - 1.0.33: Refresh app (repair) fixed in packaged builds; master copy updated
+
+- Owner's report: in the installed 1.0.32 app, Settings > Updates showed the **Refresh app (repair)**
+  button, but clicking it reported `app package check failed: Cannot find module '@electron/asar'`.
+  The build ships no npm modules, so `require('@electron/asar')` failed inside the packaged app.
+- **Fix:** `checkAsar()` in `src/main.js` reads the packaged `app.asar` index with built-in `fs`
+  (size pickle, header pickle with JSON file index, then file data) and checks that `package.json`,
+  `src/main.js`, `src/preload.js`, `src/renderer/app.js` and `src/renderer/index.html` are listed.
+  Electron's fs patch treats a `.asar` path as a folder, so the read runs with `process.noAsar`
+  set and the previous value restored in `finally`. No new dependency.
+- Version 1.0.33; `mobile/android.json` versionCode 34, releasedVersionCode 33. New signed APK
+  (same certificate c02e8106…).
+- **Master copy (D:\Programs\SSB Prep Trainer):** its program files were replaced with the
+  1.0.33 `win-unpacked` build (the empty `MASTER` marker and `desktop.ini` were kept); the live
+  profile stays at `D:\Claude\app-data\SSB Prep Trainer`. The Desktop shortcut (overwritten by
+  the 1.0.32 installer) was pointed back to the master EXE with
+  `--user-data-dir="D:\Claude\app-data\SSB Prep Trainer"`. GitHub releases contain only the
+  consumer installer, portable .exe, win-x64 zip and APK (no `MASTER` file).
+- Verified: `node --check` main, preload, renderer; source `npm run smoke`: 567 results, 0 failures,
+  0 console errors; `npm run dist` exit 0; `node tools/verify-package.js`: ALL PACKAGED FILES MATCH
+  SOURCE; packaged `--smoke`: stops at the known missing `tools/fixtures/test-paper.pdf` crash
+  (513 results, 0 console errors, the crash is the only failure); win-unpacked probe with a temp
+  profile (remote debugging): opened Settings > Updates, saw **Refresh app (repair)**, clicked it,
+  and the status line read `OK: store OK; digest engine OK; app package OK`; `window.api.refreshApp()`
+  returned `{ ok: true, checked: 6, fixed: 0 }`.
+- Builds: installer 140,948,811 bytes (SHA-256 e3b78f84…), portable 140,671,228 (4b937efc…),
+  win-x64 zip 184,036,134 (55af5798…), APK 36,907,878 (e9e6e59c…, versionCode 34).
+- Not verified: the fresh 1.0.33 installer was installed below and the installed copy was probed,
+  see the 1.0.33 install entry; the APK was not installed on a phone.
+
+---
+
 ## 2027-01-02 - 1.0.32: Windows installer, Refresh app (repair) button
 
 - Owner's requests: publish the PC build to GitHub; make an installer for the .exe (the download

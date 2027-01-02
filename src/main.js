@@ -763,6 +763,43 @@ ipcMain.handle('update:check', async () => {
 // A "Refresh app" button in Settings: checks the app's own files against the
 // bundled original and repairs anything broken (store from its backup, the
 // digest engine copy, the data files, the packaged app). Returns a summary.
+// Reads the asar index with plain fs (the packaged app ships no npm modules,
+// so @electron/asar is not there to require). An asar is a size pickle, a
+// header pickle with the JSON file index, then the file data.
+function checkAsar(archive) {
+  // Electron's fs patch treats a .asar path as a folder; turn it off just long
+  // enough to read the archive file itself.
+  const prevNoAsar = process.noAsar;
+  process.noAsar = true;
+  let fd = -1;
+  try {
+    fd = fs.openSync(archive, 'r');
+    const head = Buffer.alloc(16);
+    if (fs.readSync(fd, head, 0, 16, 0) !== 16) throw new Error('file too short');
+    if (head.readUInt32LE(0) !== 4) throw new Error('bad archive header');
+    const pickleSize = head.readUInt32LE(4);
+    const jsonSize = head.readUInt32LE(12);
+    if (pickleSize < 8 || jsonSize < 2 || jsonSize > pickleSize || jsonSize > 64 * 1048576) {
+      throw new Error('bad header size');
+    }
+    const json = Buffer.alloc(jsonSize);
+    if (fs.readSync(fd, json, 0, jsonSize, 16) !== jsonSize) throw new Error('header cut short');
+    const index = JSON.parse(json.toString('utf8'));
+    if (!index || typeof index !== 'object' || !index.files) throw new Error('no file index');
+    const need = [['package.json'], ['src', 'main.js'], ['src', 'preload.js'], ['src', 'renderer', 'app.js'], ['src', 'renderer', 'index.html']];
+    for (const parts of need) {
+      let node = index;
+      for (const p of parts) node = node && node.files && node.files[p];
+      if (!node || typeof node !== 'object') throw new Error('missing ' + parts.join('/'));
+    }
+    if (fs.fstatSync(fd).size <= 16 + jsonSize) throw new Error('archive empty');
+    return index;
+  } finally {
+    if (fd >= 0) fs.closeSync(fd);
+    process.noAsar = prevNoAsar;
+  }
+}
+
 function repairApp() {
   const result = { ok: true, checked: 0, fixed: 0, details: [] };
   try { getStore(); } catch (_) {}
@@ -821,13 +858,12 @@ function repairApp() {
   // 4. packaged app integrity
   if (app.isPackaged) {
     try {
-      const asar = require('@electron/asar');
-      const archive = path.join(process.resourcesPath, 'app.asar');
-      asar.listPackage(archive);
+      checkAsar(path.join(process.resourcesPath, 'app.asar'));
       result.checked++;
       result.details.push('app package OK');
     } catch (err) {
       result.ok = false;
+      result.checked++;
       result.details.push('app package check failed: ' + err.message);
     }
   } else {

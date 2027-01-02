@@ -3,6 +3,18 @@
 All changes listed here were made by Freebuff. Items from `D:\Claude` are marked "from Claude"
 and are described in `from-claude/README.md`.
 
+## 2027-01-02 (morning) - version 1.0.33: Refresh app (repair) fixed in packaged builds
+
+- `src/main.js`: new `checkAsar(archive)` reads the `app.asar` header and file index with built-in
+  `fs` (with `process.noAsar` around the read), replacing `require('@electron/asar')` in
+  `repairApp()`, which failed in packaged apps because the build ships no npm modules. It checks
+  that `package.json`, `src/main.js`, `src/preload.js`, `src/renderer/app.js` and
+  `src/renderer/index.html` are listed in the archive.
+- `package.json` version 1.0.33; `mobile/android.json` versionCode 34, releasedVersionCode 33.
+- Release 1.0.33: installer, portable exe, win-x64 zip and a new signed APK.
+- Master copy at `D:\Programs\SSB Prep Trainer`: program files replaced with the 1.0.33
+  `win-unpacked` build, `MASTER` marker kept; Desktop shortcut restored to the master EXE.
+
 ## 2027-01-02 - version 1.0.32: installer, Refresh app (repair) button
 
 ### 1. Windows installer — new

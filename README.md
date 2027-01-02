@@ -49,6 +49,11 @@ SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate ar
   account is needed) where you can attach a screenshot or a file.
 - Notices from the owner roll at the top of Home.
 
+**New in 1.0.33 (PC)**
+- **Refresh app (repair) fix:** in an installed copy the packaged app check failed because it
+  needed a module the build does not ship. It now reads the app archive with the built-in
+  modules, so the check reports OK in the installer, portable .exe and .zip builds too.
+
 **New in 1.0.32 (PC)**
 - **Installer:** `SSB Prep Trainer Setup 1.0.32.exe` installs the app for your user with the
   needed files. Choose the folder; it creates Desktop and Start Menu shortcuts, plus an
