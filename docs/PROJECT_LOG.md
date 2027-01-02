@@ -34,8 +34,10 @@ merely attempted. Keep this file current when you ship a change.
 - Not verified: the installer was not run by hand (install, shortcuts, uninstall); the Refresh
   app button was not clicked in a visible window (its IPC path is checked by smoke); the APK was
   not installed on a phone (no phone feature change intended).
-- PUBLISHED: commit pushed to `main` and `feature/important-topics`; GitHub release **v1.0.32
-  (Latest)** with the installer, portable exe, win-x64 zip and APK.
+- PUBLISHED: commit d67d9f6 pushed to `main` and `feature/important-topics`; tag `v1.0.32`;
+  GitHub release **v1.0.32 (Latest)** with the installer 140,948,229 (6e26c64f…), portable
+  140,670,780 (abb122cb…), win-x64 zip 184,035,700 (361d0532…) and APK 36,907,878 (cb60dab6…).
+  `releases/latest` returns v1.0.32 and its APK asset, so PC and phone update checks see 1.0.32.
 
 ---
 
