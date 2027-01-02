@@ -14,6 +14,12 @@ and are described in `from-claude/README.md`.
 - Release 1.0.33: installer, portable exe, win-x64 zip and a new signed APK.
 - Master copy at `D:\Programs\SSB Prep Trainer`: program files replaced with the 1.0.33
   `win-unpacked` build, `MASTER` marker kept; Desktop shortcut restored to the master EXE.
+- Incident: a wrong silent-install flag installed 1.0.33 into `D:\ssb prep trainer`; its
+  uninstaller deleted that folder. Source was re-cloned from GitHub; `data/ppdt/` and
+  `digest-tool/config.json` were restored from the master copy; the master's live profile and
+  `from-claude/keys`, `work`, `ssb-notes` were lost (see `docs/PROJECT_LOG.md`).
+- 1.0.33 was installed cleanly to `%LOCALAPPDATA%\Programs\SSB Prep Trainer` and probed:
+  Settings > Updates > Refresh app (repair) reports `OK: store OK; digest engine OK; app package OK`.
 
 ## 2027-01-02 - version 1.0.32: installer, Refresh app (repair) button
 

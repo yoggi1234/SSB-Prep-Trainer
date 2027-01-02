@@ -5,6 +5,45 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2027-01-02 (late morning) - 1.0.33 installed fresh; project folder wiped by installer and recovered
+
+- Fresh installer downloaded from GitHub release v1.0.33 (`SSB.Prep.Trainer.Setup.1.0.33.exe`,
+  140,948,811 bytes, SHA-256 e3b78f84…, matches the build); the old 1.0.32 installer was deleted
+  from Downloads.
+- **Incident:** the first silent install passed `/S` through Git Bash, which rewrote the argument
+  (seen as `S:/`); the NSIS installer ran wrongly and installed into `D:\ssb prep trainer`, the
+  project folder. Its uninstaller (`Uninstall SSB Prep Trainer.exe /S`) then deleted that install
+  folder completely, which wiped the project folder. No Volume Shadow Copies existed and the
+  Recycle Bin had nothing.
+- **Recovered:** source, docs, data JSON and screenshots from GitHub (clone of `main`, checked out
+  `feature/important-topics`, commit 60fd4da); `node_modules` with `npm ci`; `data/ppdt/` (447
+  files) extracted from the master copy's `resources/app.asar`; `digest-tool/config.json` copied
+  from the master copy's `resources/digest-tool`; `from-claude/app-data/SSB Prep Trainer`
+  recreated empty; `desktop.ini` kept.
+- **Lost (not recoverable):** `from-claude/keys` (Android release keystore + password, phone
+  patch signing key), `from-claude/work`, `from-claude/ssb-notes`, and the master's live profile
+  (`D:\Claude\app-data\SSB Prep Trainer`, including its saved settings and owner keys); the
+  generated `release/` and `android/` folders (rebuildable). The existing 1.0.33 release assets
+  and APK are still on GitHub. Any future APK will not be signed with the old key.
+- **Clean install:** installed the 1.0.33 installer from PowerShell
+  (`Start-Process -ArgumentList '/S'`), exit 0, into
+  `C:\Users\WARMECH\AppData\Local\Programs\SSB Prep Trainer`; installed `app.asar` SHA-256
+  1c56230f7362d2f110604e84f7108b67170d50d963480283ec7c8d4bc84e081a, identical to the master copy.
+  Probe of the installed EXE with a temp profile (remote debugging): opened Settings > Updates,
+  saw **Refresh app (repair)**, clicked it, and the status line read
+  `OK: store OK; digest engine OK; app package OK`; `window.api.refreshApp()` returned
+  `{ ok: true, checked: 6, fixed: 0 }`.
+- **Shortcuts:** Desktop shortcut points to the master copy
+  `D:\Programs\SSB Prep Trainer\SSB Prep Trainer.exe` with
+  `--user-data-dir="D:\Claude\app-data\SSB Prep Trainer"`; the Start Menu shortcut points to the
+  installed consumer copy.
+- Re-verified after recovery: `node --check`; source `npm run smoke`: 567 results, 0 failures,
+  0 console errors.
+- Not verified: opening the master copy on screen after its profile was lost (it will start with
+  fresh settings and no saved owner keys).
+
+---
+
 ## 2027-01-02 (morning) - 1.0.33: Refresh app (repair) fixed in packaged builds; master copy updated
 
 - Owner's report: in the installed 1.0.32 app, Settings > Updates showed the **Refresh app (repair)**

@@ -1,5 +1,10 @@
 # From the Claude folder (marked: from Claude)
 
+> **2027-01-02:** a wrong installer run wiped `D:\ssb prep trainer`, including the folders listed
+> below. `from-claude/keys`, `work`, `ssb-notes` and the live profile in `app-data` are gone and
+> were not backed up. `from-claude/app-data/SSB Prep Trainer` was recreated empty. The source
+> was recovered from GitHub. See `docs/PROJECT_LOG.md`.
+
 Freebuff moved these app items out of `D:\Claude` into `D:\ssb prep trainer\from-claude\` on
 2027-01-01. They were made or kept by Claude — not by Freebuff. The rest of `from-claude/` is
 gitignored (keys, build scratch, notes, app profile); only this README is committed.
