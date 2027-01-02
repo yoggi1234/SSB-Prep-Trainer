@@ -8923,6 +8923,7 @@
 
         '<h2>Updates</h2>' +
         '<div class="card"><div class="row"><button class="btn" id="updateNow">Check for updates</button><span class="small muted" id="updateOut"></span></div>' +
+        (onPhone() ? '' : '<div class="row" style="margin-top:8px"><button class="btn" id="refreshApp">Refresh app (repair)</button><span class="small muted" id="refreshOut"></span></div>') +
         (patchSupported() ? '<p class="small muted" id="patchOut" style="margin-bottom:0">Running version ' + esc(S.patchState.running || '') +
           (S.patchState.native && S.patchState.native !== S.patchState.running ? ' (app ' + esc(S.patchState.native) + ')' : '') +
           '. Screen and feature updates arrive by themselves and show on the news board.</p>' : '') +
@@ -9090,6 +9091,17 @@
           else if (r && !r.ok) pout.textContent = 'Screen update: ' + (r.error === 'offline' ? 'turn Online lookup on to check.' : 'could not check (' + r.error + ').');
         });
       }
+    });
+    var refreshAppBtn = document.getElementById('refreshApp');
+    if (refreshAppBtn) refreshAppBtn.addEventListener('click', function () {
+      var out = document.getElementById('refreshOut');
+      if (out) out.textContent = 'Checking…';
+      var fn = (window.api && (window.api.refreshApp || window.api.repairApp));
+      if (!fn) { if (out) out.textContent = 'Not available.'; return; }
+      fn().then(function (r) {
+        if (!r) { if (out) out.textContent = 'Could not run.'; return; }
+        if (out) out.textContent = (r.ok ? 'OK: ' : 'Problems: ') + (r.details || []).join('; ');
+      }).catch(function (e) { if (out) out.textContent = 'Failed: ' + ((e && e.message) || e); });
     });
     wireNotifyCard();
     var wc = document.getElementById('watCycle');

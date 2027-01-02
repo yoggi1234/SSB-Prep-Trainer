@@ -5,6 +5,40 @@ merely attempted. Keep this file current when you ship a change.
 
 ---
 
+## 2027-01-02 - 1.0.32: Windows installer, Refresh app (repair) button
+
+- Owner's requests: publish the PC build to GitHub; make an installer for the .exe (the download
+  only extracts and runs) that installs on the PC with the needed files; add a Refresh button in
+  Settings that checks the app's code against the original and repairs anything broken.
+- **Installer:** `npm run dist` now ships the NSIS installer `SSB Prep Trainer Setup 1.0.32.exe`
+  (per user, choose the folder, Desktop and Start Menu shortcuts, uninstaller in Windows
+  Settings) beside the portable .exe and win-x64 zip. No new npm dependencies.
+- **Refresh app (repair):** `repairApp()` in `src/main.js`, on IPC channels `app:repair` and
+  `app:refresh` (`repairApp` / `refreshApp` in `src/preload.js`). It checks the data store JSON and
+  restores it from `ssb-prep-store.json.bak` when damaged; runs `ensureDigestEngine()` to re-copy
+  the digest engine code (config, drafts, inbox, state and output are never overwritten); parses
+  the bundled `wat.json`, `srt.json` and `tat.json`; lists the packaged `app.asar` when running
+  from a build. Returns `{ ok, checked, fixed, details }`.
+- **UI:** Settings → Updates gets a PC-only **Refresh app (repair)** button (id `refreshApp`)
+  with a status line (`refreshOut`) that shows OK or the problems found. New smoke check.
+- Version 1.0.32; `mobile/android.json` versionCode 33, releasedVersionCode 32.
+- Verified: `node --check` on main, preload and renderer; source `npm run smoke`: 570 results,
+  0 console errors, 18 retired, 1 non-retired failure (the known lecturette resize check on this
+  PC's 1280×720 screen, not weakened). `npm run dist` exit 0; `node tools/verify-package.js`:
+  ALL PACKAGED FILES MATCH SOURCE; packaged `--smoke`: 607 results, 0 console errors, stops at the
+  known missing `tools/fixtures/test-paper.pdf` crash (18 retired), failureCount 9 (the results
+  left unfinished after the crash, the news board roll check and the lecturette resize check).
+- Builds: installer 140,948,229 bytes (SHA-256 6e26c64f…), portable 140,670,780 (abb122cb…),
+  win-x64 zip 184,035,700 (361d0532…), APK 36,907,878 (cb60dab6…, versionCode 33, signed with the
+  same key as 1.0.31, certificate c02e8106…).
+- Not verified: the installer was not run by hand (install, shortcuts, uninstall); the Refresh
+  app button was not clicked in a visible window (its IPC path is checked by smoke); the APK was
+  not installed on a phone (no phone feature change intended).
+- PUBLISHED: commit pushed to `main` and `feature/important-topics`; GitHub release **v1.0.32
+  (Latest)** with the installer, portable exe, win-x64 zip and APK.
+
+---
+
 ## 2027-01-01 (late night) - 1.0.31: PC Web UI, wide PC layout, Claude folder moved, built
 
 - Owner's requests: PC-only Web UI button beside Home that opens the same app in the browser on

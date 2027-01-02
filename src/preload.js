@@ -156,6 +156,9 @@ contextBridge.exposeInMainWorld('api', {
   openExternal: (url) => ipcRenderer.invoke('shell:open', url),
   // Freebuff (2027-01-01): Web UI (PC only). Opens the same app in the PC browser.
   webUiOpen: () => ipcRenderer.invoke('webui:open'),
+  // Refresh / repair the app's own files (store, digest engine, data, package).
+  repairApp: () => ipcRenderer.invoke('app:repair'),
+  refreshApp: () => ipcRenderer.invoke('app:refresh'),
 
   // Word library (offline dictionary shipped with the app)
   dictInfo: () => ipcRenderer.invoke('dict:info'),

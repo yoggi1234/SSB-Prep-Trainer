@@ -3,6 +3,23 @@
 All changes listed here were made by Freebuff. Items from `D:\Claude` are marked "from Claude"
 and are described in `from-claude/README.md`.
 
+## 2027-01-02 - version 1.0.32: installer, Refresh app (repair) button
+
+### 1. Windows installer — new
+- `npm run dist` builds the NSIS installer `SSB Prep Trainer Setup 1.0.32.exe` (configuration was
+  already in `package.json`: per user, folder choice, Desktop and Start Menu shortcuts, uninstaller
+  in Windows Settings).
+
+### 2. Refresh app (repair) — new
+- `src/main.js`: `repairApp()` checks the store (restores from `.bak` if damaged), re-copies the
+  digest engine code, parses the bundled wat/srt/tat data, and lists the packaged app.asar. IPC
+  channels `app:repair` and `app:refresh`; new smoke check.
+- `src/preload.js`: `repairApp` and `refreshApp`.
+- `src/renderer/app.js`: PC-only **Refresh app (repair)** button (id `refreshApp`) in Settings →
+  Updates with a status line (`refreshOut`).
+- `package.json` version 1.0.32; `mobile/android.json` versionCode 33, releasedVersionCode 32.
+- Release 1.0.32: installer, portable exe, win-x64 zip and a new signed APK.
+
 ## 2027-01-01 (night) - version 1.0.31: PC Web UI, wide layout, Claude folder moved
 
 ### 1. Web UI (PC only) — new

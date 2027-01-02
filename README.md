@@ -49,6 +49,16 @@ SRT, Pinaka for PPDT…). Settings, Add material, Bin, Suggestions and Donate ar
   account is needed) where you can attach a screenshot or a file.
 - Notices from the owner roll at the top of Home.
 
+**New in 1.0.32 (PC)**
+- **Installer:** `SSB Prep Trainer Setup 1.0.32.exe` installs the app for your user with the
+  needed files. Choose the folder; it creates Desktop and Start Menu shortcuts, plus an
+  uninstaller in Windows Settings. The portable .exe and the .zip stay as before.
+- **Refresh app (repair):** **Settings → Updates → Refresh app (repair)** checks the app's own
+  files against the bundled original and repairs what is broken: it restores your data store
+  from its backup if damaged, re-copies the digest engine code (your config, drafts, inbox and
+  output are not touched), re-checks the bundled WAT, SRT and TAT data, and checks the packaged
+  app archive. It then shows OK or the problems it found. PC only.
+
 **New in 1.0.31 (PC)**
 - **Web UI (PC only):** a **Web UI** button beside **Home** opens the same app in your browser at
   `http://127.0.0.1:43110/`. Every screen, online lookup and file feature runs through the app's

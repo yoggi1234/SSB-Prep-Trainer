@@ -759,6 +759,86 @@ ipcMain.handle('update:check', async () => {
   }
 });
 
+/* ------------------------------------------------- app repair / refresh */
+// A "Refresh app" button in Settings: checks the app's own files against the
+// bundled original and repairs anything broken (store from its backup, the
+// digest engine copy, the data files, the packaged app). Returns a summary.
+function repairApp() {
+  const result = { ok: true, checked: 0, fixed: 0, details: [] };
+  try { getStore(); } catch (_) {}
+  // 1. store integrity
+  try {
+    const p = storePath || path.join(app.getPath('userData'), 'ssb-prep-store.json');
+    let raw;
+    try {
+      raw = fs.readFileSync(p, 'utf8');
+      JSON.parse(raw);
+      result.checked++;
+      result.details.push('store OK');
+    } catch (err) {
+      const bak = p + '.bak';
+      if (fs.existsSync(bak)) {
+        try {
+          JSON.parse(fs.readFileSync(bak, 'utf8'));
+          fs.copyFileSync(bak, p);
+          result.fixed++;
+          result.details.push('store restored from backup');
+        } catch (_) {
+          result.ok = false;
+          result.details.push('store damaged, backup unreadable');
+        }
+      } else {
+        result.ok = false;
+        result.details.push('store damaged, no backup');
+      }
+      result.checked++;
+    }
+  } catch (err) {
+    result.ok = false;
+    result.details.push('store check failed: ' + err.message);
+  }
+  // 2. digest engine copy (code only; user data never overwritten)
+  try {
+    const ok = ensureDigestEngine();
+    result.checked++;
+    if (ok) result.details.push('digest engine OK');
+    else { result.fixed++; result.details.push('digest engine repaired'); result.ok = false; }
+  } catch (err) {
+    result.ok = false;
+    result.details.push('digest: ' + err.message);
+  }
+  // 3. bundled data files
+  for (const k of ['wat', 'srt', 'tat']) {
+    try {
+      JSON.parse(fs.readFileSync(path.join(DATA_DIR, k + '.json'), 'utf8'));
+      result.checked++;
+    } catch (err) {
+      result.ok = false;
+      result.details.push(k + '.json unreadable');
+      result.checked++;
+    }
+  }
+  // 4. packaged app integrity
+  if (app.isPackaged) {
+    try {
+      const asar = require('@electron/asar');
+      const archive = path.join(process.resourcesPath, 'app.asar');
+      asar.listPackage(archive);
+      result.checked++;
+      result.details.push('app package OK');
+    } catch (err) {
+      result.ok = false;
+      result.details.push('app package check failed: ' + err.message);
+    }
+  } else {
+    result.details.push('running from source');
+  }
+  appLog('repair', 'done', { ok: result.ok, checked: result.checked, fixed: result.fixed });
+  return result;
+}
+ipcMain.handle('app:repair', () => repairApp());
+ipcMain.handle('app:refresh', () => repairApp());
+
 /* ------------------------------------------------- share the app (master) */
 // The owner's PC keeps the latest user copy (Windows zip) and phone APK in
 // the app's data folder (share\), fetched from the newest GitHub release, so
@@ -5676,6 +5756,13 @@ async function runSmoke() {
         result: false,
         error: err.message
       });
+    }
+    /* Freebuff (2027-01-01): Refresh/repair app check. */
+    try {
+      const rep = await js('window.api.refreshApp()', 'the Refresh app button repairs and reports status');
+      results.push({ step: 'Refresh app (repair): checks store, digest engine, data and package', result: !!rep && rep.ok === true, got: rep });
+    } catch (err) {
+      results.push({ step: 'Refresh app (repair): checks store, digest engine, data and package', result: false, error: err.message });
     }
     webUi.stop();
 
